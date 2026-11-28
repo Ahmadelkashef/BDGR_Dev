@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_lang.dart';
+import 'brand.dart';
 import 'feed/moments.dart' show MomentAvatar, MomentUser;
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -272,15 +274,13 @@ class _ChallengesPageState extends State<ChallengesPage> {
     await _load();
   }
 
-  /// this result = the same as the previous finished challenge with the same person in the same arena
-  bool _twoInARow(Map<String, dynamic> x) {
-    final res = x['result']?.toString();
-    if (res != 'win' && res != 'loss') return false;
-    final who = (x['other'] as Map?)?['user_id'];
-    final done = _items.where((y) => y['status'] == 'done' && y['arena'] == x['arena'] && (y['other'] as Map?)?['user_id'] == who).toList()
-      ..sort((a, b) => '${b['decided_at']}'.compareTo('${a['decided_at']}'));
-    final i = done.indexWhere((y) => y['id'] == x['id']);
-    return i >= 0 && i + 1 < done.length && done[i + 1]['result'] == res;
+  /// winner taunts the loser (owner 28 Nov): share text, Egyptian "customer" joke
+  void _shareTaunt(Map<String, dynamic> o, Map<String, dynamic> x) {
+    final name = '${o['name'] ?? ''}';
+    final arena = x['arena'] == 'WORLD' ? '🌍' : '🇪🇬';
+    Share.share(AppLang.t(
+        '$name is my customer now 😎 I beat him twice in BDGR Fantasy $arena ⚔️\nThink you can beat me? ${Brand.shareLinkBase}',
+        '$name بقى زبوني 😎 غلبته مرتين في فانتازي BDGR $arena ⚔️\nفاكر نفسك تقدر عليا؟ ${Brand.shareLinkBase}'));
   }
 
   String _reason(String? r) => _reasons.where((x) => x.$1 == r).map((x) => AppLang.t(x.$2, x.$3)).firstOrNull ?? '';
@@ -322,10 +322,11 @@ class _ChallengesPageState extends State<ChallengesPage> {
         subC = const Color(0xFF6BE38F);
       case 'done':
         sub = '$round · ${_pts(x['my_pts'])} – ${_pts(x['his_pts'])}';
-        // owner 28 Nov: same winner as their previous challenge → a fun line (no extra points)
-        if (_twoInARow(x)) {
-          sub += res == 'win' ? AppLang.t(' · 2 in a row 🔥', ' · كسبته مرتين ورا بعض 🔥')
-              : AppLang.t(' · he beat you twice in a row 😅', ' · ده تقيل عليك قوي 😅 غلبك مرتين ورا بعض');
+        // owner 28 Nov: beat the same person twice (in a row or within 4 gameweeks) → taunt line, no extra points
+        final taunt = x['taunt'] == true && (res == 'win' || res == 'loss');
+        if (taunt) {
+          sub += res == 'win' ? AppLang.t(" · he's your customer now 😎", ' · بقى زبونك 😎')
+              : AppLang.t(" · you're his customer now 😅", ' · بقيت زبونه 😅');
           subC = res == 'win' ? _gold : const Color(0xFFFF8A8A);
         }
         if (x['walkover'] == true) {
@@ -336,6 +337,10 @@ class _ChallengesPageState extends State<ChallengesPage> {
         if (res == 'loss' && o['user_id'] != null) {
           trail = _btn(AppLang.t('Revenge ⚔️', 'خد حقك ⚔️'), _red,
               () async { await showChallengeInvite(context, uid: '${o['user_id']}'); _load(); });
+          break;
+        }
+        if (taunt && res == 'win') {
+          trail = _btn(AppLang.t('Share 😎', 'شيّرها 😎'), const Color(0xFF8A6A12), () => _shareTaunt(o, x));
           break;
         }
         trail = Text(res == 'win' ? AppLang.t('WON 🏆', 'كسبت 🏆') : res == 'loss' ? AppLang.t('LOST', 'خسرت') : AppLang.t('DRAW', 'تعادل'),
