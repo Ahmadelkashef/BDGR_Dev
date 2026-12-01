@@ -19,6 +19,7 @@ import '../competitions/competition_sports.dart';
 import '../local_store.dart';
 import '../web/web_layout.dart';
 import '../settings/settings_pages.dart';
+import '../providers/provider_api.dart';
 import 'home_user_search_page.dart';
 import '../push/push_service.dart';
 
@@ -58,6 +59,11 @@ const String _icGlobe =
     '<path d="M3 12h18"/>'
     '<path d="M12 3a15 15 0 0 1 0 18"/>'
     '<path d="M12 3a15 15 0 0 0 0 18"/>';
+const String _icStore =
+    '<path d="M3 9l1.5-5h15L21 9"/>'
+    '<path d="M4 9v11h16V9"/>'
+    '<path d="M3 9h18"/>'
+    '<path d="M9 20v-6h6v6"/>';
 const String _icHelp =
     '<circle cx="12" cy="12" r="10"/>'
     '<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/>'
@@ -419,6 +425,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     HomeActions.search = _openUserSearch;
     HomeActions.toggleLang = _toggleLang;
     HomeActions.menu = (child) => _buildAccountMenu(child: child);
+    ProviderApi.loadUi(); // provider-test: سويتش "قدّم طلب مقدّم خدمة"
 
     _pulseController = AnimationController(
       vsync: this,
@@ -954,6 +961,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         _menuItem('privacy-settings', _tr('Privacy & Permissions', 'الخصوصية والصلاحيات'), _icShield),
         _menuItem('notification-settings', _tr('Notifications', 'الإشعارات'), _icBell),
         _menuItem('app-preferences', _tr('App Preferences', 'تفضيلات التطبيق'), _icGlobe),
+        if (ProviderApi.applyOn.value) ...[
+          _menuDivider(),
+          _menuItem('provider', _tr('Academy or sports service?', 'عندك أكاديمية أو خدمة؟'), _icStore),
+        ],
         _menuDivider(),
         _menuItem('help-support', _tr('Help & Support', 'المساعدة والدعم'), _icHelp),
         _menuItem('terms-privacy', _tr('Terms & Privacy Policy', 'الشروط وسياسة الخصوصية'), _icTerms),

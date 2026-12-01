@@ -7,6 +7,7 @@ import 'login_security_page.dart';
 import 'notification_settings_page.dart';
 import 'privacy_settings_page.dart';
 import 'terms_privacy_page.dart';
+import '../providers/provider_apply.dart';
 
 /// صفحات قايمة الترس في الهوم. المفتاح = value بتاع العنصر في القايمة.
 /// بتتفتح جوه Navigator التاب، فالشريط اللي تحت بيفضل ظاهر.
@@ -18,6 +19,7 @@ final Map<String, WidgetBuilder> kSettingsPages = {
   'app-preferences': (_) => const AppPreferencesPage(),
   'help-support': (_) => const HelpSupportPage(),
   'terms-privacy': (_) => const TermsPrivacyPage(),
+  'provider': (_) => const ProviderHubPage(),
 };
 
 /// بترجع false لو المفتاح مش ليه صفحة
