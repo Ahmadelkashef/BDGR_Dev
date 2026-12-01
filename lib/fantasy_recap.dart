@@ -54,13 +54,13 @@ extension _RoundRecap on _FancyPageState {
       if (!mounted || type != _recapType) return;
       this._v2Set(() {});
       final rc = _recap;
-      if (rc == null) return;
+      if (rc == null) { maybeShowChallengeResult(context); return; }
       final id = '${rc['event_id']}';
       final pushed = FantasyMotion.pendingRecapEvent == id;
       if (pushed) FantasyMotion.pendingRecapEvent = null;
       var seen = false;
       try { seen = await LocalStore.getFlag('recap_seen_$id'); } catch (_) {}
-      if (seen && !pushed) return;
+      if (seen && !pushed) { if (mounted) maybeShowChallengeResult(context); return; }
       try { await LocalStore.setFlag('recap_seen_$id'); } catch (_) {}
       // let the lobby come in first
       await Future.delayed(const Duration(milliseconds: 900));

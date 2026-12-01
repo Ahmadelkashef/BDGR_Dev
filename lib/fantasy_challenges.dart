@@ -183,6 +183,32 @@ Future<void> showChallengeInvite(BuildContext context, {required String uid, Map
 }
 
 Route<void> challengesPageRoute() => MaterialPageRoute(builder: (_) => const ChallengesPage());
+/// owner 1 Dec: a new challenge result pops up when the Fantasy tab opens (once per app run, one result, unseen on this phone)
+bool _resultChecked = false;
+Future<void> maybeShowChallengeResult(BuildContext context) async {
+  if (_resultChecked) return;
+  _resultChecked = true;
+  try {
+    final d = await ChallengeApi.list();
+    final texts = Map<String, dynamic>.from(d['texts'] as Map? ?? {});
+    if (texts.isEmpty) return;
+    for (final r in (d['items'] as List? ?? const [])) {
+      final x = Map<String, dynamic>.from(r as Map);
+      if (x['status'] != 'done') continue;
+      final at = DateTime.tryParse('${x['decided_at'] ?? x['created_at']}');
+      if (at != null && DateTime.now().difference(at).inDays > 14) continue;
+      if (await LocalStore.getFlag('ch_res_${x['id']}')) continue;
+      await LocalStore.setFlag('ch_res_${x['id']}');
+      await Future.delayed(const Duration(milliseconds: 900));
+      if (!context.mounted) return;
+      final o = Map<String, dynamic>.from(x['other'] as Map? ?? {});
+      await showChallengeResult(context, item: x, me: Map<String, dynamic>.from(d['me'] as Map? ?? {}), texts: texts,
+          onRevenge: o['user_id'] == null ? null : () => showChallengeInvite(context, uid: '${o['user_id']}'));
+      return;
+    }
+  } catch (_) {}
+}
+
 Future<void> openChallengesPage(BuildContext context) =>
     Navigator.of(context, rootNavigator: true).push(challengesPageRoute());
 
@@ -345,7 +371,7 @@ class _ChallengesPageState extends State<ChallengesPage> {
         // owner 28 Nov: beat the same person twice (in a row or within 4 gameweeks) → taunt line, no extra points
         final taunt = x['taunt'] == true && (res == 'win' || res == 'loss');
         if (taunt) {
-          final tt = Map<String, dynamic>.from(_texts[chKind(x)] as Map? ?? {});
+          final tt = Map<String, dynamic>.from(_texts[chKindFor(x, _texts)] as Map? ?? {});
           final ttl = '${tt[AppLang.isArabic ? 'title_ar' : 'title_en'] ?? ''}';
           if (ttl.isNotEmpty) sub += ' · ${chFill(ttl, x, _me, AppLang.isArabic)}';
           subC = res == 'win' ? _gold : const Color(0xFFFF8A8A);

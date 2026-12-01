@@ -15,7 +15,7 @@ import 'media_cache.dart';
 // The share = the SAME card as a PNG + a text. Every text comes from the DB (`fantasy_challenge_texts`,
 // returned by challenge_list → `texts`), 5 kinds: win · loss · draw · taunt_win · taunt_loss (taunt = the same
 // winner beat the same person twice in a row or twice within 4 gameweeks). Placeholders: {me} {him}
-// {winner} {loser} {my_pts} {his_pts} {arena} {gw}. The dashboard page "نصوص التحديات" draws the same card.
+// {winner} {loser} {my_pts} {his_pts} {arena} {gw}; `<kind>_f` rows = the other person is a girl. The dashboard page "نصوص التحديات" draws the same card.
 // ═════════════════════════════════════════════════════════════════════════
 
 const _gold = Color(0xFFFFD27A);
@@ -28,6 +28,13 @@ String chKind(Map<String, dynamic> x) {
   if (r == 'win') return t ? 'taunt_win' : 'win';
   if (r == 'loss') return t ? 'taunt_loss' : 'loss';
   return 'draw';
+}
+
+/// the texts row to use: `<kind>_f` when the other person is a girl (owner 1 Dec), else `<kind>`
+String chKindFor(Map<String, dynamic> x, Map<String, dynamic> texts) {
+  final k = chKind(x);
+  final g = (x['other'] as Map?)?['gender'];
+  return g == 'female' && texts.containsKey('${k}_f') ? '${k}_f' : k;
 }
 
 String _num(dynamic v) {
@@ -81,7 +88,8 @@ class _ResultViewState extends State<_ResultView> {
   bool _sharing = false;
 
   String get _kind => chKind(widget.item);
-  Map<String, dynamic> get _t => Map<String, dynamic>.from(widget.texts[_kind] as Map? ?? {});
+  String get _row => chKindFor(widget.item, widget.texts);
+  Map<String, dynamic> get _t => Map<String, dynamic>.from(widget.texts[_row] as Map? ?? {});
   String _txt(String f) {
     final ar = AppLang.isArabic;
     return chFill('${_t['${f}_${ar ? 'ar' : 'en'}'] ?? ''}', widget.item, widget.me, ar);
