@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_lang.dart';
-import 'brand.dart';
+import 'challenge_result.dart';
 import 'feed/moments.dart' show MomentAvatar, MomentUser;
+import 'local_store.dart';
 
 // ═════════════════════════════════════════════════════════════════════════
 // Head-to-head challenges (owner, 28 Nov): from any user's post in the feed → "I want to challenge him/her" →
@@ -204,6 +204,7 @@ class _ChallengesPageState extends State<ChallengesPage> {
     try {
       final d = await ChallengeApi.list();
       if (mounted) setState(() { _d = d; _err = false; });
+      _autoResult();
     } catch (_) {
       if (mounted) setState(() => _err = true);
     }
@@ -274,13 +275,32 @@ class _ChallengesPageState extends State<ChallengesPage> {
     await _load();
   }
 
-  /// winner taunts the loser (owner 28 Nov): share text, Egyptian "customer" joke
-  void _shareTaunt(Map<String, dynamic> o, Map<String, dynamic> x) {
-    final name = '${o['name'] ?? ''}';
-    final arena = x['arena'] == 'WORLD' ? '🌍' : '🇪🇬';
-    Share.share(AppLang.t(
-        '$name is my customer now 😎 I beat him twice in BDGR Fantasy $arena ⚔️\nThink you can beat me? ${Brand.shareLinkBase}',
-        '$name بقى زبوني 😎 غلبته مرتين في فانتازي BDGR $arena ⚔️\nفاكر نفسك تقدر عليا؟ ${Brand.shareLinkBase}'));
+  Map<String, dynamic> get _me => Map<String, dynamic>.from(_d?['me'] as Map? ?? {});
+  Map<String, dynamic> get _texts => Map<String, dynamic>.from(_d?['texts'] as Map? ?? {});
+
+  /// owner 1 Dec: the result card pop-up (texts from the DB); [x] = a done challenge
+  Future<void> _openResult(Map<String, dynamic> x) async {
+    if (_texts.isEmpty) return;
+    final o = Map<String, dynamic>.from(x['other'] as Map? ?? {});
+    try { await LocalStore.setFlag('ch_res_${x['id']}'); } catch (_) {}
+    if (!mounted) return;
+    await showChallengeResult(context, item: x, me: _me, texts: _texts,
+        onRevenge: o['user_id'] == null ? null : () async { await showChallengeInvite(context, uid: '${o['user_id']}'); _load(); });
+  }
+
+  bool _autoShown = false;
+  /// the newest result not seen on this phone yet (settled in the last 14 days) opens by itself, once
+  Future<void> _autoResult() async {
+    if (_autoShown) return;
+    _autoShown = true;
+    for (final x in _items) {
+      if (x['status'] != 'done') continue;
+      final at = DateTime.tryParse('${x['decided_at'] ?? x['created_at']}');
+      if (at != null && DateTime.now().difference(at).inDays > 14) continue;
+      bool seen = true;
+      try { seen = await LocalStore.getFlag('ch_res_${x['id']}'); } catch (_) {}
+      if (!seen) { await _openResult(x); return; }
+    }
   }
 
   String _reason(String? r) => _reasons.where((x) => x.$1 == r).map((x) => AppLang.t(x.$2, x.$3)).firstOrNull ?? '';
@@ -325,8 +345,9 @@ class _ChallengesPageState extends State<ChallengesPage> {
         // owner 28 Nov: beat the same person twice (in a row or within 4 gameweeks) → taunt line, no extra points
         final taunt = x['taunt'] == true && (res == 'win' || res == 'loss');
         if (taunt) {
-          sub += res == 'win' ? AppLang.t(" · he's your customer now 😎", ' · بقى زبونك 😎')
-              : AppLang.t(" · you're his customer now 😅", ' · بقيت زبونه 😅');
+          final tt = Map<String, dynamic>.from(_texts[chKind(x)] as Map? ?? {});
+          final ttl = '${tt[AppLang.isArabic ? 'title_ar' : 'title_en'] ?? ''}';
+          if (ttl.isNotEmpty) sub += ' · ${chFill(ttl, x, _me, AppLang.isArabic)}';
           subC = res == 'win' ? _gold : const Color(0xFFFF8A8A);
         }
         if (x['walkover'] == true) {
@@ -339,8 +360,8 @@ class _ChallengesPageState extends State<ChallengesPage> {
               () async { await showChallengeInvite(context, uid: '${o['user_id']}'); _load(); });
           break;
         }
-        if (taunt && res == 'win') {
-          trail = _btn(AppLang.t('Share 😎', 'شيّرها 😎'), const Color(0xFF8A6A12), () => _shareTaunt(o, x));
+        if (res == 'win') {
+          trail = _btn(AppLang.t('Share 😎', 'شيّرها 😎'), const Color(0xFF8A6A12), () => _openResult(x));
           break;
         }
         trail = Text(res == 'win' ? AppLang.t('WON 🏆', 'كسبت 🏆') : res == 'loss' ? AppLang.t('LOST', 'خسرت') : AppLang.t('DRAW', 'تعادل'),
@@ -354,7 +375,9 @@ class _ChallengesPageState extends State<ChallengesPage> {
       default:
         sub = AppLang.t('No answer before the deadline', 'مفيش رد قبل الديدلاين');
     }
-    return Container(
+    return GestureDetector(
+      onTap: st == 'done' ? () => _openResult(x) : null,
+      child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(16),
@@ -370,7 +393,7 @@ class _ChallengesPageState extends State<ChallengesPage> {
         ])),
         if (trail != null) ...[const SizedBox(width: 8), trail],
       ]),
-    );
+    ));
   }
 
   Widget _btn(String t, Color c, VoidCallback f) => SizedBox(height: 34, child: FilledButton(
