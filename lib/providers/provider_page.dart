@@ -4,6 +4,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_lang.dart';
 import 'provider_api.dart';
+import 'provider_composer.dart';
+import 'provider_edit.dart';
+import 'provider_feed.dart';
+import 'provider_plans.dart';
 
 String _t(String en, String ar) => AppLang.t(en, ar);
 
@@ -50,8 +54,11 @@ class ProviderLogo extends StatelessWidget {
 
 /// صفحة مقدّم الخدمة (أكاديمية / مدرب / …)
 class ProviderPage extends StatefulWidget {
-  const ProviderPage({super.key, required this.id});
+  const ProviderPage({super.key, required this.id, this.embedded = false, this.topInset});
   final String id;
+  /// جوه البروفايل (سويتش يوزر / بروفايدر): من غير زرار رجوع
+  final bool embedded;
+  final double? topInset;
   @override
   State<ProviderPage> createState() => _ProviderPageState();
 }
@@ -68,15 +75,47 @@ class _ProviderPageState extends State<ProviderPage> {
     _load();
   }
 
+  List<Map<String, dynamic>>? _posts;
+
   Future<void> _load() async {
     setState(() => _error = null);
     try {
       final p = await ProviderApi.get(widget.id);
       if (mounted) setState(() => _p = p);
+      _loadPosts();
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
   }
+
+  Future<void> _loadPosts() async {
+    try {
+      final r = await ProviderApi.posts(widget.id);
+      if (mounted) setState(() => _posts = r);
+    } catch (_) {
+      if (mounted) setState(() => _posts = const []);
+    }
+  }
+
+  Future<void> _newPost() async {
+    final ok = await openProviderComposer(context, providerId: widget.id, quota: _p?['quota'] == null ? null : Map<String, dynamic>.from(_p!['quota'] as Map));
+    if (ok == true) {
+      setState(() => _tab = 3);
+      _load();
+    }
+  }
+
+  Future<void> _edit() async {
+    final ok = await openProviderEdit(context, _p!);
+    if (ok == true) _load();
+  }
+
+  void _plans(int tab) => openProviderPlans(context,
+          providerId: widget.id,
+          plan: (_p?['plan'] ?? 'free').toString(),
+          quota: _p?['quota'] == null ? null : Map<String, dynamic>.from(_p!['quota'] as Map),
+          tab: tab)
+      .then((_) => _load());
 
   Map<String, dynamic> get _me => Map<String, dynamic>.from((_p?['me'] as Map?) ?? {});
   Map<String, dynamic> get _counts => Map<String, dynamic>.from((_p?['counts'] as Map?) ?? {});
@@ -128,7 +167,7 @@ class _ProviderPageState extends State<ProviderPage> {
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top;
+    final top = widget.topInset ?? MediaQuery.of(context).padding.top;
     return Directionality(
       textDirection: AppLang.isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
@@ -142,7 +181,7 @@ class _ProviderPageState extends State<ProviderPage> {
                             Text(ProviderApi.err(_error!), style: const TextStyle(color: PC.muted)),
                             TextButton(onPressed: _load, child: Text(_t('Retry', 'جرّب تاني'))),
                           ])),
-                Positioned(top: top + 6, left: 8, child: const BackButton(color: Colors.white)),
+                if (!widget.embedded) Positioned(top: top + 6, left: 8, child: const BackButton(color: Colors.white)),
               ])
             : RefreshIndicator(
                 color: PC.red,
@@ -182,11 +221,12 @@ class _ProviderPageState extends State<ProviderPage> {
               gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, PC.bg], stops: [.45, 1]),
             ),
           ),
-          Positioned(
-            top: top + 4,
-            left: 6,
-            child: const BackButton(color: Colors.white),
-          ),
+          if (!widget.embedded)
+            Positioned(
+              top: top + 4,
+              left: 6,
+              child: const BackButton(color: Colors.white),
+            ),
         ]),
       ),
       Transform.translate(
@@ -296,23 +336,58 @@ class _ProviderPageState extends State<ProviderPage> {
     );
   }
 
-  Widget _managerNote() => Container(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(color: const Color(0xFF2A2410), borderRadius: BorderRadius.circular(12)),
-        child: Text(
-          _t('This is your page. To change anything, send us on support for now; editing from the app comes soon.',
-              'دي صفحتك. لو عايز تغيّر حاجة ابعتلنا على الدعم دلوقتي، والتعديل من الأبلكيشن قريب.'),
-          style: const TextStyle(color: PC.gold, fontSize: 12, height: 1.5),
+  Widget _managerNote() {
+    final q = _p?['quota'] == null ? null : Map<String, dynamic>.from(_p!['quota'] as Map);
+    final used = (q?['used'] as num?) ?? 0, limit = (q?['limit'] as num?) ?? 1;
+    final planName = {'free': _t('Free', 'مجاني'), 'pro': 'Pro', 'elite': 'Elite'}[_p?['plan']] ?? '${_p?['plan']}';
+    Widget tool(IconData i, String s, VoidCallback onTap, {bool red = false}) => Expanded(
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(color: red ? PC.red : PC.card2, borderRadius: BorderRadius.circular(12)),
+              child: Column(children: [
+                Icon(i, color: Colors.white, size: 19),
+                const SizedBox(height: 3),
+                Text(s, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          ),
+        );
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(color: PC.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF3A3214))),
+      child: Column(children: [
+        Row(children: [
+          Text('👑 ${_t('Your page', 'صفحتك')}', style: const TextStyle(color: PC.gold, fontSize: 12, fontWeight: FontWeight.w800)),
+          const Spacer(),
+          Text('$planName · ${ProviderApi.mb(used)} / ${ProviderApi.mb(limit)}', style: const TextStyle(color: PC.muted, fontSize: 11)),
+        ]),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+              value: (used / limit).clamp(0.0, 1.0).toDouble(), minHeight: 4, backgroundColor: PC.card2, color: used / limit > .9 ? PC.red : PC.gold),
         ),
-      );
+        const SizedBox(height: 10),
+        Row(children: [
+          tool(Icons.add_box_outlined, _t('Post', 'بوست'), _newPost, red: true),
+          tool(Icons.edit_outlined, _t('Edit', 'تعديل'), _edit),
+          tool(Icons.workspace_premium_outlined, _t('Plan', 'الباقة'), () => _plans(0)),
+          tool(Icons.campaign_outlined, _t('Advertise', 'اعلن'), () => _plans(1)),
+        ]),
+      ]),
+    );
+  }
 
   Widget _tabs() {
     final names = [
       _t('About', 'عن الصفحة'),
       _t('Branches', 'الفروع'),
       _t('Coaches', 'المدربين'),
-      _t('Posts', 'بوستات'),
+      '${_t('Posts', 'بوستات')}${((_counts['posts'] as num?) ?? 0) > 0 ? ' ${_counts['posts']}' : ''}',
     ];
     return Container(
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: PC.line))),
@@ -375,7 +450,41 @@ class _ProviderPageState extends State<ProviderPage> {
       case 2:
         return _soon(_t('Coach profiles are coming soon', 'بروفايلات المدربين قريب'));
       default:
-        return _soon(_t('Posts are coming soon', 'البوستات قريب'));
+        final posts = _posts;
+        if (posts == null) {
+          return const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator(color: PC.red, strokeWidth: 2)));
+        }
+        if (posts.isEmpty) {
+          return _me['manager'] == true
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                  child: Column(children: [
+                    Text(_t('Your first post: photos of the pitch, a training video, your timetable',
+                            'أول بوست ليك: صور الملعب، فيديو تمرين، المواعيد'),
+                        textAlign: TextAlign.center, style: const TextStyle(color: PC.muted, fontSize: 13, height: 1.6)),
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: _newPost,
+                      style: TextButton.styleFrom(backgroundColor: PC.red, foregroundColor: Colors.white),
+                      child: Text('+ ${_t('New post', 'بوست جديد')}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ]),
+                )
+              : _soon(_t('No posts yet', 'لسه مفيش بوستات'));
+        }
+        return Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Column(children: [
+            for (final x in posts)
+              ProviderPostCard(
+                key: ValueKey(x['id']),
+                post: {...x, 'provider': {'id': widget.id, 'name': p['name'], 'type': p['type'], 'logo_key': p['logo_key'], 'verified': p['verified'], 'city': p['city'], 'governorate': p['governorate'], 'whatsapp': p['whatsapp'] ?? p['phone']}},
+                showHeader: true,
+                canDelete: _me['manager'] == true,
+                onDeleted: () => _load(),
+              ),
+          ]),
+        );
     }
   }
 

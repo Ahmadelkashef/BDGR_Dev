@@ -1,3 +1,4 @@
+import '../providers/provider_mode.dart';
 import 'dart:async';
 import '../media_cache.dart';
 import '../ads/ad_widgets.dart';
@@ -1318,12 +1319,16 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
           const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
       );
-    return Scaffold(
-      backgroundColor: _pageBg,
-      body: !_ambient ? scroll : Stack(children: [
-        Positioned.fill(child: _levelAmbient()),
-        scroll,
-      ]),
+    // provider-test: سويتش "أنا / صفحتي" لأصحاب صفحات مقدّمي الخدمة
+    return ProviderModeGate(
+      enabled: _isOwner && !_isPreviewingOwnProfile && !_isOfficial,
+      child: Scaffold(
+        backgroundColor: _pageBg,
+        body: !_ambient ? scroll : Stack(children: [
+          Positioned.fill(child: _levelAmbient()),
+          scroll,
+        ]),
+      ),
     );
   }
 

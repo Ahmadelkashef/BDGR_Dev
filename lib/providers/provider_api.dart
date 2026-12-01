@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -20,15 +23,38 @@ class ProviderApi {
   static final ValueNotifier<bool> applyOn = ValueNotifier<bool>(false);
   static int photosMax = 4;
 
+  /// سويتشات تانية من نفس الـ RPC (provider_ui)
+  static final ValueNotifier<int> uiVersion = ValueNotifier<int>(0);
+  static bool profileSwitch = false; // providers_profile_switch = show
+  static bool feedWorlds = false; // feed_worlds = both
+  static Map<String, dynamic> worldNames = const {};
+  static int postMaxFiles = 10;
+  static int videoMaxS = 60;
+
+  static String worldName(String key, String en, String ar) {
+    final v = worldNames[key];
+    if (v is List && v.length >= 2) return AppLang.isArabic ? '${v[1]}' : '${v[0]}';
+    return AppLang.t(en, ar);
+  }
+
+  static void _applyUi(Map<String, dynamic> r) {
+    applyOn.value = (r['apply'] ?? 'hide').toString() == 'show';
+    photosMax = (r['photos_max'] as num?)?.toInt() ?? 4;
+    profileSwitch = r['profile_switch'] == 'show';
+    feedWorlds = r['feed_worlds'] == 'both';
+    worldNames = r['feed_world_names'] is Map ? Map<String, dynamic>.from(r['feed_world_names'] as Map) : const {};
+    postMaxFiles = (r['post_max_files'] as num?)?.toInt() ?? 10;
+    videoMaxS = (r['video_max_s'] as num?)?.toInt() ?? 60;
+    uiVersion.value++;
+  }
+
   static Future<void> loadUi() async {
     try {
-      final cached = await LocalStore.getStr('prov_apply');
-      if (cached != null) applyOn.value = cached == 'show';
+      final cached = await LocalStore.getStr('prov_ui');
+      if (cached != null) _applyUi(Map<String, dynamic>.from(jsonDecode(cached) as Map));
       final r = Map<String, dynamic>.from(await _sb.rpc('provider_ui') as Map);
-      final v = (r['apply'] ?? 'hide').toString();
-      applyOn.value = v == 'show';
-      photosMax = (r['photos_max'] as num?)?.toInt() ?? 4;
-      await LocalStore.setStr('prov_apply', v);
+      _applyUi(r);
+      await LocalStore.setStr('prov_ui', jsonEncode(r));
     } catch (_) {}
   }
 
@@ -91,6 +117,58 @@ class ProviderApi {
     } catch (_) {}
   }
 
+
+  // ── صاحب الصفحة ──────────────────────────────────────────
+
+  /// بيرجع {page, remove_keys}
+  static Future<Map<String, dynamic>> update(Map<String, dynamic> p) async =>
+      Map<String, dynamic>.from(await _sb.rpc('provider_update', params: {'p': p}) as Map);
+
+  static Future<void> branchSave(Map<String, dynamic> p) => _sb.rpc('provider_branch_save', params: {'p': p});
+
+  /// لوجو أو غلاف → p/<id>/(logo|cover)/<uuid>.jpg
+  static Future<String> uploadPageImage(String providerId, String kind, XFile f) async {
+    final key = 'p/$providerId/$kind/${const Uuid().v4()}.jpg';
+    await _sb.storage.from('providers').uploadBinary(key, await f.readAsBytes(),
+        fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: false));
+    return key;
+  }
+
+  static Future<void> uploadFile(String key, File f, String contentType) =>
+      _sb.storage.from('providers').upload(key, f, fileOptions: FileOptions(contentType: contentType, upsert: false));
+
+  static Future<Map<String, dynamic>> postCreate(Map<String, dynamic> p) async =>
+      Map<String, dynamic>.from(await _sb.rpc('provider_post_create', params: {'p': p}) as Map);
+
+  static Future<void> postDelete(String id) async {
+    final r = Map<String, dynamic>.from(await _sb.rpc('provider_post_delete', params: {'p_id': id}) as Map);
+    await removeFiles(((r['remove_keys'] as List?) ?? const []).map((e) => '$e').toList());
+  }
+
+  static List<Map<String, dynamic>> _list(dynamic r) =>
+      ((r as List?) ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+
+  static Future<List<Map<String, dynamic>>> posts(String providerId, {String? before}) async =>
+      _list(await _sb.rpc('provider_posts', params: {'p_pid': providerId, 'p_before': before, 'p_limit': 18}));
+
+  static Future<List<Map<String, dynamic>>> feed({String? before}) async =>
+      _list(await _sb.rpc('provider_feed', params: {'p_before': before, 'p_limit': 10}));
+
+  static Future<Map<String, dynamic>> plans() async =>
+      Map<String, dynamic>.from(await _sb.rpc('provider_plans_list') as Map);
+
+  static Future<Map<String, dynamic>> upgradeRequest(Map<String, dynamic> p) async =>
+      Map<String, dynamic>.from(await _sb.rpc('provider_upgrade_request', params: {'p': p}) as Map);
+
+  static Future<List<Map<String, dynamic>>> upgradeMy(String providerId) async =>
+      _list(await _sb.rpc('provider_upgrade_my', params: {'p_pid': providerId}));
+
+  static String mb(num bytes) {
+    final m = bytes / 1048576;
+    if (m >= 1024) return '${(m / 1024).toStringAsFixed(1)} GB';
+    return '${m < 10 ? m.toStringAsFixed(1) : m.toStringAsFixed(0)} MB';
+  }
+
   static String err(Object e) {
     final s = e.toString();
     String t(String en, String ar) => AppLang.t(en, ar);
@@ -104,6 +182,13 @@ class ProviderApi {
     if (s.contains('too_long')) return t('Text is too long', 'الكلام طويل');
     if (s.contains('closed')) return t('Requests are closed now', 'الطلبات مقفولة دلوقتي');
     if (s.contains('not_found')) return t('Not found', 'مش موجود');
+    if (s.contains('quota_full')) return t('Your space is full — delete a post or upgrade', 'المساحة خلصت، امسح بوست أو كبّر الباقة');
+    if (s.contains('video_too_long')) return t('Video is too long', 'الفيديو طويل');
+    if (s.contains('missing_file') || s.contains('invalid_media')) return t('A file did not upload, try again', 'ملف ما اترفعش، جرّب تاني');
+    if (s.contains('page_hidden')) return t('Your page is hidden now', 'صفحتك مخفية دلوقتي');
+    if (s.contains('invalid_days')) return t('Check the number of days', 'راجع عدد الأيام');
+    if (s.contains('invalid_link')) return t('The map link must start with https://', 'لينك الخريطة لازم يبدأ بـ https://');
+    if (s.contains('forbidden')) return t('Only the page managers can do this', 'ده لمديرين الصفحة بس');
     return t('Something went wrong, try again', 'حصلت مشكلة، جرّب تاني');
   }
 }

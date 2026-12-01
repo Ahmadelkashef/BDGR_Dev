@@ -36,14 +36,8 @@ class _ProviderHubPageState extends State<ProviderHubPage> {
     }
   }
 
-  Map<String, dynamic>? get _req => _my?['request'] == null ? null : Map<String, dynamic>.from(_my!['request'] as Map);
   List<Map<String, dynamic>> get _pages =>
       ((_my?['pages'] as List?) ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-
-  Future<void> _apply() async {
-    final sent = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const ProviderApplyPage()));
-    if (sent == true) _load();
-  }
 
   Future<void> _cancel(String id) async {
     final ok = await showDialog<bool>(
@@ -66,15 +60,26 @@ class _ProviderHubPageState extends State<ProviderHubPage> {
     }
   }
 
+  List<Map<String, dynamic>> get _reqs =>
+      ((_my?['requests'] as List?) ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  List<Map<String, dynamic>> get _open => _reqs.where((r) => r['status'] == 'new' || r['status'] == 'contacting').toList();
+
+  Future<void> _applyNew() async {
+    final sent = await Navigator.of(context).push<bool>(MaterialPageRoute(
+        builder: (_) => ProviderApplyPage(blockedTypes: _open.map((r) => '${(r['type'] as Map?)?['key']}').toSet())));
+    if (sent == true) _load();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final req = _req;
-    final open = req != null && (req['status'] == 'new' || req['status'] == 'contacting');
+    final open = _open;
+    final rejected = _reqs.where((r) => r['status'] == 'rejected').take(1).toList();
+    final onlyStatus = open.length == 1 && _pages.isEmpty;
     return Directionality(
       textDirection: AppLang.isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: PC.bg,
-        appBar: _bar(context, open ? _t('Your request', 'طلبك') : _t('Providers', 'مقدّمي الخدمة')),
+        appBar: _bar(context, onlyStatus ? _t('Your request', 'طلبك') : _t('Providers', 'مقدّمي الخدمة')),
         body: _my == null
             ? Center(
                 child: _error == null
@@ -91,16 +96,45 @@ class _ProviderHubPageState extends State<ProviderHubPage> {
                       for (final p in _pages) _pageTile(p),
                       const SizedBox(height: 18),
                     ],
-                    if (open)
-                      _status(req)
-                    else ...[
-                      if (req != null && req['status'] == 'rejected') _rejected(req),
+                    if (onlyStatus) ...[
+                      _status(open.first),
+                      const SizedBox(height: 22),
+                      TextButton(onPressed: _applyNew, child: Text('+ ${_t('Apply for another type', 'قدّم طلب لنوع تاني')}', style: const TextStyle(color: PC.red))),
+                    ] else ...[
+                      if (open.isNotEmpty) ...[
+                        _cap(_t('UNDER REVIEW', 'طلبات بتتراجع')),
+                        for (final r in open) _reqTile(r),
+                        const SizedBox(height: 18),
+                      ],
+                      if (rejected.isNotEmpty && open.isEmpty && _pages.isEmpty) _rejected(rejected.first),
                       _intro(),
                     ],
                   ],
                 ),
               ),
       ),
+    );
+  }
+
+  Widget _reqTile(Map<String, dynamic> r) {
+    final type = Map<String, dynamic>.from((r['type'] as Map?) ?? {});
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: PC.card, borderRadius: BorderRadius.circular(14)),
+      child: Row(children: [
+        Text(type['icon']?.toString() ?? '🏟️', style: const TextStyle(fontSize: 24)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${r['name']}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+            Text(
+                '${AppLang.isArabic ? type['name_ar'] : type['name_en']} · ${r['status'] == 'contacting' ? _t('we are in touch', 'بنكلمك') : _t('sent', 'اتبعت')}',
+                style: const TextStyle(color: PC.muted, fontSize: 12)),
+          ]),
+        ),
+        TextButton(onPressed: () => _cancel(r['id'].toString()), child: Text(_t('Cancel', 'إلغاء'), style: const TextStyle(color: PC.muted))),
+      ]),
     );
   }
 
@@ -157,7 +191,7 @@ class _ProviderHubPageState extends State<ProviderHubPage> {
         const SizedBox(height: 12),
         const Text('🏟️  🧑‍🏫  💪  📊  🩺  🔭  🛍️', style: TextStyle(fontSize: 20)),
         const SizedBox(height: 16),
-        _redBtn(_t('Apply ›', 'قدّم طلب ›'), _apply),
+        _redBtn(_t('Apply ›', 'قدّم طلب ›'), _applyNew),
         const SizedBox(height: 10),
         Text(_t('We call you before your page goes live.', 'هنكلمك قبل ما صفحتك تتفعّل.'),
             style: const TextStyle(color: PC.muted, fontSize: 11)),
@@ -257,7 +291,9 @@ class _ProviderHubPageState extends State<ProviderHubPage> {
 
 /// الفورم: خطوة 1 النوع · خطوة 2 البيانات
 class ProviderApplyPage extends StatefulWidget {
-  const ProviderApplyPage({super.key});
+  const ProviderApplyPage({super.key, this.blockedTypes = const {}});
+  /// أنواع عندي فيها طلب مفتوح بالفعل
+  final Set<String> blockedTypes;
   @override
   State<ProviderApplyPage> createState() => _ProviderApplyPageState();
 }
@@ -411,10 +447,16 @@ class _ProviderApplyPageState extends State<ProviderApplyPage> {
             for (final t in _types)
               GestureDetector(
                 onTap: () {
+                  if (widget.blockedTypes.contains(t['key'])) {
+                    _toast(context, _t('You already have a request for this type', 'عندك طلب للنوع ده بيتراجع'));
+                    return;
+                  }
                   HapticFeedback.selectionClick();
                   setState(() => _type = t['key'].toString());
                 },
-                child: AnimatedContainer(
+                child: Opacity(
+                 opacity: widget.blockedTypes.contains(t['key']) ? .35 : 1,
+                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
@@ -430,6 +472,7 @@ class _ProviderApplyPageState extends State<ProviderApplyPage> {
                         maxLines: 2,
                         style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700, height: 1.3)),
                   ]),
+                 ),
                 ),
               ),
           ],

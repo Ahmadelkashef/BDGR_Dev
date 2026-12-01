@@ -1,3 +1,5 @@
+import '../providers/provider_api.dart';
+import '../providers/provider_feed.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_app/motion_kit.dart';
 import 'package:flutter/services.dart';
@@ -71,8 +73,43 @@ class _FeedPageState extends State<FeedPage> {
     _scroll.addListener(_onScroll);
     DeepLinks.pendingPostId.addListener(_openPendingPost);
     DeepLinks.pendingUgcId.addListener(_openPendingPost);
+    ProviderApi.uiVersion.addListener(_onProvUi);
     _refresh();
     WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingPost());
+  }
+
+  // provider-test: عالمين في الفيد (feed_worlds = both) — 0 = فانتازي (الديفولت)، 1 = رياضة (مقدّمي الخدمة)
+  int _world = 0;
+  void _onProvUi() {
+    if (!mounted) return;
+    setState(() {
+      if (!ProviderApi.feedWorlds) _world = 0;
+    });
+  }
+
+  Widget _worldSwitch() {
+    if (!ProviderApi.feedWorlds) return const SizedBox.shrink();
+    Widget tab(int i, String s) => GestureDetector(
+          onTap: () => setState(() => _world = i),
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(s, style: TextStyle(color: _world == i ? Colors.white : Colors.white54, fontSize: 15,
+                  fontWeight: _world == i ? FontWeight.w900 : FontWeight.w600)),
+              const SizedBox(height: 4),
+              AnimatedContainer(duration: const Duration(milliseconds: 180), height: 2.5, width: _world == i ? 22 : 0,
+                  decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(2))),
+            ]),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 2),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        tab(0, ProviderApi.worldName('fantasy', 'Fantasy', 'فانتازي')),
+        tab(1, ProviderApi.worldName('providers', 'Sports', 'رياضة')),
+      ]),
+    );
   }
 
   @override
@@ -90,6 +127,7 @@ class _FeedPageState extends State<FeedPage> {
   void dispose() {
     DeepLinks.pendingPostId.removeListener(_openPendingPost);
     DeepLinks.pendingUgcId.removeListener(_openPendingPost);
+    ProviderApi.uiVersion.removeListener(_onProvUi);
     _scroll.dispose();
     super.dispose();
   }
@@ -236,12 +274,15 @@ class _FeedPageState extends State<FeedPage> {
           backgroundColor: Brand.background,
           body: SafeArea(
             bottom: false,
-            child: BadgerRefresh(
+            child: ProviderApi.feedWorlds && _world == 1
+                ? ProviderFeedView(header: _worldSwitch())
+                : BadgerRefresh(
               onRefresh: _refresh,
               child: CustomScrollView(
                 controller: _scroll,
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
+                  if (ProviderApi.feedWorlds) SliverToBoxAdapter(child: _worldSwitch()),
                   SliverToBoxAdapter(child: _header()),
                   SliverToBoxAdapter(child: _storiesRow()),
                   if (_bl != null && _bl!.ui('pinned') && _bl!.missingTeam && !_loading)
