@@ -615,6 +615,7 @@ class _FantasyRankTabState extends State<FantasyRankTab> {
             ]),
           ])),
           _move(r['move']?.toString(), big: true),
+          if (!me) challengeMiniButton(context, r['user_id']?.toString()),
         ]),
       ),
     );

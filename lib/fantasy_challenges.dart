@@ -209,6 +209,24 @@ Future<void> maybeShowChallengeResult(BuildContext context) async {
   } catch (_) {}
 }
 
+/// owner 1 Dec: the small ⚔️ on ranking / league rows → the same invite sheet as the feed (never on my own row)
+Widget challengeMiniButton(BuildContext context, String? uid) {
+  final me = Supabase.instance.client.auth.currentUser?.id;
+  if (uid == null || uid.isEmpty || uid == 'null' || uid == me) return const SizedBox.shrink();
+  return GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () { HapticFeedback.selectionClick(); showChallengeInvite(context, uid: uid); },
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(start: 6),
+      child: Container(
+        width: 32, height: 32, alignment: Alignment.center,
+        decoration: BoxDecoration(color: const Color(0x1FFF1A1A), shape: BoxShape.circle, border: Border.all(color: const Color(0x55FF1A1A))),
+        child: const Text('⚔️', style: TextStyle(fontSize: 14)),
+      ),
+    ),
+  );
+}
+
 Future<void> openChallengesPage(BuildContext context) =>
     Navigator.of(context, rootNavigator: true).push(challengesPageRoute());
 

@@ -827,6 +827,7 @@ class _LeaguePageState extends State<_LeaguePage> {
           if (m['username'] != null) Text('@${m['username']}', style: const TextStyle(color: muted, fontSize: 11.5)),
         ])),
         ]))),
+        challengeMiniButton(context, m['user_id']?.toString()),
         if (_owner && m['is_owner'] != true)
           PopupMenuButton<String>(
             color: cardBg, icon: const Icon(Icons.more_horiz_rounded, color: muted),
