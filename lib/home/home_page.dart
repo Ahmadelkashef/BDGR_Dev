@@ -782,12 +782,20 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               child: Image.asset(Brand.badger, fit: BoxFit.contain),
             ),
             const SizedBox(width: 10),
-            const Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('HOME', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5, height: 1.1)),
-                Text('B D G R', style: TextStyle(color: Color(0xFF9A9A9A), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2)),
+                const Text('HOME', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5, height: 1.1)),
+                // نسخة التست (provider-test) بتبان بعلامة TEST عشان ماتتلخبطش مع BDGR العادي
+                AppConfig.appId == 'com.bdgr.app'
+                    ? const Text('B D G R', style: TextStyle(color: Color(0xFF9A9A9A), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2))
+                    : Container(
+                        margin: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        decoration: BoxDecoration(color: const Color(0xFFE9C46A), borderRadius: BorderRadius.circular(4)),
+                        child: const Text('TEST', style: TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                      ),
               ],
             ),
           ],
