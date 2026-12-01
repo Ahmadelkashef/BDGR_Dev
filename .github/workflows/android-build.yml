@@ -2,7 +2,7 @@ name: Android APK
 
 on:
   push:
-    branches: [ main, dev, animation, fantasy-v2, launch ]
+    branches: [ main, dev, animation, fantasy-v2, launch, provider-test ]
   workflow_dispatch:
 
 permissions:
@@ -17,8 +17,9 @@ concurrency:
 # لو عايز تغيرهم بعدين: غيّر هنا بس (وضيف الـ redirect الجديد في Supabase).
 # ============================================================
 env:
-  APP_ID: com.bdgr.app      # applicationId + deep link scheme
-  APP_NAME: BDGR            # الاسم اللي تحت الأيقونة
+  # provider-test = a SEPARATE test app (installs next to the real BDGR; no push, share links open the real app)
+  APP_ID: ${{ github.ref_name == 'provider-test' && 'com.bdgr.provtest' || 'com.bdgr.app' }}   # applicationId + deep link scheme
+  APP_NAME: ${{ github.ref_name == 'provider-test' && 'BDGR Test' || 'BDGR' }}                 # الاسم اللي تحت الأيقونة
   DART_PROJECT: mobile_app  # لازم يطابق name في pubspec.yaml
   DEV_MODE: 'true'          # وضع التجربة: خليه 'false' قبل الإطلاق
 
