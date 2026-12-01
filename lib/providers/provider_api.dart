@@ -154,6 +154,9 @@ class ProviderApi {
   static Future<List<Map<String, dynamic>>> feed({String? before}) async =>
       _list(await _sb.rpc('provider_feed', params: {'p_before': before, 'p_limit': 10}));
 
+  static Future<Map<String, dynamic>> hype(String postId, bool on) async =>
+      Map<String, dynamic>.from(await _sb.rpc('provider_post_hype', params: {'p_id': postId, 'p_on': on}) as Map);
+
   static Future<Map<String, dynamic>> plans() async =>
       Map<String, dynamic>.from(await _sb.rpc('provider_plans_list') as Map);
 

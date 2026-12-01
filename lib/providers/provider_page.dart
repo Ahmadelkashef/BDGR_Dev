@@ -6,7 +6,7 @@ import '../app_lang.dart';
 import 'provider_api.dart';
 import 'provider_composer.dart';
 import 'provider_edit.dart';
-import 'provider_feed.dart';
+import 'provider_post_card.dart';
 import 'provider_plans.dart';
 
 String _t(String en, String ar) => AppLang.t(en, ar);
@@ -479,7 +479,6 @@ class _ProviderPageState extends State<ProviderPage> {
               ProviderPostCard(
                 key: ValueKey(x['id']),
                 post: {...x, 'provider': {'id': widget.id, 'name': p['name'], 'type': p['type'], 'logo_key': p['logo_key'], 'verified': p['verified'], 'city': p['city'], 'governorate': p['governorate'], 'whatsapp': p['whatsapp'] ?? p['phone']}},
-                showHeader: true,
                 canDelete: _me['manager'] == true,
                 onDeleted: () => _load(),
               ),
