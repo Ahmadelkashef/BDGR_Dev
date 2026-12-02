@@ -71,6 +71,8 @@ class _FeedPageState extends State<FeedPage> {
     super.initState();
     _scroll.addListener(_onScroll);
     DeepLinks.pendingPostId.addListener(_openPendingPost);
+    BLeagueInfo.changes.addListener(_onSwitches);
+    ChallengeUi.changes.addListener(_onSwitches);
     DeepLinks.pendingUgcId.addListener(_openPendingPost);
     _refresh();
     WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingPost());
@@ -87,8 +89,12 @@ class _FeedPageState extends State<FeedPage> {
     if (widget.isActive && !old.isActive) _openPendingPost();
   }
 
+  void _onSwitches() { if (mounted) setState(() => _bl = BLeagueInfo.cached ?? _bl); }
+
   @override
   void dispose() {
+    BLeagueInfo.changes.removeListener(_onSwitches);
+    ChallengeUi.changes.removeListener(_onSwitches);
     DeepLinks.pendingPostId.removeListener(_openPendingPost);
     DeepLinks.pendingUgcId.removeListener(_openPendingPost);
     _scroll.dispose();

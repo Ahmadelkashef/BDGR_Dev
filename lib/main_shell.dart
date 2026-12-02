@@ -27,6 +27,7 @@ import 'local_store.dart';
 import 'profile/profile_ambient.dart';
 import 'web/web_layout.dart';
 import 'web/web_side_rail.dart';
+import 'bleague_info.dart';
 import 'challenge_announce.dart';
 import 'fantasy_challenges.dart';
 import 'fantasy_pool_changes.dart';
@@ -97,7 +98,20 @@ class _MainShellState extends State<MainShell> {
   // Hero جوه كل تاب (الإعلان الكبير وهو بينزل مكان البانر في الهوم)
   final _heroCtrls = List.generate(5, (_) => HeroController());
 
+  // owner 2 Dec: the dashboard controls Challenges / Badger League (off · announce · on) and the app follows
+  // without a restart: re-read both when the app comes back or the tab changes (at most once every 30 s).
+  DateTime? _switchesAt;
+  AppLifecycleListener? _switchesLife;
+  Future<void> _refreshSwitches() async {
+    final now = DateTime.now();
+    if (_switchesAt != null && now.difference(_switchesAt!) < const Duration(seconds: 30)) return;
+    _switchesAt = now;
+    await Future.wait([AppLang.loadUi(), BLeagueInfo.load(force: true)]);
+  }
+  void _onSwitchesChanged() { if (mounted) setState(() {}); }
+
   void _onTab(int i) {
+    _refreshSwitches();
     if (i == _index) {
       _navKeys[i].currentState?.popUntil((r) => r.isFirst);   // دوسة على نفس التاب = يرجع لأوله
     } else {
@@ -145,6 +159,10 @@ class _MainShellState extends State<MainShell> {
     Diag.sendPending();
     AppUsage.trackOpen(); // user_apps: اليوزر فتح التطبيق ده
     AppLang.loadUi().then((_) { CommentsUi.on = AppLang.feedComments; if (mounted) setState(() {}); });
+    _switchesAt = DateTime.now();
+    _switchesLife = AppLifecycleListener(onResume: _refreshSwitches);
+    ChallengeUi.changes.addListener(_onSwitchesChanged);
+    BLeagueInfo.changes.addListener(_onSwitchesChanged);
     HomeActions.showFantasyTab = () { if (mounted && _index != 1) setState(() => _index = 1); };
     HomeActions.showProfileTab = () { if (mounted && _index != 4) setState(() => _index = 4); };
     DeepLinks.pendingMomentId.addListener(_openPendingMoment);
@@ -322,6 +340,9 @@ class _MainShellState extends State<MainShell> {
 
   @override
   void dispose() {
+    _switchesLife?.dispose();
+    ChallengeUi.changes.removeListener(_onSwitchesChanged);
+    BLeagueInfo.changes.removeListener(_onSwitchesChanged);
     PushService.foreground.removeListener(_showForegroundPush);
     PushService.opened.removeListener(_onPushOpened);
     Ads.deepLink.removeListener(_openAdLink);

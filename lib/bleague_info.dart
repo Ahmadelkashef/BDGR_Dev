@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Badger League state for the whole app (owner, 28 Nov): one league per arena (LOCAL / WORLD),
@@ -16,8 +17,10 @@ class BLeagueInfo {
     if (!force && _cache != null && _at != null && DateTime.now().difference(_at!) < const Duration(minutes: 5)) return _cache;
     try {
       final r = await Supabase.instance.client.rpc('badger_league_home2');
+      final before = _cache?.state;
       _cache = BLeagueInfo._(Map<String, dynamic>.from(r as Map));
       _at = DateTime.now();
+      if (before != _cache!.state) changes.value++;
       return _cache;
     } catch (_) {
       return _cache;
@@ -25,6 +28,8 @@ class BLeagueInfo {
   }
 
   static BLeagueInfo? get cached => _cache;
+  /// owner 2 Dec: bumps when the dashboard state (off / announce / on) changed → pages redraw at once
+  static final changes = ValueNotifier<int>(0);
   static void clear() => _at = null;
 
   String get state => '${raw['state'] ?? 'off'}';

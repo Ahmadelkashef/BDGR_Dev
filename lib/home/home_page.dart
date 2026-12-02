@@ -435,6 +435,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _loadPlayersCount();
     _loadHero();
     BLeagueInfo.load().then((v) { if (mounted) setState(() => _bl = v); });
+    BLeagueInfo.changes.addListener(_onBL);
     // العداد بيتحدّث كل 30 ثانية، ولما يخلص بنجيب الجولة اللي بعدها
     _countdownTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (!mounted) return;
@@ -474,8 +475,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     if (play == true && mounted) widget.onOpenFantasy();
   }
 
+  void _onBL() { if (mounted) setState(() => _bl = BLeagueInfo.cached ?? _bl); }
+
   @override
   void dispose() {
+    BLeagueInfo.changes.removeListener(_onBL);
     _countdownTimer?.cancel();
     _toastTimer?.cancel();
     _pulseController.dispose();

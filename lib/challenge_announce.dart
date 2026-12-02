@@ -55,6 +55,7 @@ class ChallengeUi {
   }
 
   static void apply(Map r) {
+    final before = '$state|$_ui|$onSince|$newDays|$plays';
     final s = '${r['challenges'] ?? ''}';
     if (s == 'off' || s == 'announce' || s == 'on') state = s;
     _ui = r['challenges_ui'] is Map ? Map<String, dynamic>.from(r['challenges_ui'] as Map) : const {};
@@ -62,7 +63,7 @@ class ChallengeUi {
     newDays = (r['challenges_new_days'] as num?)?.toInt() ?? 2;
     plays = r['plays'] == true;
     LocalStore.setStr('ch_state', state).catchError((_) {});
-    changes.value++;
+    if (before != '$state|$_ui|$onSince|$newDays|$plays') changes.value++;
   }
 
   static String get popupKey => on ? 'ch_ann_on_${onSince?.millisecondsSinceEpoch ?? 0}' : 'ch_ann_pre';
