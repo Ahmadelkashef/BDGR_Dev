@@ -249,14 +249,17 @@ class _MatchSheetState extends State<_MatchSheet> {
               _mt('The result is not in yet. Check back soon.', 'النتيجة لسه ما نزلتش. ارجع بعد شوية.'),
               textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 14)))))
           else ...[
-            _tabs(),
-            const SizedBox(height: 10),
-            Expanded(child: _tab == 0 ? _events(d) : _lineups(d)),
+            // 2 Dec 2026: each tab has a DB switch (app_settings match_sheet_events / match_sheet_lineup, via d['ui'])
+            if (_showEv(d) && _showLu(d)) ...[_tabs(), const SizedBox(height: 10)],
+            Expanded(child: _showEv(d) && (_tab == 0 || !_showLu(d)) ? _events(d) : _showLu(d) ? _lineups(d) : const SizedBox()),
           ],
         ],
       ]),
     );
   }
+
+  bool _showEv(Map<String, dynamic> d) => (d['ui'] is Map ? (d['ui'] as Map)['events'] : null) != 'hide';
+  bool _showLu(Map<String, dynamic> d) => (d['ui'] is Map ? (d['ui'] as Map)['lineup'] : null) != 'hide';
 
   Widget _header(Map<String, dynamic> d) {
     final at = DateTime.parse('${d['at']}').toLocal();
@@ -324,21 +327,28 @@ class _MatchSheetState extends State<_MatchSheet> {
   Widget _eventRow(Map<String, dynamic> e) {
     final home = e['side'] == 'home';
     final kind = '${e['kind']}';
-    final name = '${_mAr ? e['name_ar'] : e['name_en']}';
+    // a goal of a team that is not in the pool can come without a name (dashboard "إقفال الجولة")
+    final rawName = '${(_mAr ? e['name_ar'] : e['name_en']) ?? ''}'.trim();
+    final name = rawName.isNotEmpty ? rawName : switch (kind) {
+      'own_goal' => _mt('Own goal', 'هدف عكسي'),
+      'pen_miss' => _mt('Penalty', 'ضربة جزاء'),
+      _ => _mt('Goal', 'جون'),
+    };
     final other = (_mAr ? e['other_ar'] : e['other_en']) as String?;
-    final minute = '${e['minute']}${e['added'] != null ? '+${e['added']}' : ''}\'';
+    final minute = e['minute'] == null ? '' : '${e['minute']}${e['added'] != null ? '+${e['added']}' : ''}\'';
     final (Widget icon, String? sub) = switch (kind) {
       'goal' => (const Text('⚽', style: TextStyle(fontSize: 18)), other != null ? _mt('Assist: $other', 'أسيست: $other') : null),
       'pen_goal' => (const Text('⚽', style: TextStyle(fontSize: 18)), _mt('Penalty', 'ضربة جزاء')),
-      'own_goal' => (const Text('⚽', style: TextStyle(fontSize: 18, color: brandRed)), _mt('Own goal', 'جون في نفسه')),
+      'own_goal' => (const Text('⚽', style: TextStyle(fontSize: 18, color: brandRed)), rawName.isEmpty ? null : _mt('Own goal', 'هدف عكسي')),
       'pen_miss' => (const Icon(Icons.close_rounded, color: brandRed, size: 20), _mt('Missed penalty', 'ضيّع ضربة جزاء')),
-      'pen_saved' => (const Text('🧤', style: TextStyle(fontSize: 18)), _mt('Saved a penalty', 'صد ضربة جزاء')),
+      'pen_saved' => (const Text('🧤', style: TextStyle(fontSize: 18)),
+          other != null && other.isNotEmpty ? _mt('Saved a penalty from $other', 'صد ضربة جزاء من $other') : _mt('Saved a penalty', 'صد ضربة جزاء')),
       'yellow' => (Container(width: 12, height: 17, decoration: BoxDecoration(color: const Color(0xFFFFC400), borderRadius: BorderRadius.circular(2))), null),
       _ => (Container(width: 12, height: 17, decoration: BoxDecoration(color: brandRed, borderRadius: BorderRadius.circular(2))), null),
     };
     final text = Column(crossAxisAlignment: home ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
       Text(name, textAlign: home ? TextAlign.end : TextAlign.start,
-        style: TextStyle(color: e['in_pool'] == true ? Colors.white : Colors.white70, fontSize: 13.5, fontWeight: FontWeight.w800)),
+        style: TextStyle(color: kind == 'own_goal' ? brandRed : e['in_pool'] == true ? Colors.white : Colors.white70, fontSize: 13.5, fontWeight: FontWeight.w800)),
       if (sub != null) Text(sub, style: const TextStyle(color: muted, fontSize: 11.5)),
     ]);
     // الفريق الأول على ناحية، والتاني على الناحية التانية، والدقيقة في النص
