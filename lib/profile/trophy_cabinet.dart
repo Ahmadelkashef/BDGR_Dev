@@ -964,3 +964,7 @@ class _DropGlowState extends State<_DropGlow> with SingleTickerProviderStateMixi
 /// the "First round" trophy drawing, for screens outside the cabinet (first-achievement moment)
 Widget debutTrophyArt(double w) => SizedBox(width: w, height: w * 80 / 60,
     child: CustomPaint(painter: TrophyPainter(TrophyShape.ticket, _Metal.silver, 'GW1')));
+
+/// the "Complete profile" trophy drawing (lit or still dim), for the first-achievement moment
+Widget profileTrophyArt(double w, {bool lit = true}) => SizedBox(width: w, height: w * 80 / 60,
+    child: CustomPaint(painter: TrophyPainter(TrophyShape.profile, lit ? _Metal.crystal : _Metal.dim, '100%')));

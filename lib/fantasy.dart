@@ -19,6 +19,7 @@ import 'profile/visitor_profile_sheet.dart';
 import 'profile/complete_profile.dart' show maybePromptCompleteProfile;
 import 'profile/level_looks.dart' show maybeLevelUpAfterSave;
 import 'profile/first_achievement.dart' show maybeFirstAchievement;
+import 'competitions/interest_ask.dart' show maybeAskInterest;
 import 'push/push_ask.dart' show maybeAskPush;
 import 'profile/streak_card.dart' show StreakLobbyLine;
 import 'home/home_page.dart' show HomeActions;
@@ -770,7 +771,9 @@ class _FancyPageState extends State<FancyPage> {
         if (!mounted) return;
         if (askPreds) { await this._d7EditPreds(afterSave: true); if (!mounted) return; }
         // owner 28 Nov: the very first squad ever → "first achievement" → his cabinet (no profile sheet that time)
-        if (await maybeFirstAchievement(context, onSeeCabinet: () => HomeActions.showProfileTab?.call())) {
+        // owner 2 Dec: the sport question (one sport → favorite) comes right before it, on that first save only
+        if (await maybeFirstAchievement(context, onSeeCabinet: () => HomeActions.showProfileTab?.call(),
+            beforeShow: () async { await maybeAskInterest(context); })) {
           await LocalStore.setStr('cp_prompt_$evId', '1');
           return;
         }
