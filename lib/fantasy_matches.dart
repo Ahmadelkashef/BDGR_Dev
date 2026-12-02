@@ -440,14 +440,17 @@ class _MatchSheetState extends State<_MatchSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: line)),
               child: Row(children: [
-                Text("${s['minute']}'", style: const TextStyle(color: muted, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                _lineupPic(s, 38, 42),
                 const SizedBox(width: 10),
-                const Icon(Icons.arrow_upward_rounded, color: Color(0xFF4CAF50), size: 16),
-                const SizedBox(width: 4),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${_mAr ? s['name_ar'] : s['name_en']}', style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
-                  if (s['off_en'] != null)
-                    Text(_mt('For ${s['off_en']}', 'بدل ${s['off_ar']}'), style: const TextStyle(color: muted, fontSize: 11.5)),
+                  Row(children: [
+                    const Icon(Icons.arrow_upward_rounded, color: Color(0xFF4CAF50), size: 13),
+                    const SizedBox(width: 2),
+                    Flexible(child: Text(
+                      [if (s['minute'] != null) "${s['minute']}'", if (s['off_en'] != null) _mt('for ${s['off_en']}', 'بدل ${s['off_ar']}')].join(' · '),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 11.5))),
+                  ]),
                 ])),
                 _PointsBadge(points: s['points']),
               ]),
@@ -477,6 +480,26 @@ class _PointsBadge extends StatelessWidget {
   }
 }
 
+/// Player picture for the lineup (owner, 2 Dec): small rounded square like the user's squad pitch.
+/// Photo (`photo` from the server, decoded small) → else the team shirt (shirt photo, else the drawn shirt).
+Widget _lineupPic(Map<String, dynamic> p, double w, double h) {
+  final kit = _FancyPageState._kits['${p['team_id']}'];
+  final drawn = KitShirt(c1: kit?.c1 ?? const Color(0xFF8A8F98), c2: kit?.c2 ?? Colors.white, pattern: kit?.pattern ?? 'plain', width: w * 0.78);
+  final shirt = Center(child: kit?.img != null ? _kitPhoto(kit!.img!, w * 0.9, h * 0.9, drawn) : drawn);
+  final img = p['photo'] as String?;
+  return Container(
+    width: w, height: h,
+    decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(9),
+      border: Border.all(color: Colors.white24)),
+    child: ClipRRect(borderRadius: BorderRadius.circular(8),
+      child: (img == null || img.toLowerCase().contains('.svg')) ? shirt
+        : Image(image: ResizeImage(MediaCache.image(img), width: 160, allowUpscaling: false),
+            fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true,
+            loadingBuilder: (_, child, pr) => pr == null ? child : shirt,
+            errorBuilder: (_, __, ___) => shirt)),
+  );
+}
+
 class _PitchPlayer extends StatelessWidget {
   final Map<String, dynamic> p;
   final String eventId;
@@ -488,27 +511,25 @@ class _PitchPlayer extends StatelessWidget {
     final yellow = (p['y'] as num?)?.toInt() ?? 0;
     final red = p['r'] == true;
     final name = '${_mAr ? p['name_ar'] : p['name_en']}';
-    final short = name.contains(' ') && !_mAr ? name.split(' ').last : name.split(' ').last;
+    final short = name.split(' ').last;
+    // photo square → points under it → name (owner, 2 Dec: no shirt number)
     return GestureDetector(
       onTap: () => showPlayerMatchPoints(context, eventId, p),
       child: SizedBox(width: 72, child: Column(mainAxisSize: MainAxisSize.min, children: [
         Stack(clipBehavior: Clip.none, children: [
-          Container(
-            width: 44, height: 44, alignment: Alignment.center,
-            decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: Colors.black26, width: 2)),
-            child: Text('${p['number'] ?? ''}', style: const TextStyle(color: Colors.black, fontSize: 15, fontWeight: FontWeight.w900)),
-          ),
-          Positioned(bottom: -6, left: -8, child: _PointsBadge(points: p['points'])),
+          _lineupPic(p, 46, 52),
           if (goals > 0)
-            Positioned(top: -6, right: -8, child: Container(
+            Positioned(top: -7, right: -9, child: Container(
               padding: const EdgeInsets.all(1),
               decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
               child: Text(goals > 1 ? '⚽$goals' : '⚽', style: const TextStyle(fontSize: 11)))),
           if (yellow > 0 || red)
-            Positioned(top: -4, left: -6, child: Container(width: 9, height: 12,
+            Positioned(top: -5, left: -7, child: Container(width: 9, height: 12,
               decoration: BoxDecoration(color: red ? brandRed : const Color(0xFFFFC400), borderRadius: BorderRadius.circular(2)))),
         ]),
-        const SizedBox(height: 9),
+        const SizedBox(height: 4),
+        _PointsBadge(points: p['points']),
+        const SizedBox(height: 3),
         Text(short, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
           style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800,
             shadows: [Shadow(color: Colors.black54, blurRadius: 4)])),
