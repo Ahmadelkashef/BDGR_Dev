@@ -28,6 +28,7 @@ import 'profile/profile_ambient.dart';
 import 'web/web_layout.dart';
 import 'web/web_side_rail.dart';
 import 'fantasy_challenges.dart';
+import 'fantasy_pool_changes.dart';
 
 // ── أيقونات التابات ──────────────────────────────────────────────────────────
 const _navItems = [
@@ -261,6 +262,7 @@ class _MainShellState extends State<MainShell> {
 
   void _openPushTarget(Map<String, dynamic> d) {
     final kind = d['kind']?.toString();
+    if (kind == 'pool_change') PoolChanges.check.value++;
     int? tab;
     Route<void>? page;
     if (kind == 'fantasy_deadline' || kind == 'fantasy_results') {
@@ -305,6 +307,8 @@ class _MainShellState extends State<MainShell> {
     final m = PushService.foreground.value;
     if (m == null || !mounted) return;
     final data = Map<String, dynamic>.from(m.data);
+    // owner 2 Dec: gameweek players changed → the mandatory screen (right away if Fantasy is open)
+    if (data['kind'] == 'pool_change') PoolChanges.check.value++;
     final title = m.notification?.title ?? data['title']?.toString() ?? '';
     final body = m.notification?.body ?? data['body']?.toString() ?? '';
     if (title.isEmpty && body.isEmpty) return;

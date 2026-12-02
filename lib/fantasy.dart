@@ -32,6 +32,7 @@ import 'team_initials_crest.dart';
 import 'social/comments_sheet.dart' show showCommentsSheet;
 import 'bleague_info.dart';
 import 'bleague_announce.dart';
+import 'fantasy_pool_changes.dart';
 
 part 'fantasy_rank.dart';
 part 'fantasy_leagues.dart';
@@ -536,6 +537,8 @@ class _FancyPageState extends State<FancyPage> {
   void _v2Set(VoidCallback f) => setState(f);
   bool saved     = false;
   bool _hasSquad = false, _squadChecked = false;   // launch lobby: does he have a saved draft squad in this round
+  int  _squadGaps = 0;          // owner 2 Dec: spots emptied because the admin removed the player from the round
+  bool _openGapsOnLoad = false; // "Got it · complete my team" → open the builder once the saved team is loaded
   bool _saving   = false;
   String? _saveError;
 
@@ -780,7 +783,7 @@ class _FancyPageState extends State<FancyPage> {
           'p_slots':            slots,
         });
       }
-      setState(() { _saving = false; saved = true; _hasSquad = true; });
+      setState(() { _saving = false; saved = true; _hasSquad = true; _squadGaps = 0; });
       if (mounted) showStadiumConfetti(context);
       final evId = currentEvent!.eventId;
       final askPreds = isDraft && _predMatches.isNotEmpty && !_predsDone;
@@ -864,10 +867,18 @@ class _FancyPageState extends State<FancyPage> {
   // ─────────────────────────────────────────────────────────────────────────
   // ARENA / SQUAD HELPERS
   // ─────────────────────────────────────────────────────────────────────────
+  /// owner 2 Dec: the admin changed the players of an open round → reload it (and open the empty spot when my team was hit)
+  void poolChanged(String type, bool hit) {
+    final a = type == 'LOCAL' ? 'EGYPT' : 'WORLD';
+    if (!hit && !(step >= 1 && arena == a)) return;
+    _openGapsOnLoad = hit;
+    enterArena(a);
+  }
+
   void enterArena(String value) {
     Diag.crumb('enterArena $value event=${currentEvent?.eventId}');
     _BLBoardCache.lastArena = value == 'WORLD' ? 'WORLD' : 'LOCAL';
-    setState(() { arena = value; step = 1; clearSquad(); saved = false; _hasSquad = false; _squadChecked = false; _draftView = !_normalOnly && (currentEvent?.draftOn ?? false); _duelKey = null; _startCountdown(); });
+    setState(() { arena = value; step = 1; clearSquad(); saved = false; _hasSquad = false; _squadChecked = false; _squadGaps = 0; _draftView = !_normalOnly && (currentEvent?.draftOn ?? false); _duelKey = null; _startCountdown(); });
     if (currentEvent != null) {
       _myRank = null;
       _loadPlayers(currentEvent!.eventId);
@@ -900,6 +911,7 @@ class _FancyPageState extends State<FancyPage> {
       }
       final slots = (data['slots'] as List?) ?? [];
       if (slots.isEmpty) return;
+      final gaps = slots.where((x) => x is Map && x['player_id'] == null).length;
       // ولوع التشكيلة
       final fmt = data['formation'] as String? ?? formation;
       final capId = data['captain_player_id'] as String?;
@@ -929,6 +941,10 @@ class _FancyPageState extends State<FancyPage> {
         if (draft) this._benchLoad(data['subs']);
         saved = true;
         _hasSquad = true;
+        _squadGaps = gaps;
+        // "Got it · complete my team": straight into the builder, it picks the empty spot next
+        if (_openGapsOnLoad && gaps > 0 && phaseOf(currentEvent) == 'open') { step = 2; saved = false; _gStage = -1; }
+        _openGapsOnLoad = false;
       });
       if (formation == '4-5-1') this._v2RestoreLayout(eventId);
     } catch (_) {}
@@ -2552,7 +2568,18 @@ class _FantasyShellState extends State<FantasyShell> {
     if (FantasyMotion.ready.value) { go(); } else { FantasyMotion.ready.addListener(go); }
   }
 
+  void _poolCheck() {
+    if (!FantasyMotion.tabActive.value || !mounted) return;
+    void go() {
+      FantasyMotion.ready.removeListener(go);
+      if (!mounted || !FantasyMotion.tabActive.value) return;
+      maybeShowPoolChanges(context, onDone: (type, hit) => _teamKey.currentState?.poolChanged(type, hit));
+    }
+    if (FantasyMotion.ready.value) { go(); } else { FantasyMotion.ready.addListener(go); }
+  }
+
   void _onTabActive() {
+    _poolCheck();
     _maybeBLAnnounce();
     if (!FantasyMotion.tabActive.value || FantasyMotion.introPlayed || !mounted) return;
     FantasyMotion.introPlayed = true;
@@ -2563,6 +2590,7 @@ class _FantasyShellState extends State<FantasyShell> {
   @override
   void dispose() {
     FantasyMotion.tabActive.removeListener(_onTabActive);
+    PoolChanges.check.removeListener(_poolCheck);
     super.dispose();
   }
 
@@ -2570,6 +2598,7 @@ class _FantasyShellState extends State<FantasyShell> {
   void initState() {
     super.initState();
     FantasyMotion.tabActive.addListener(_onTabActive);
+    PoolChanges.check.addListener(_poolCheck);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onTabActive());
     _loadSharedEvents();
     LocalStore.getFlag('fantasy_help_hint').then((seen) {

@@ -210,6 +210,21 @@ extension _LaunchLobby on _FancyPageState {
           const SizedBox(width: 10), Icon(isArabic ? Icons.arrow_back : Icons.arrow_forward, size: 19),
         ])))));
     }
+    // owner 2 Dec: a player of my team was removed from the round → his spot is empty
+    if (open && has && _squadGaps > 0) {
+      return Pressable(child: ShineSweep(child: SizedBox(width: double.infinity, height: 52, child: ElevatedButton(
+        onPressed: () {
+          if (!saved) { _openGapsOnLoad = true; clearSquad(); _loadSavedSquad(event.eventId); return; }
+          _v2Set(() { step = 2; saved = false; _gStage = -1; });
+        },
+        style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white, elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Flexible(child: Text(t('COMPLETE MY TEAM · $_squadGaps missing', 'كمّل فريقي · ناقص $_squadGaps'), maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 15))),
+          const SizedBox(width: 10), Icon(isArabic ? Icons.arrow_back : Icons.arrow_forward, size: 19),
+        ])))));
+    }
     if (!open && !has) {
       return Container(width: double.infinity, height: 52, alignment: Alignment.center,
         decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: line)),
