@@ -163,7 +163,11 @@ class _FixtureRow extends StatelessWidget {
       onTap: started ? () => openMatchSheet(context, '${m['id']}') : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(children: [
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (fantasyCompLabel(m['comp'], _mAr).isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6),
+          child: Text(fantasyCompLabel(m['comp'], _mAr), maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: muted, fontSize: 10.5, fontWeight: FontWeight.w700))),
+        Row(children: [
           Expanded(child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             Flexible(child: Text(_teamName(m['home']), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end,
               style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800))),
@@ -188,7 +192,7 @@ class _FixtureRow extends StatelessWidget {
             Flexible(child: Text(_teamName(m['away']), maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800))),
           ])),
-        ]),
+        ])]),
       ),
     );
   }
@@ -273,6 +277,9 @@ class _MatchSheetState extends State<_MatchSheet> {
     return Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       side(d['home']),
       Padding(padding: const EdgeInsets.only(top: 6), child: Column(children: [
+        if (fantasyCompLabel(d['comp'], _mAr).isNotEmpty)
+          SizedBox(width: 130, child: Text(fantasyCompLabel(d['comp'], _mAr), textAlign: TextAlign.center, maxLines: 2,
+            style: const TextStyle(color: muted, fontSize: 10.5, fontWeight: FontWeight.w700))),
         Text(_dayTitle(at), style: const TextStyle(color: muted, fontSize: 11.5)),
         const SizedBox(height: 4),
         Text(fin ? '${d['home_score']} - ${d['away_score']}' : _hhmm(at), textDirection: TextDirection.ltr,

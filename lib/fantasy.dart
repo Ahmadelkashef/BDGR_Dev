@@ -162,6 +162,8 @@ class FantasyMatch {
   final String?  awayLogoUrl;
   final bool     finished;          // النتيجة اتدخلت من الداشبورد
   final int?     homeScore, awayScore;
+  /// the competition (owner 2 Dec): `comp` {en, ar, stage_en, stage_ar} from the server, null = unknown
+  final Map<String, dynamic>? comp;
 
   FantasyMatch({
     required this.matchId, required this.kickoffAt,
@@ -169,7 +171,7 @@ class FantasyMatch {
     this.homeLogoUrl,
     required this.awayTeamId, required this.awayNameEn, required this.awayNameAr,
     this.awayLogoUrl,
-    this.finished = false, this.homeScore, this.awayScore,
+    this.finished = false, this.homeScore, this.awayScore, this.comp,
   });
 
   factory FantasyMatch.fromJson(Map<String, dynamic> j) => FantasyMatch(
@@ -186,7 +188,16 @@ class FantasyMatch {
     finished:    j['finished'] == true,
     homeScore:   (j['home_score'] as num?)?.toInt(),
     awayScore:   (j['away_score'] as num?)?.toInt(),
+    comp:        j['comp'] is Map ? Map<String, dynamic>.from(j['comp'] as Map) : null,
   );
+}
+
+/// "الدوري المصري · الجولة 10" / "Egyptian Premier League · Round 10" (empty when unknown)
+String fantasyCompLabel(dynamic comp, bool ar) {
+  if (comp is! Map) return '';
+  final name = '${(ar ? comp['ar'] : comp['en']) ?? comp['en'] ?? comp['ar'] ?? ''}'.trim();
+  final stage = '${(ar ? comp['stage_ar'] : comp['stage_en']) ?? ''}'.trim();
+  return [if (name.isNotEmpty) name, if (stage.isNotEmpty) stage].join(' · ');
 }
 
 class FantasyPrize {
@@ -1522,7 +1533,7 @@ class _FancyPageState extends State<FancyPage> {
                 for (final m in (r['matches'] as List? ?? []))
                   _matchCard(FantasyMatch.fromJson({
                     'match_id': '', 'kickoff_at': m['at'],
-                    'home': m['home'], 'away': m['away'],
+                    'home': m['home'], 'away': m['away'], 'comp': m['comp'],
                   })),
                 const SizedBox(height: 14),
               ],
@@ -1893,13 +1904,18 @@ class _FancyPageState extends State<FancyPage> {
 
   Widget _matchCard(FantasyMatch match) {
     final started = DateTime.now().isAfter(match.kickoffAt);
+    final comp = fantasyCompLabel(match.comp, isArabic);
     return GestureDetector(
     onTap: started ? () => openMatchSheet(context, match.matchId) : null,
     child: Container(
     margin: const EdgeInsets.only(bottom: 8),
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     decoration: BoxDecoration(color: const Color(0xFF141414), borderRadius: BorderRadius.circular(15), border: Border.all(color: line)),
-    child: Row(children: [
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+    if (comp.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6),
+      child: Text(comp, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+        style: const TextStyle(color: muted, fontSize: 10.5, fontWeight: FontWeight.w700))),
+    Row(children: [
       Expanded(child: _teamWidget(isArabic ? match.homeNameAr : match.homeNameEn, match.homeLogoUrl, true, match.homeNameEn)),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (match.finished)
@@ -1915,7 +1931,7 @@ class _FancyPageState extends State<FancyPage> {
           style: TextStyle(color: match.finished ? muted : sage, fontSize: 10, fontWeight: FontWeight.bold)),
       ])),
       Expanded(child: _teamWidget(isArabic ? match.awayNameAr : match.awayNameEn, match.awayLogoUrl, false, match.awayNameEn)),
-    ])));
+    ])])));
   }
 
   Widget _teamWidget(String name, String? logoUrl, bool home, [String? nameEn]) => Column(mainAxisSize: MainAxisSize.min, children: [
