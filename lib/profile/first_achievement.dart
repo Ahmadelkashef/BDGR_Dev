@@ -239,7 +239,6 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
 
   // ── the form ──────────────────────────────────────────────────────────────
   Widget _form() {
-    final prof = ProfileUi.levelPts['profile'] ?? 30;
     final gpsDone = !_needGov || _gov != null;
     return Container(
       key: const ValueKey('form'),
@@ -310,7 +309,7 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
                 child: _busy
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : Text(AppLang.t('Save · +$prof points', 'حفظ · +$prof نقطة'),
+                    : Text(AppLang.t('Save · get me closer to ${levelName(_lv.level + 1)}', 'حفظ · قرّبني من ${levelName(_lv.level + 1)}'),
                         style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
               ),
             ),
