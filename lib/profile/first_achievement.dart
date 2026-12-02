@@ -73,30 +73,27 @@ class _FirstView extends StatefulWidget {
   State<_FirstView> createState() => _FirstViewState();
 }
 
-// owner 2 Dec: celebration on top (GW1 ticket, "First round"), and right under it ONE form: "What do your friends
-// call you?" · birthday (day / month / year) · governorate by GPS ("Choose my governorate" → country + governorate
-// shown locked; the city / district stay on the server only). One save = "Let's go 🔥 · +30". The username is NOT
-// asked (stays newbadgerNNNNNNN; server switch profile_complete_username = no). After the save: the shelf
-// (GW1 + Complete profile lit), New → Rookie bar and "save next gameweek's team → Rookie". No page jump.
+// owner 2 Dec (final): celebration on top, then ONE big button "💪 Compete for the strongest in my area" = GPS.
+// It fills two locked rows under each other (Country, Governorate; city / district stay on the server) and saves
+// the location at once (no "Go" button). Then Boy / Girl + birth YEAR (one dropdown, saved as YYYY-01-01) + Save.
+// Only what is missing shows. Complete profile (+30) = governorate + gender + birth date (server switches
+// profile_complete_name / _username = no, _gender = yes). The name is never asked here. After the save: the shelf
+// (GW1 + Complete profile lit), New → Rookie bar, Great / See my profile. The sport question = the 2nd save.
 class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
   late final List<ConfettiBit> _bits = List.generate(70, (_) => ConfettiBit(math.Random()));
   late ProfileTrophies _t = widget.t;
   Set<String>? _missing;        // null = loading
-  final _name = TextEditingController();
-  int? _d, _m, _y;
+  int? _y;
   String? _gender;              // male | female (asked only when not set yet)
   bool _needGender = false;
   String? _country, _gov;
-  bool _govBusy = false, _busy = false, _justDone = false;
+  bool _govBusy = false, _busy = false, _justDone = false, _needGovAtStart = false;
   String? _err;
-
-  static const _defaults = {'', 'BDGR Athlete', 'New Badger'};
 
   @override
   void initState() {
     super.initState();
-    _name.addListener(() => setState(() {}));
     _loadMissing();
     Future.delayed(const Duration(milliseconds: 150), () {
       if (!mounted) return;
@@ -110,11 +107,11 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
     try {
       final r = await Supabase.instance.client.rpc('my_profile_completeness');
       if (r is Map) {
-        final n = '${r['display_name'] ?? ''}'.trim();
-        if (!_defaults.contains(n)) _name.text = n;
-        _missing = {...((r['missing'] as List?) ?? const []).map((e) => '$e')}..remove('username');
+        _missing = {...((r['missing'] as List?) ?? const []).map((e) => '$e')}..remove('username')..remove('name');
         final g = '${r['gender'] ?? ''}';
         _needGender = g != 'male' && g != 'female';
+        if (_needGender) _missing!.add('gender');
+        _needGovAtStart = _missing!.contains('governorate');
       }
     } catch (_) {}
     _missing ??= <String>{};
@@ -124,7 +121,6 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
   @override
   void dispose() {
     _c.dispose();
-    _name.dispose();
     super.dispose();
   }
 
@@ -133,19 +129,14 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
     return a.points >= b.points ? a : b;
   }
 
-  bool get _needName => _missing?.contains('name') ?? false;
   bool get _needBirth => _missing?.contains('birth_date') ?? false;
   bool get _needGov => _missing?.contains('governorate') ?? false;
   bool get _formOn => (_missing?.isNotEmpty ?? false) && !_justDone;
 
-  DateTime? get _birth {
-    if (_d == null || _m == null || _y == null) return null;
-    final dt = DateTime(_y!, _m!, _d!);
-    return dt.month == _m ? dt : null;   // 31 Feb → invalid
-  }
+  DateTime? get _birth => _y == null ? null : DateTime(_y!, 1, 1);
 
   bool get _ready =>
-      (!_needName || _name.text.trim().isNotEmpty) && (!_needGender || _gender != null) && (!_needBirth || _birth != null) && (!_needGov || _gov != null);
+      (!_needGender || _gender != null) && (!_needBirth || _birth != null) && (!_needGov || _gov != null);
 
   Future<void> _pickGov() async {
     if (_govBusy) return;
@@ -161,12 +152,13 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
         Buzz.light();
       }
     });
+    // the location is saved by captureVerifiedLocation itself; nothing else missing → straight to the shelf
+    if (_gov != null && !_needGender && !_needBirth) await _save();
   }
 
   Future<void> _save() async {
     if (_busy || !_ready) return;
     final p = <String, dynamic>{};
-    if (_needName) p['display_name'] = _name.text.trim();
     if (_needGender && _gender != null) p['gender'] = _gender;
     final b = _birth;
     if (_needBirth && b != null) {
@@ -248,93 +240,87 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
   // ── the form ──────────────────────────────────────────────────────────────
   Widget _form() {
     final prof = ProfileUi.levelPts['profile'] ?? 30;
+    final gpsDone = !_needGov || _gov != null;
     return Container(
       key: const ValueKey('form'),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
       decoration: BoxDecoration(color: const Color(0xFF17181D), borderRadius: BorderRadius.circular(22),
           border: Border.all(color: const Color(0xFF26272D))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (_needName) ...[
-          _label(AppLang.t('What do people call you? 😎', 'بتحب الناس تندهلك بإيه؟ 😎')),
-          TextField(
-            controller: _name, maxLength: 50, textInputAction: TextInputAction.done,
-            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
-            decoration: _deco(AppLang.t('The name your friends call you', 'الاسم اللي صحابك بيندهولك بيه'), focus: true),
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (_needGender) ...[
-          Row(children: [
-            Expanded(child: _genderPill('male', AppLang.t('Boy', 'ولد'))),
-            const SizedBox(width: 8),
-            Expanded(child: _genderPill('female', AppLang.t('Girl', 'بنت'))),
-          ]),
-          const SizedBox(height: 14),
-        ],
-        if (_needBirth) ...[
-          _label(AppLang.t('Your birthday 🎂', 'عيد ميلادك 🎂')),
-          Row(children: [
-            Expanded(flex: 3, child: _drop<int>(AppLang.t('Day', 'اليوم'), _d, [for (var i = 1; i <= 31; i++) i], (v) => '$v',
-                (v) => setState(() => _d = v))),
-            const SizedBox(width: 7),
-            Expanded(flex: 4, child: _drop<int>(AppLang.t('Month', 'الشهر'), _m, [for (var i = 1; i <= 12; i++) i], _monthName,
-                (v) => setState(() => _m = v))),
-            const SizedBox(width: 7),
-            Expanded(flex: 3, child: _drop<int>(AppLang.t('Year', 'السنة'), _y,
-                [for (var y = DateTime.now().year - 13; y >= 1930; y--) y], (v) => '$v', (v) => setState(() => _y = v))),
-          ]),
-          const SizedBox(height: 14),
-        ],
-        if (_needGov) ...[
-          _label(AppLang.t('Your governorate 📍', 'محافظتك 📍')),
-          if (_gov == null)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _pickGov,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(color: const Color(0xFF1E1F25), borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xAAFFD27A), width: 1.4)),
-                child: Center(child: _govBusy
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFFFD27A)))
-                    : Text(AppLang.t('📍 Choose my governorate', '📍 اختار محافظتي'),
-                        style: const TextStyle(color: Color(0xFFFFD27A), fontSize: 15, fontWeight: FontWeight.w800))),
-              ),
-            )
-          else ...[
-            Row(children: [
-              Expanded(child: _locked(AppLang.t('Country', 'البلد'), _countryLabel(_country))),
-              const SizedBox(width: 7),
-              Expanded(child: _locked(AppLang.t('Governorate', 'المحافظة'), _gov!)),
-            ]),
-            const SizedBox(height: 5),
-            Text(AppLang.t('Set by GPS so the ranking stays fair', 'اتحددت بالـ GPS علشان الترتيب يبقى عادل'),
-                style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (_needGovAtStart) ...[
+            if (_gov == null)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _pickGov,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: const LinearGradient(colors: [Color(0xFFFF2A2A), Color(0xFFC40000)]),
+                    boxShadow: const [BoxShadow(color: Color(0x55FF2A2A), blurRadius: 18, offset: Offset(0, 6))],
+                  ),
+                  child: Center(child: _govBusy
+                      ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+                      : Text(AppLang.t('💪 Compete for the strongest in my area', '💪 نافس على الأقوى في منطقتي'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900))),
+                ),
+              )
+            else ...[
+              Text(AppLang.t("You'll compete in", 'هتنافس في'),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 7),
+              _locked(AppLang.t('Country', 'البلد'), _countryLabel(_country)),
+              const SizedBox(height: 7),
+              _locked(AppLang.t('Governorate', 'المحافظة'), _gov!),
+              const SizedBox(height: 5),
+              Text(AppLang.t('Set by GPS so the ranking stays fair', 'اتحددت بالـ GPS علشان الترتيب يبقى عادل'),
+                  style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
+            ],
+            const SizedBox(height: 14),
           ],
-          const SizedBox(height: 14),
-        ],
-        if (_err != null) Padding(padding: const EdgeInsets.only(bottom: 8),
-            child: Text(_err!, style: const TextStyle(color: Color(0xFFFF6B6B), fontSize: 13))),
-        AnimatedOpacity(
-          duration: const Duration(milliseconds: 200),
-          opacity: _ready ? 1 : 0.4,
-          child: FilledButton(
-            onPressed: _ready && !_busy ? _save : null,
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF1F1F), foregroundColor: Colors.white,
-                disabledBackgroundColor: const Color(0xFFFF1F1F), disabledForegroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
-            child: _busy
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                : Text(AppLang.t("Let's go 🔥 · +$prof points", 'يلا 🔥 · +$prof نقطة'),
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+          if (gpsDone && (_needGender || _needBirth)) ...[
+            if (_needGender) ...[
+              Row(children: [
+                Expanded(child: _genderPill('male', AppLang.t('Boy', 'ولد'))),
+                const SizedBox(width: 8),
+                Expanded(child: _genderPill('female', AppLang.t('Girl', 'بنت'))),
+              ]),
+              const SizedBox(height: 10),
+            ],
+            if (_needBirth) ...[
+              _drop<int>(AppLang.t('Birth year', 'سنة الميلاد'), _y,
+                  [for (var y = DateTime.now().year - 13; y >= 1930; y--) y], (v) => '$v', (v) => setState(() => _y = v)),
+              const SizedBox(height: 12),
+            ],
+            if (_err != null) Padding(padding: const EdgeInsets.only(bottom: 8),
+                child: Text(_err!, style: const TextStyle(color: Color(0xFFFF6B6B), fontSize: 13))),
+            AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              opacity: _ready ? 1 : 0.4,
+              child: FilledButton(
+                onPressed: _ready && !_busy ? _save : null,
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF1F1F), foregroundColor: Colors.white,
+                    disabledBackgroundColor: const Color(0xFFFF1F1F), disabledForegroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
+                child: _busy
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    : Text(AppLang.t('Save · +$prof points', 'حفظ · +$prof نقطة'),
+                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+              ),
+            ),
+          ],
+          TextButton(
+            onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+            child: Text(AppLang.t('Later', 'بعدين'), style: const TextStyle(color: Colors.white38)),
           ),
-        ),
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: Text(AppLang.t('Later', 'بعدين'), style: const TextStyle(color: Colors.white38)),
-        ),
-      ]),
+        ]),
+      ),
     );
   }
 
@@ -357,28 +343,10 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
     );
   }
 
-  String _monthName(int m) => AppLang.isArabic
-      ? const ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][m - 1]
-      : const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1];
-
   String _countryLabel(String? c) {
     if (c == null || c.toLowerCase() == 'egypt') return AppLang.t('🇪🇬 Egypt', '🇪🇬 مصر');
     return c;
   }
-
-  Widget _label(String s) => Padding(padding: const EdgeInsets.only(bottom: 7),
-      child: Text(s, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)));
-
-  InputDecoration _deco(String hint, {bool focus = false}) => InputDecoration(
-        hintText: hint, counterText: '',
-        hintStyle: const TextStyle(color: Colors.white30, fontSize: 13.5, fontWeight: FontWeight.w500),
-        filled: true, fillColor: const Color(0xFF1E1F25), isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF33343B), width: 1.4)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFFFF3B3B), width: 1.5)),
-      );
 
   Widget _drop<T>(String hint, T? value, List<T> items, String Function(T) label, ValueChanged<T?> onChanged) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8),

@@ -71,6 +71,7 @@ class _CompleteSheetState extends State<_CompleteSheet> {
       text: const {'BDGR Athlete', 'New Badger'}.contains('${widget.data['display_name'] ?? ''}') ? '' : '${widget.data['display_name'] ?? ''}');
   late final _user = TextEditingController();
   String? _gov;
+  String? _gender;
   bool _govBusy = false;
   DateTime? _birth;
   bool _busy = false;
@@ -130,6 +131,7 @@ class _CompleteSheetState extends State<_CompleteSheet> {
     if (_missing.contains('name') && _name.text.trim().isNotEmpty) p['display_name'] = _name.text.trim();
     final u = _user.text.trim().toLowerCase().replaceAll('@', '');
     if (_missing.contains('username') && u.isNotEmpty) p['username'] = u;
+    if (_missing.contains('gender') && _gender != null) p['gender'] = _gender;
     if (_missing.contains('birth_date') && _birth != null) {
       p['birth_date'] = '${_birth!.year.toString().padLeft(4, '0')}-${_birth!.month.toString().padLeft(2, '0')}-${_birth!.day.toString().padLeft(2, '0')}';
     }
@@ -201,6 +203,28 @@ class _CompleteSheetState extends State<_CompleteSheet> {
               busy: _govBusy, done: _gov != null,
               onTap: _govBusy || _gov != null ? null : _pickGov,
             ),
+            const SizedBox(height: 12),
+          ],
+          if (_missing.contains('gender')) ...[
+            Row(children: [
+              for (final g in const [('male', 'Boy', 'ولد'), ('female', 'Girl', 'بنت')]) ...[
+                if (g.$1 == 'female') const SizedBox(width: 8),
+                Expanded(child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _gender = g.$1),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: _gender == g.$1 ? const Color(0xFF3A1414) : const Color(0xFF1F2026),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: _gender == g.$1 ? const Color(0xFFFF3B3B) : Colors.white10, width: 1.3),
+                    ),
+                    child: Center(child: Text(t(g.$2, g.$3), style: TextStyle(
+                        color: _gender == g.$1 ? Colors.white : Colors.white60, fontSize: 15, fontWeight: FontWeight.w800))),
+                  ),
+                )),
+              ],
+            ]),
             const SizedBox(height: 12),
           ],
           if (_missing.contains('birth_date')) ...[

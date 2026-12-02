@@ -771,14 +771,15 @@ class _FancyPageState extends State<FancyPage> {
         if (!mounted) return;
         if (askPreds) { await this._d7EditPreds(afterSave: true); if (!mounted) return; }
         // owner 28 Nov: the very first squad ever → "first achievement" → his cabinet (no profile sheet that time)
-        // owner 2 Dec: the sport question (one sport → favorite) comes right before it, on that first save only
-        if (await maybeFirstAchievement(context, onSeeCabinet: () => HomeActions.showProfileTab?.call(),
-            beforeShow: () async { await maybeAskInterest(context); })) {
+        if (await maybeFirstAchievement(context, onSeeCabinet: () => HomeActions.showProfileTab?.call())) {
           await LocalStore.setStr('cp_prompt_$evId', '1');
           return;
         }
         // owner 28 Nov: ONE popup per save, by priority; the rest wait for the next save:
         // first achievement → notification permission → new level → complete profile → Badger League / league → ad
+        if (!mounted) return;
+        // owner 2 Dec: the sport question (one sport → favorite) = the next save after the first achievement
+        if (await maybeAskInterest(context)) return;
         if (!mounted) return;
         if (await maybeAskPush(context)) return;
         if (!mounted) return;

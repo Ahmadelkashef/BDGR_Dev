@@ -7,7 +7,7 @@ import '../motion_kit.dart' show Buzz;
 import 'competition_sports.dart';
 
 // ═════════════════════════════════════════════════════════════════════════
-// Sport question after the FIRST squad save (owner, 2 Dec 2026), before the first-achievement moment.
+// Sport question after a squad save (owner, 2 Dec 2026): the SECOND save (the first one = first achievement).
 // ONE sport only → a small confirm on top ("We'll tell you first when the first X tournament opens")
 // with Edit / Confirm → Confirm saves it as the favorite (pick_order 1) via competition_set_interests.
 // The Competitions page then shows it as the favorite; other sports stay optional there.
@@ -17,13 +17,13 @@ import 'competition_sports.dart';
 
 const _bigSix = ['football', 'padel', 'basketball', 'boxing', 'table_tennis', 'swimming'];
 
-/// Shows the question when the server says so. Never throws; returns the saved sport id (or null).
-Future<String?> maybeAskInterest(BuildContext context) async {
+/// Shows the question when the server says so (owner 2 Dec: on the 2nd squad save). Never throws; true = it was shown.
+Future<bool> maybeAskInterest(BuildContext context) async {
   try {
     final r = await Supabase.instance.client.rpc('interest_prompt');
-    if (r is! Map || r['show'] != true || !context.mounted) return null;
+    if (r is! Map || r['show'] != true || !context.mounted) return false;
     final texts = r['texts'] is Map ? Map<String, dynamic>.from(r['texts'] as Map) : <String, dynamic>{};
-    return await showModalBottomSheet<String>(
+    await showModalBottomSheet<String>(
       context: context,
       useRootNavigator: true,
       useSafeArea: true,
@@ -32,8 +32,9 @@ Future<String?> maybeAskInterest(BuildContext context) async {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => _InterestSheet(texts: texts),
     );
+    return true;
   } catch (_) {
-    return null;
+    return false;
   }
 }
 
