@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'app_lang.dart';
+import 'feature_teaser.dart';
 import 'brand.dart';
 import 'bleague_info.dart';
 import 'local_store.dart';
@@ -30,6 +31,10 @@ Future<void> showBLAnnouncement(BuildContext context, {required Future<void> Fun
   if (info == null || !info.visible || !context.mounted) return;
   await LocalStore.setFlag(blPopupKey(info));
   if (!context.mounted) return;
+  if (!TeaserTexts.classic) {
+    await showFeatureTeaser(context, blTeaserSpec(info, onOpen));
+    return;
+  }
   await Navigator.of(context, rootNavigator: true).push(PageRouteBuilder<void>(
     opaque: true,
     transitionDuration: const Duration(milliseconds: 420),
@@ -38,6 +43,33 @@ Future<void> showBLAnnouncement(BuildContext context, {required Future<void> Fun
         child: SlideTransition(position: Tween(begin: const Offset(0, 0.04), end: Offset.zero)
             .animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)), child: c)),
   ));
+}
+
+/// the new teaser page (owner, 3 Dec): texts + colour from the dashboard (TeaserTexts 'badger_league').
+/// Button 1 = Egypt team, button 2 = World team (✓ when he already has one there).
+TeaserSpec blTeaserSpec(BLeagueInfo info, Future<void> Function(String arena) onOpen) {
+  const f = 'badger_league';
+  void Function(BuildContext) open(String arena) => (page) async {
+        final nav = Navigator.of(page);
+        await onOpen(arena);
+        BLeagueInfo.clear();
+        if (nav.canPop()) nav.pop();
+      };
+  return TeaserSpec(
+    accent: TeaserTexts.accent(f),
+    lines: TeaserTexts.lines(f),
+    kicker: TeaserTexts.s(f, 'kicker'),
+    badge: TeaserTexts.opt(f, info.state == 'on' ? 'badge_new' : 'badge_soon'),
+    steps: TeaserTexts.steps(f),
+    cta: TeaserTexts.s(f, info.state == 'on' ? 'cta_on' : 'cta_soon'),
+    ctaDone: info.anyTeam('LOCAL') != null,
+    onCta: open('LOCAL'),
+    cta2: TeaserTexts.opt(f, 'cta2'),
+    cta2Done: info.anyTeam('WORLD') != null,
+    onCta2: open('WORLD'),
+    later: TeaserTexts.opt(f, 'later'),
+    note: TeaserTexts.opt(f, 'note'),
+  );
 }
 
 /// phone key of the big announcement: one per league month, or one per N days (`popup_days`)
@@ -492,6 +524,11 @@ class BLAnnounceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final per = blTargetPerMember(info);
+    if (!TeaserTexts.classic) {
+      const f = 'badger_league';
+      return TeaserCard(feature: f, title: TeaserTexts.s(f, 'kicker'), onTap: onTap, compact: compact,
+          line: TeaserTexts.s(f, info.started ? 'card_on' : 'card_soon'), badge: TeaserTexts.s(f, info.state == 'on' ? 'badge_new' : 'badge_soon'));
+    }
     return GestureDetector(
       onTap: () { HapticFeedback.selectionClick(); onTap(); },
       child: Container(

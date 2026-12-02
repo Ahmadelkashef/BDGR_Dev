@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_lang.dart';
+import 'feature_teaser.dart';
 import 'fantasy_challenges.dart' show openChallengesPage;
 import 'local_store.dart';
 
@@ -82,6 +83,10 @@ Future<void> showChallengeAnnouncement(BuildContext context) async {
   if (ChallengeUi.off) return;
   try { await LocalStore.setFlag(ChallengeUi.popupKey); } catch (_) {}
   if (!context.mounted) return;
+  if (!TeaserTexts.classic) {
+    await showFeatureTeaser(context, challengeTeaserSpec());
+    return;
+  }
   await Navigator.of(context, rootNavigator: true).push(PageRouteBuilder<void>(
     opaque: true,
     transitionDuration: const Duration(milliseconds: 420),
@@ -100,6 +105,31 @@ Future<bool> maybeShowChallengeAnnouncement(BuildContext context) async {
   if (!context.mounted) return false;
   await showChallengeAnnouncement(context);
   return true;
+}
+
+/// the new teaser page (owner, 3 Dec): texts + colour from the dashboard (TeaserTexts 'challenges')
+TeaserSpec challengeTeaserSpec() {
+  const f = 'challenges';
+  final live = ChallengeUi.on;
+  return TeaserSpec(
+    accent: TeaserTexts.accent(f),
+    lines: TeaserTexts.lines(f),
+    kicker: TeaserTexts.s(f, 'kicker'),
+    badge: TeaserTexts.opt(f, live ? 'badge_new' : 'badge_soon'),
+    steps: TeaserTexts.steps(f),
+    cta: TeaserTexts.s(f, live ? 'cta_on' : 'cta_soon'),
+    later: live ? TeaserTexts.opt(f, 'later') : null,
+    note: TeaserTexts.opt(f, 'note'),
+    onCta: (page) async {
+      final nav = Navigator.of(page);
+      if (live) {
+        nav.pop();
+        await openChallengesPage(nav.context);
+      } else {
+        nav.maybePop();
+      }
+    },
+  );
 }
 
 /// for render tests
@@ -302,6 +332,11 @@ class ChAnnounceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final live = ChallengeUi.on;
+    if (!TeaserTexts.classic) {
+      const f = 'challenges';
+      return TeaserCard(feature: f, title: TeaserTexts.s(f, 'kicker'), onTap: onTap,
+          line: TeaserTexts.s(f, live ? 'card_on' : 'card_soon'), badge: TeaserTexts.s(f, live ? 'badge_new' : 'badge_soon'));
+    }
     return GestureDetector(
       onTap: () { HapticFeedback.selectionClick(); onTap(); },
       child: Container(
@@ -343,7 +378,10 @@ class ChStoryCircle extends StatelessWidget {
   const ChStoryCircle({super.key, required this.onTap});
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => !TeaserTexts.classic
+      ? TeaserStoryCircle(feature: 'challenges', onTap: onTap, label: _t('Challenges', 'التحديات'),
+          badge: TeaserTexts.s('challenges', ChallengeUi.on ? 'badge_new' : 'badge_soon'))
+      : Padding(
         padding: const EdgeInsetsDirectional.only(end: 12),
         child: GestureDetector(
           onTap: () { HapticFeedback.selectionClick(); onTap(); },

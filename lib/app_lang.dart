@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'challenge_announce.dart' show ChallengeUi;
+import 'feature_teaser.dart' show TeaserTexts;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -42,6 +43,8 @@ class AppLang {
     try {
       togglesEverywhere = await LocalStore.getStr('lang_toggles') == 'everywhere';
       await ChallengeUi.loadCached();
+      await TeaserTexts.loadCached();
+      TeaserTexts.load(); // announcement texts (dashboard-edited), in the background
       final r = await Supabase.instance.client.rpc('fantasy_app_config');
       if (r is Map) ChallengeUi.apply(r);
       if (r is Map) feedComments = r['feed_comments']?.toString() == 'show';

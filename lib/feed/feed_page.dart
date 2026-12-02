@@ -18,6 +18,7 @@ import 'highlights.dart';
 import '../bleague_info.dart';
 import '../bleague_announce.dart';
 import '../challenge_announce.dart';
+import '../feature_teaser.dart';
 import '../fantasy.dart' show openBadgerLeague;
 import 'moments.dart';
 import '../social/comments_sheet.dart';
@@ -390,7 +391,10 @@ class _FeedPageState extends State<FeedPage> {
   void _openBLAnnounce() => showBLAnnouncement(context, onOpen: (a) => openBadgerLeague(context, arena: a));
 
   /// first circle in HIGHLIGHTS: the mascot + NEW → the Badger League announcement
-  Widget _blStoryCircle() => Padding(
+  Widget _blStoryCircle() => !TeaserTexts.classic
+      ? TeaserStoryCircle(feature: 'badger_league', onTap: _openBLAnnounce, label: _t('Badger\nLeague', 'دوري\nبادجر'),
+          badge: TeaserTexts.s('badger_league', _bl?.state == 'on' ? 'badge_new' : 'badge_soon'))
+      : Padding(
         padding: const EdgeInsetsDirectional.only(end: 12),
         child: GestureDetector(
           onTap: () { HapticFeedback.selectionClick(); _openBLAnnounce(); },
