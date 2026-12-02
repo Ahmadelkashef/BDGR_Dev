@@ -622,6 +622,8 @@ class _FancyPageState extends State<FancyPage> {
   static bool _cfgLoaded = false;
   /// which squads the app offers (DB `fantasy_modes`): draft | normal | both (launch default draft)
   static String _modes = 'draft';
+  /// owner 2 Dec: while the current round is locked, the next one is teased: time | matches | hide (`fantasy_next_preview`)
+  static String _nextPreview = 'time';
   bool get _draftOnly => _modes == 'draft';
   bool get _normalOnly => _modes == 'normal';
   Future<void> _loadAppConfig() async {
@@ -642,6 +644,8 @@ class _FancyPageState extends State<FancyPage> {
         final sm = (r['subs_max_per_team'] as num?)?.toInt();
         if (sm != null && sm > 0) _subsMax = sm;
         _limitPills = r['limit_pills'] != 'hide';
+        final np = r['next_preview'];
+        _nextPreview = (np == 'matches' || np == 'hide') ? np as String : 'time';
       }
       _cfgLoaded = true;
       if (mounted) setState(() {});
@@ -690,7 +694,9 @@ class _FancyPageState extends State<FancyPage> {
         _lobbyLoading = false;
       });
       for (final type in const ['LOCAL', 'WORLD']) {
-        if ((type == 'LOCAL' ? _localEvent : _worldEvent) != null) continue;
+        final cur = type == 'LOCAL' ? _localEvent : _worldEvent;
+        // owner 2 Dec: also when the current round is locked (waiting for results), to tease the next one
+        if (cur != null && phaseOf(cur) == 'open') continue;
         try {
           final up = await _sb.rpc('fantasy_upcoming', params: {'p_type': type});
           DateTime? first;
@@ -1489,8 +1495,8 @@ class _FancyPageState extends State<FancyPage> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(color: const Color(0xFF221B0A), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x66FFB300))),
-                child: Text(t('Preview only — matches and times may change until the round opens. You can build your team when it opens on Friday.',
-                              'معاينة بس — الماتشات والمواعيد ممكن تتغير لحد ما الجولة تتفتح. تقدر تبني فريقك لما تتفتح يوم الجمعة.'),
+                child: Text(t('Preview only — matches and times may change until the round opens. You can build your team when it opens.',
+                              'معاينة بس — الماتشات والمواعيد ممكن تتغير لحد ما الجولة تتفتح. تقدر تبني فريقك أول ما تتفتح.'),
                   style: const TextStyle(color: Color(0xFFFFD27A), fontSize: 12.5, height: 1.4)),
               ),
               const SizedBox(height: 12),

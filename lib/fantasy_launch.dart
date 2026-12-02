@@ -118,6 +118,9 @@ extension _LaunchLobby on _FancyPageState {
           StaggerIn(index: 1, dy: 24, child: _lDeadlineCard(event, ph, has)),
           const SizedBox(height: 10),
           StaggerIn(index: 2, dy: 24, child: _lPrizeCard(event)),
+          // owner 2 Dec: the round is locked → when does the next gameweek open (+ its matches if the switch says so)
+          if (ph != 'open' && _FancyPageState._nextPreview != 'hide')
+            Padding(padding: const EdgeInsets.only(top: 10), child: StaggerIn(index: 2, dy: 24, child: _lNextCard(event))),
           // owner 28 Nov: Badger League announcement card while I have no team in this arena
           FutureBuilder<BLeagueInfo?>(
             future: BLeagueInfo.load(),
@@ -382,6 +385,28 @@ extension _LaunchLobby on _FancyPageState {
   }
 
   /// compact prize card: its own gold card under the deadline (tap → all prizes + the round sponsor)
+  /// Next gameweek teaser under a locked round: "Next gameweek opens Fri 5/12 · 6:00 PM" (+ "See the matches ›")
+  Widget _lNextCard(FantasyEvent event) {
+    final type = event.fantasyType == 'WORLD' ? 'WORLD' : 'LOCAL';
+    final known = _nextOpens[type] != null;
+    final showMatches = known && _FancyPageState._nextPreview == 'matches';
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: showMatches ? _openUpcoming : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: line)),
+        child: Row(children: [
+          const Text('⏳', style: TextStyle(fontSize: 18)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(_nextRoundText(type, long: true),
+              style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.35))),
+          if (showMatches) Text(t('Matches ›', 'الماتشات ›'), style: const TextStyle(color: brandRed, fontSize: 12.5, fontWeight: FontWeight.w900)),
+        ]),
+      ),
+    );
+  }
+
   Widget _lPrizeCard(FantasyEvent event) {
     if (event.prizes.isEmpty) return const SizedBox.shrink();
     final first = event.prizes.reduce((a, b) => a.rank <= b.rank ? a : b);
