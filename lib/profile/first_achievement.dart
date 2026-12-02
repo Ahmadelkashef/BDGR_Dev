@@ -85,6 +85,8 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
   Set<String>? _missing;        // null = loading
   final _name = TextEditingController();
   int? _d, _m, _y;
+  String? _gender;              // male | female (asked only when not set yet)
+  bool _needGender = false;
   String? _country, _gov;
   bool _govBusy = false, _busy = false, _justDone = false;
   String? _err;
@@ -111,6 +113,8 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
         final n = '${r['display_name'] ?? ''}'.trim();
         if (!_defaults.contains(n)) _name.text = n;
         _missing = {...((r['missing'] as List?) ?? const []).map((e) => '$e')}..remove('username');
+        final g = '${r['gender'] ?? ''}';
+        _needGender = g != 'male' && g != 'female';
       }
     } catch (_) {}
     _missing ??= <String>{};
@@ -141,7 +145,7 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
   }
 
   bool get _ready =>
-      (!_needName || _name.text.trim().isNotEmpty) && (!_needBirth || _birth != null) && (!_needGov || _gov != null);
+      (!_needName || _name.text.trim().isNotEmpty) && (!_needGender || _gender != null) && (!_needBirth || _birth != null) && (!_needGov || _gov != null);
 
   Future<void> _pickGov() async {
     if (_govBusy) return;
@@ -163,6 +167,7 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
     if (_busy || !_ready) return;
     final p = <String, dynamic>{};
     if (_needName) p['display_name'] = _name.text.trim();
+    if (_needGender && _gender != null) p['gender'] = _gender;
     final b = _birth;
     if (_needBirth && b != null) {
       p['birth_date'] = '${b.year.toString().padLeft(4, '0')}-${b.month.toString().padLeft(2, '0')}-${b.day.toString().padLeft(2, '0')}';
@@ -258,6 +263,14 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
           ),
           const SizedBox(height: 12),
         ],
+        if (_needGender) ...[
+          Row(children: [
+            Expanded(child: _genderPill('male', AppLang.t('Boy', 'ولد'))),
+            const SizedBox(width: 8),
+            Expanded(child: _genderPill('female', AppLang.t('Girl', 'بنت'))),
+          ]),
+          const SizedBox(height: 14),
+        ],
         if (_needBirth) ...[
           _label(AppLang.t('Your birthday 🎂', 'عيد ميلادك 🎂')),
           Row(children: [
@@ -322,6 +335,25 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
           child: Text(AppLang.t('Later', 'بعدين'), style: const TextStyle(color: Colors.white38)),
         ),
       ]),
+    );
+  }
+
+  Widget _genderPill(String v, String label) {
+    final on = _gender == v;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () { Buzz.tap(); setState(() => _gender = v); },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: on ? const Color(0xFF3A1414) : const Color(0xFF1E1F25),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: on ? const Color(0xFFFF3B3B) : const Color(0xFF33343B), width: 1.4),
+        ),
+        child: Center(child: Text(label, style: TextStyle(color: on ? Colors.white : Colors.white60,
+            fontSize: 15, fontWeight: FontWeight.w800))),
+      ),
     );
   }
 
