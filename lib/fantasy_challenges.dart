@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_lang.dart';
+import 'challenge_announce.dart';
 import 'challenge_result.dart';
 import 'feed/moments.dart' show MomentAvatar, MomentUser;
 import 'local_store.dart';
@@ -186,7 +187,7 @@ Route<void> challengesPageRoute() => MaterialPageRoute(builder: (_) => const Cha
 /// owner 1 Dec: a new challenge result pops up when the Fantasy tab opens (once per app run, one result, unseen on this phone)
 bool _resultChecked = false;
 Future<void> maybeShowChallengeResult(BuildContext context) async {
-  if (_resultChecked) return;
+  if (_resultChecked || ChallengeUi.off) return;
   _resultChecked = true;
   try {
     final d = await ChallengeApi.list();
@@ -212,7 +213,7 @@ Future<void> maybeShowChallengeResult(BuildContext context) async {
 /// owner 1 Dec: the small ⚔️ on ranking / league rows → the same invite sheet as the feed (never on my own row)
 Widget challengeMiniButton(BuildContext context, String? uid) {
   final me = Supabase.instance.client.auth.currentUser?.id;
-  if (uid == null || uid.isEmpty || uid == 'null' || uid == me) return const SizedBox.shrink();
+  if (!ChallengeUi.on || uid == null || uid.isEmpty || uid == 'null' || uid == me) return const SizedBox.shrink();
   return GestureDetector(
     behavior: HitTestBehavior.opaque,
     onTap: () { HapticFeedback.selectionClick(); showChallengeInvite(context, uid: uid); },

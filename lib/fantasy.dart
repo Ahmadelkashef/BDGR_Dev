@@ -25,6 +25,7 @@ import 'profile/streak_card.dart' show StreakLobbyLine;
 import 'home/home_page.dart' show HomeActions;
 import 'fantasy_stadium.dart';
 import 'fantasy_motion.dart';
+import 'challenge_announce.dart';
 import 'fantasy_challenges.dart';
 import 'diag.dart';
 import 'safe_svg.dart';
@@ -2561,7 +2562,9 @@ class _FantasyShellState extends State<FantasyShell> {
     _blAnnounceTried = true;
     void go() {
       FantasyMotion.ready.removeListener(go);
-      Future.delayed(const Duration(milliseconds: 700), () {
+      Future.delayed(const Duration(milliseconds: 700), () async {
+        // owner 2 Dec: the challenges announcement first; one big page per Fantasy open
+        if (!mounted || await maybeShowChallengeAnnouncement(context)) return;
         if (mounted) maybeShowBLAnnouncement(context, onOpen: (a) => openBadgerLeague(context, arena: a));
       });
     }

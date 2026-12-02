@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app_lang.dart';
 import '../fantasy.dart' show openProfileRoundSquad;
+import '../challenge_announce.dart';
 import '../fantasy_challenges.dart';
 import '../media_cache.dart';
 import '../profile/profile_trophies.dart';
@@ -415,7 +416,8 @@ class _MomentCardState extends State<MomentCard> {
           const Spacer(),
           if (m.eventId != null) _action('👀', AppLang.t('Team', 'تشكيلته'), () => _openSquad(context, m)),
           // owner 28 Nov: Challenge on EVERY user's post (followed or not), never on my own
-          if (!m.isMe && m.user.uid != null) _action('⚔️', AppLang.t('Challenge', 'تحدّاه'), () => showMomentChallenge(context, m)),
+          if (ChallengeUi.on && !m.isMe && m.user.uid != null) _action('⚔️', AppLang.t('Challenge', 'تحدّاه'), () => showMomentChallenge(context, m),
+              fresh: ChallengeUi.newTag),
         ]),
         const SizedBox(height: 14),
         const Divider(height: 1, thickness: 1, color: Color(0x14FFFFFF)),
@@ -424,12 +426,15 @@ class _MomentCardState extends State<MomentCard> {
     );
   }
 
-  Widget _action(String e, String t, VoidCallback onTap) => GestureDetector(
+  Widget _action(String e, String t, VoidCallback onTap, {bool fresh = false}) => GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsetsDirectional.only(start: 10),
-          child: Text('$e $t', style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w700)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text('$e $t', style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w700)),
+            if (fresh) ...[const SizedBox(width: 4), chNewPill()],
+          ]),
         ),
       );
 }

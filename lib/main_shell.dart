@@ -27,6 +27,7 @@ import 'local_store.dart';
 import 'profile/profile_ambient.dart';
 import 'web/web_layout.dart';
 import 'web/web_side_rail.dart';
+import 'challenge_announce.dart';
 import 'fantasy_challenges.dart';
 import 'fantasy_pool_changes.dart';
 
@@ -273,8 +274,11 @@ class _MainShellState extends State<MainShell> {
       if (id != null) { tab = 0; page = supportThreadRoute(id); }
     } else if ((kind == 'team_request' || kind == 'team_accepted') && (d['team_id']?.toString() ?? '').isNotEmpty) {
       tab = 3; page = teamPageRoute(d['team_id'].toString());
+    } else if (d['ch_announce'] != null) {
+      tab = 1;
+      WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) showChallengeAnnouncement(context); });
     } else if (d['challenges'] != null) {
-      tab = 1; page = challengesPageRoute();
+      tab = 1; if (!ChallengeUi.off) page = challengesPageRoute();
     } else if (_pushTabs.containsKey(d['open'])) {
       tab = _pushTabs[d['open']];
     }

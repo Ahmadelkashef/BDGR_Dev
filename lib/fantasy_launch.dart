@@ -659,7 +659,7 @@ class _LaunchHubPageState extends State<_LaunchHubPage> {
     if (mounted) setState(() => _s = s);
   }
 
-  Widget _card({required Widget icon, required String title, required Widget sub, required VoidCallback onTap, bool gold = false, int i = 0}) =>
+  Widget _card({required Widget icon, required String title, required Widget sub, required VoidCallback onTap, bool gold = false, int i = 0, Widget? badge}) =>
     StaggerIn(index: i, dy: 28, gate: false, child: Pressable(child: Padding(padding: const EdgeInsets.only(bottom: 12), child: Material(color: Colors.transparent, child: InkWell(
       borderRadius: BorderRadius.circular(18), onTap: onTap,
       child: Container(
@@ -672,7 +672,10 @@ class _LaunchHubPageState extends State<_LaunchHubPage> {
             decoration: BoxDecoration(color: const Color(0xFF22252A), borderRadius: BorderRadius.circular(14)), child: icon),
           const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+            Row(children: [
+              Flexible(child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900))),
+              if (badge != null) ...[const SizedBox(width: 6), badge],
+            ]),
             const SizedBox(height: 2),
             sub,
           ])),
@@ -713,7 +716,11 @@ class _LaunchHubPageState extends State<_LaunchHubPage> {
                   : t('Team up with 1 to 4 friends · ${_blMonthName(s.bl!.newTeamMonthIn(s.arena), false)}', 'اعمل فريق من 2 لـ 5 صحاب · ${_blMonthName(s.bl!.newTeamMonthIn(s.arena), true)}'),
             maxLines: 2, overflow: TextOverflow.ellipsis, style: subStyle),
           onTap: () async { await _openBLeague(context); _load(true); }),
-        _card(i: 3, icon: const Text('⚔️', style: TextStyle(fontSize: 22)), title: t('Challenges', 'التحديات'),
+        if (ChallengeUi.announcing) _card(i: 3, icon: const Text('⚔️', style: TextStyle(fontSize: 22)), title: t('Challenges', 'التحديات'),
+          sub: Text(t('Coming soon · see how it works', 'قريب · شوف هتمشي إزاي'), style: subStyle),
+          onTap: () => showChallengeAnnouncement(context)),
+        if (ChallengeUi.on) _card(i: 3, icon: const Text('⚔️', style: TextStyle(fontSize: 22)), title: t('Challenges', 'التحديات'),
+          badge: ChallengeUi.newTag ? chNewPill() : null,
           sub: _chIn > 0
               ? Text(t('$_chIn new challenge${_chIn == 1 ? '' : 's'} waiting for you', '$_chIn تحدي جديد مستني ردك'),
                   style: const TextStyle(color: Color(0xFFFF5C5C), fontSize: 12.5, fontWeight: FontWeight.w800))

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'challenge_announce.dart' show ChallengeUi;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -40,7 +41,9 @@ class AppLang {
   static Future<void> loadUi() async {
     try {
       togglesEverywhere = await LocalStore.getStr('lang_toggles') == 'everywhere';
+      await ChallengeUi.loadCached();
       final r = await Supabase.instance.client.rpc('fantasy_app_config');
+      if (r is Map) ChallengeUi.apply(r);
       if (r is Map) feedComments = r['feed_comments']?.toString() == 'show';
       if (r is Map) feedHeaderLogo = r['feed_header']?.toString() != 'text';
       if (r is Map) feedPeopleStories = r['feed_people_stories']?.toString() != 'hide';

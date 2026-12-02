@@ -17,6 +17,7 @@ import 'feed_viewer.dart';
 import 'highlights.dart';
 import '../bleague_info.dart';
 import '../bleague_announce.dart';
+import '../challenge_announce.dart';
 import '../fantasy.dart' show openBadgerLeague;
 import 'moments.dart';
 import '../social/comments_sheet.dart';
@@ -244,6 +245,20 @@ class _FeedPageState extends State<FeedPage> {
                 slivers: [
                   SliverToBoxAdapter(child: _header()),
                   SliverToBoxAdapter(child: _storiesRow()),
+                  if (ChallengeUi.showPinned && !_loading)
+                    SliverToBoxAdapter(child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Padding(padding: const EdgeInsets.only(bottom: 6, left: 2, right: 2), child: Row(children: [
+                          Image.asset('assets/badger_white.png', height: 13, cacheHeight: 40),
+                          const SizedBox(width: 6),
+                          const Text('BDGR', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+                          const SizedBox(width: 6),
+                          Text('📌 ${_t('Pinned', 'متثبّت')}', style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
+                        ])),
+                        ChAnnounceCard(onTap: () => showChallengeAnnouncement(context)),
+                      ]),
+                    )),
                   if (_bl != null && _bl!.ui('pinned') && _bl!.missingTeam && !_loading)
                     SliverToBoxAdapter(child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
@@ -417,6 +432,7 @@ class _FeedPageState extends State<FeedPage> {
           Expanded(child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (ChallengeUi.showStory) ChStoryCircle(onTap: () => showChallengeAnnouncement(context)),
               if (_bl != null && _bl!.ui('story')) _blStoryCircle(),
               HighlightStoriesRow(data: _highlights),
             ]),
