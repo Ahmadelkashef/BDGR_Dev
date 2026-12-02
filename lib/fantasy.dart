@@ -2568,6 +2568,7 @@ class _FantasyShellState extends State<FantasyShell> {
     if (FantasyMotion.ready.value) { go(); } else { FantasyMotion.ready.addListener(go); }
   }
 
+  AppLifecycleListener? _life;
   void _poolCheck() {
     if (!FantasyMotion.tabActive.value || !mounted) return;
     void go() {
@@ -2591,6 +2592,7 @@ class _FantasyShellState extends State<FantasyShell> {
   void dispose() {
     FantasyMotion.tabActive.removeListener(_onTabActive);
     PoolChanges.check.removeListener(_poolCheck);
+    _life?.dispose();
     super.dispose();
   }
 
@@ -2599,6 +2601,8 @@ class _FantasyShellState extends State<FantasyShell> {
     super.initState();
     FantasyMotion.tabActive.addListener(_onTabActive);
     PoolChanges.check.addListener(_poolCheck);
+    // owner 2 Dec: the app came back from the background while Fantasy was already open → check again
+    _life = AppLifecycleListener(onResume: _poolCheck);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onTabActive());
     _loadSharedEvents();
     LocalStore.getFlag('fantasy_help_hint').then((seen) {

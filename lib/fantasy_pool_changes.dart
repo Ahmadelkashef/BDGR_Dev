@@ -16,19 +16,21 @@ class PoolChanges {
   /// bumped by a `pool_change` push (tap or in-app banner) → the Fantasy tab checks again
   static final ValueNotifier<int> check = ValueNotifier(0);
   static bool _open = false;
+  static bool _busy = false;
 }
 
 /// shows the screen when something is waiting. [onDone] gets the arenas of the shown rounds and whether my team was hit.
 Future<void> maybeShowPoolChanges(BuildContext context,
     {required void Function(String type, bool hit) onDone}) async {
-  if (PoolChanges._open) return;
+  if (PoolChanges._open || PoolChanges._busy) return;
   final sb = Supabase.instance.client;
   if (sb.auth.currentUser == null) return;
   List rounds;
+  PoolChanges._busy = true;
   try {
     final r = await sb.rpc('pool_changes_pending');
     rounds = r is List ? r : const [];
-  } catch (_) { return; }
+  } catch (_) { return; } finally { PoolChanges._busy = false; }
   if (rounds.isEmpty || !context.mounted || PoolChanges._open) return;
   PoolChanges._open = true;
   final list = [for (final x in rounds) Map<String, dynamic>.from(x as Map)];
