@@ -5491,8 +5491,58 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
             style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4))),
         ]),
       ),
+      if (dp != null && dp.containsKey('captain')) ...[
+        const SizedBox(height: 14),
+        captainRulesBody(t, v('captain', 'GK', 2)),
+      ],
     ]);
   }
+}
+
+/// captain / vice rules (owner 3 Dec): 3 calm lines, used in the builder sheet + the help sheet
+Widget captainRulesBody(String Function(String, String) t, num m) {
+  Widget dot(Widget child, Color c) => Container(width: 26, height: 26,
+    decoration: BoxDecoration(color: c, shape: BoxShape.circle), child: Center(child: child));
+  Widget letter(String l, Color c) => dot(Text(l, style: const TextStyle(color: Colors.black, fontSize: 12.5, fontWeight: FontWeight.w900, height: 1)), c);
+  Widget row(Widget icon, String head, String body) => Padding(padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      icon,
+      const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(head, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.3)),
+        const SizedBox(height: 2),
+        Text(body, style: const TextStyle(color: muted, fontSize: 12.5, height: 1.35)),
+      ])),
+    ]));
+  return Column(mainAxisSize: MainAxisSize.min, children: [
+    row(letter('C', captainColor), t('Captain plays', 'الكابتن لعب'),
+      t('All his points ×$m, minus points too.', 'كل نقطه ×$m، حتى السالب.')),
+    row(letter('V', Colors.white), t('Captain doesn\'t play at all', 'الكابتن ملعبش خالص'),
+      t('Your vice takes the ×$m instead.', 'النائب ياخد الـ ×$m مكانه.')),
+    row(dot(const Icon(Icons.event_seat_outlined, size: 15, color: Colors.white70), surface2),
+      t('Neither of them plays', 'الاتنين ملعبوش'),
+      t('No ×$m this round. A bench player comes in with his normal points.', 'مفيش ×$m الجولة دي. البديل بينزل مكانهم بنقطه العادية.')),
+  ]);
+}
+
+void showCaptainRules(BuildContext context, String Function(String, String) t, num m) {
+  showModalBottomSheet<void>(context: context, useRootNavigator: true, useSafeArea: true, backgroundColor: cardBg,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (sctx) => Padding(padding: const EdgeInsets.fromLTRB(20, 14, 20, 20), child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Container(width: 38, height: 4, decoration: BoxDecoration(color: line, borderRadius: BorderRadius.circular(4))),
+      const SizedBox(height: 14),
+      Text(t('Captain & vice', 'الكابتن والنائب'), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 10),
+      captainRulesBody(t, m),
+      const SizedBox(height: 6),
+      Text(t('Pick a new captain and the old one becomes your vice.', 'لو غيّرت الكابتن، القديم بيبقى النائب.'),
+        textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 12)),
+      const SizedBox(height: 16),
+      SizedBox(width: double.infinity, height: 46, child: ElevatedButton(onPressed: () => Navigator.pop(sctx),
+        style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white, elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+        child: Text(t('Got it', 'فهمت'), style: const TextStyle(fontWeight: FontWeight.w800)))),
+    ])));
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

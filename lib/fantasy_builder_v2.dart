@@ -424,10 +424,17 @@ extension _BuilderV2 on _FancyPageState {
       sub = 'C ×$m · V';
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         _v2CaptainCards(cv: true),
-        Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Text(
-          t('Tap any player (here or on the pitch) → Captain or Vice. A new captain makes the old one vice. Vice = ×$m only if the captain doesn\'t play.',
-            'دوس على أي لاعب (هنا أو في الملعب) واختار كابتن أو نائب. لو غيّرت الكابتن، القديم بيبقى النائب. النائب ×$m بس لو الكابتن ملعبش.'),
-          textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 11.5, height: 1.35))),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Flexible(child: Text(t('Tap any player → Captain or Vice', 'دوس على أي لاعب ← كابتن أو نائب'),
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 12))),
+          const SizedBox(width: 6),
+          GestureDetector(onTap: () => showCaptainRules(context, t, m),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.info_outline_rounded, size: 15, color: captainColor),
+              const SizedBox(width: 3),
+              Text(t('How it works', 'إزاي بيشتغل؟'), style: const TextStyle(color: captainColor, fontSize: 12, fontWeight: FontWeight.w800)),
+            ])),
+        ])),
       ]);
       final ready = captain != null && vice != null;
       action = this._benchOn
