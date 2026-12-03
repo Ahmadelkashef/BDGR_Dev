@@ -27,15 +27,14 @@ String _blCountsFrom(Map p) {
   final c = p['counts_from'] as Map?;
   if (c != null) {
     final dl = DateTime.tryParse('${c['deadline_at']}')?.toLocal();
-    final when = dl == null ? '' : ' · ${ar ? 'الديدلاين' : 'deadline'} ${dl.day}/${dl.month} ${dl.hour.toString().padLeft(2, '0')}:${dl.minute.toString().padLeft(2, '0')}';
+    final when = dl == null ? '' : ' · ${AppLang.tr('fantasy.main.deadline', 'deadline', 'الديدلاين')} ${dl.day}/${dl.month} ${dl.hour.toString().padLeft(2, '0')}:${dl.minute.toString().padLeft(2, '0')}';
     final r = c['round_no'];
-    return ar ? '⏱️ نقطك هتتحسب من الجولة $r$when. لو دخلت بعد الديدلاين، هتتحسب من الجولة اللي بعدها.'
-              : '⏱️ Your points count from Gameweek $r$when. Join after the deadline and you count from the next one.';
+    return AppLang.tr('fantasy.main.your_points_count_from', '⏱️ Your points count from Gameweek {r}{when}. Join after the deadline and you count from the next one.', '⏱️ نقطك هتتحسب من الجولة {r}{when}. لو دخلت بعد الديدلاين، هتتحسب من الجولة اللي بعدها.', {'r': r, 'when': when});
   }
   if (p['month_started'] == true) {
-    return ar ? '⏱️ نقطك هتتحسب من الجولة الجاية في $m.' : '⏱️ Your points count from the next $m gameweek.';
+    return AppLang.tr('fantasy.main.your_points_count_from_2', '⏱️ Your points count from the next {m} gameweek.', '⏱️ نقطك هتتحسب من الجولة الجاية في {m}.', {'m': m});
   }
-  return ar ? '⏱️ نقطك هتتحسب من أول جولة في $m.' : '⏱️ Your points count from the first $m gameweek.';
+  return AppLang.tr('fantasy.main.your_points_count_from_3', '⏱️ Your points count from the first {m} gameweek.', '⏱️ نقطك هتتحسب من أول جولة في {m}.', {'m': m});
 }
 
 String _blPts(dynamic v) {
@@ -45,18 +44,17 @@ String _blPts(dynamic v) {
 
 String _blErr(Object e, bool ar) {
   final s = e.toString();
-  String t(String en, String a) => ar ? a : en;
-  if (s.contains('already_in_team')) return t("You're already in a team in this arena this month.", 'إنت في فريق خلاص في الأرينا دي الشهر ده.');
-  if (s.contains('league_off')) return t('The Badger League is not open yet.', 'دوري بادجر لسه ما فتحش.');
-  if (s.contains('bad_arena')) return t('Pick Egypt or World.', 'اختار مصر أو العالم.');
-  if (s.contains('reserved_name')) return t('This name is not allowed.', 'الاسم ده مش مسموح.');
-  if (s.contains('bad_name')) return t('Name must be 2–24 characters.', 'الاسم لازم يبقى من 2 لـ 24 حرف.');
-  if (s.contains('name_taken')) return t('This name is taken this month.', 'الاسم ده متاخد الشهر ده.');
-  if (s.contains('team_full')) return t('The team is full (5/5).', 'الفريق كامل (5/5).');
-  if (s.contains('code_not_found')) return t('Wrong code.', 'الكود غلط.');
-  if (s.contains('too_many_tries')) return t('Too many tries. Try again in an hour.', 'جربت كتير. جرّب تاني بعد ساعة.');
-  if (s.contains('not_allowed')) return t('Only the captain can do this.', 'الكابتن بس اللي يقدر.');
-  return t('Something went wrong.', 'حصلت مشكلة، جرّب تاني.');
+  if (s.contains('already_in_team')) return AppLang.tr('fantasy.main.you_re_already_in', 'You\'re already in a team in this arena this month.', 'إنت في فريق خلاص في الأرينا دي الشهر ده.');
+  if (s.contains('league_off')) return AppLang.tr('fantasy.main.the_badger_league_is', 'The Badger League is not open yet.', 'دوري بادجر لسه ما فتحش.');
+  if (s.contains('bad_arena')) return AppLang.tr('fantasy.main.pick_egypt_or_world', 'Pick Egypt or World.', 'اختار مصر أو العالم.');
+  if (s.contains('reserved_name')) return AppLang.tr('fantasy.main.this_name_is_not', 'This name is not allowed.', 'الاسم ده مش مسموح.');
+  if (s.contains('bad_name')) return AppLang.tr('fantasy.main.name_must_be_2', 'Name must be 2–24 characters.', 'الاسم لازم يبقى من 2 لـ 24 حرف.');
+  if (s.contains('name_taken')) return AppLang.tr('fantasy.main.this_name_is_taken', 'This name is taken this month.', 'الاسم ده متاخد الشهر ده.');
+  if (s.contains('team_full')) return AppLang.tr('fantasy.main.the_team_is_full', 'The team is full (5/5).', 'الفريق كامل (5/5).');
+  if (s.contains('code_not_found')) return AppLang.tr('fantasy.main.wrong_code', 'Wrong code.', 'الكود غلط.');
+  if (s.contains('too_many_tries')) return AppLang.tr('fantasy.main.too_many_tries_try', 'Too many tries. Try again in an hour.', 'جربت كتير. جرّب تاني بعد ساعة.');
+  if (s.contains('not_allowed')) return AppLang.tr('fantasy.main.only_the_captain_can', 'Only the captain can do this.', 'الكابتن بس اللي يقدر.');
+  return AppLang.tr('fantasy.main.something_went_wrong', 'Something went wrong.', 'حصلت مشكلة، جرّب تاني.');
 }
 
 /// درع الفريق: شكل محدّب + لون + رمز
@@ -146,7 +144,7 @@ class _BadgerLeagueBannerState extends State<BadgerLeagueBanner> {
               Text(team != null
                     ? t('${team['name']} · #${team['rank'] ?? '-'} of $total · ${_blPts(team['points'])} pts',
                         '${team['name']} · المركز ${team['rank'] ?? '-'} من $total · ${_blPts(team['points'])} نقطة')
-                    : t('Make a team of up to 5 friends and win together.', 'اعمل فريق لحد 5 صحاب واكسبوا مع بعض.'),
+                    : AppLang.tr('fantasy.badger_league_banner.make_a_team_of', 'Make a team of up to 5 friends and win together.', 'اعمل فريق لحد 5 صحاب واكسبوا مع بعض.'),
                   maxLines: 2, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: muted, fontSize: 12, height: 1.3)),
             ])),
@@ -314,7 +312,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)))),
           const SizedBox(height: 12),
-          Text(t('Your place in the table', 'مكانك في الترتيب'), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+          Text(AppLang.tr('fantasy.b_league_page.your_place_in_the', 'Your place in the table', 'مكانك في الترتيب'), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
           const SizedBox(height: 6),
           for (var i = 0; i < rows.length; i++)
             StaggerIn(index: i, gate: false, dy: 14, stepMs: 45, child: _boardRow(rows[i], rows[i]['id'] == m['id'])),
@@ -352,7 +350,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
     final ctrl = TextEditingController();
     final code = await showDialog<String>(context: context, builder: (c) => AlertDialog(
       backgroundColor: cardBg,
-      title: Text(t('Join with a code', 'انضم بكود'), style: const TextStyle(color: Colors.white, fontSize: 17)),
+      title: Text(AppLang.tr('fantasy.b_league_page.join_with_a_code', 'Join with a code', 'انضم بكود'), style: const TextStyle(color: Colors.white, fontSize: 17)),
       content: TextField(controller: ctrl, autofocus: true, maxLength: 6, textCapitalization: TextCapitalization.characters,
           textAlign: TextAlign.center,
           style: const TextStyle(color: Colors.white, fontSize: 22, letterSpacing: 6, fontWeight: FontWeight.w900),
@@ -360,9 +358,9 @@ class _BLeaguePageState extends State<_BLeaguePage> {
               enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: line)),
               focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: _blGold)))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c), child: Text(t('Cancel', 'إلغاء'), style: const TextStyle(color: muted))),
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(AppLang.tr('fantasy.b_league_page.cancel', 'Cancel', 'إلغاء'), style: const TextStyle(color: muted))),
         TextButton(onPressed: () => Navigator.pop(c, ctrl.text.trim().toUpperCase()),
-            child: Text(t('Next', 'التالي'), style: const TextStyle(color: _blGold, fontWeight: FontWeight.w800))),
+            child: Text(AppLang.tr('fantasy.b_league_page.next', 'Next', 'التالي'), style: const TextStyle(color: _blGold, fontWeight: FontWeight.w800))),
       ],
     ));
     if (code != null && code.length == 6) _joinFlow(code);
@@ -374,7 +372,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
       if (!mounted) return;
       if (p['error'] != null) { _snack(_blErr(p['error'] as Object, ar)); return; }
       if (p['my_team'] != null) {
-        _snack(p['my_team'] == p['id'] ? t("You're already in this team.", 'إنت في الفريق ده أصلًا.') : _blErr('already_in_team', ar));
+        _snack(p['my_team'] == p['id'] ? AppLang.tr('fantasy.b_league_page.you_re_already_in', 'You\'re already in this team.', 'إنت في الفريق ده أصلًا.') : _blErr('already_in_team', ar));
         return;
       }
       final n = (p['members'] as num?)?.toInt() ?? 0;
@@ -387,21 +385,21 @@ class _BLeaguePageState extends State<_BLeaguePage> {
           const SizedBox(height: 10),
           Text('${p['name']}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
-          Text(t('Captain: $cap · $n/5', 'الكابتن: $cap · $n/5'), style: const TextStyle(color: muted, fontSize: 13)),
+          Text(AppLang.tr('fantasy.b_league_page.captain_5', 'Captain: {cap} · {n}/5', 'الكابتن: {cap} · {n}/5', {'cap': cap, 'n': n}), style: const TextStyle(color: muted, fontSize: 13)),
           const SizedBox(height: 4),
-          Text(p['arena'] == 'WORLD' ? t('🌍 World league', '🌍 دوري العالم') : t('🇪🇬 Egypt league', '🇪🇬 دوري مصر'),
+          Text(p['arena'] == 'WORLD' ? AppLang.tr('fantasy.b_league_page.world_league', '🌍 World league', '🌍 دوري العالم') : AppLang.tr('fantasy.b_league_page.egypt_league', '🇪🇬 Egypt league', '🇪🇬 دوري مصر'),
               style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
-          Text(t('Once you join you stay in this team all month (this arena).', 'أول ما تنضم هتفضل في الفريق ده الشهر كله (في الأرينا دي).'),
+          Text(AppLang.tr('fantasy.b_league_page.once_you_join_you', 'Once you join you stay in this team all month (this arena).', 'أول ما تنضم هتفضل في الفريق ده الشهر كله (في الأرينا دي).'),
               textAlign: TextAlign.center, style: const TextStyle(color: _blGold, fontSize: 12.5, height: 1.4)),
           const SizedBox(height: 8),
           Text(_blCountsFrom(p), textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.4)),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('Cancel', 'إلغاء'), style: const TextStyle(color: muted))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLang.tr('fantasy.b_league_page.cancel', 'Cancel', 'إلغاء'), style: const TextStyle(color: muted))),
           TextButton(onPressed: () => Navigator.pop(c, true),
-              child: Text(t('Join ✓', 'انضم ✓'), style: const TextStyle(color: _blGold, fontWeight: FontWeight.w900))),
+              child: Text(AppLang.tr('fantasy.b_league_page.join', 'Join ✓', 'انضم ✓'), style: const TextStyle(color: _blGold, fontWeight: FontWeight.w900))),
         ],
       ));
       if (ok != true || !mounted) return;
@@ -433,7 +431,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
   Widget build(BuildContext context) {
     final per = (_home?['per_member'] as num?)?.toInt();
     final prize = per != null
-        ? t('${blMoney(per)} EGP for every member of the #1 team', '${blMoney(per)} جنيه لكل عضو في الفريق الأول')
+        ? AppLang.tr('fantasy.b_league_page.egp_for_every_member', '{a1} EGP for every member of the #1 team', '{a1} جنيه لكل عضو في الفريق الأول', {'a1': blMoney(per)})
         : (ar ? (_home?['prize_ar']) : (_home?['prize_en']));
     final started = _home?['started'] != false;
     return Scaffold(
@@ -441,7 +439,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
       body: SafeArea(child: _loading && _home == null
           ? const Center(child: CircularProgressIndicator(color: _blGold))
           : _failed && _home == null
-              ? Center(child: TextButton(onPressed: _load, child: Text(t('Retry', 'إعادة'), style: const TextStyle(color: _blGold))))
+              ? Center(child: TextButton(onPressed: _load, child: Text(AppLang.tr('fantasy.b_league_page.retry', 'Retry', 'إعادة'), style: const TextStyle(color: _blGold))))
               : Column(children: [
                   Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Row(children: [
                     IconButton(onPressed: () => Navigator.pop(context),
@@ -449,7 +447,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
                         icon: const Icon(Icons.arrow_back, color: Colors.white)),
                     const SizedBox(width: 10),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t('🥇 Badger League', '🥇 دوري بادجر'), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+                      Text(AppLang.tr('fantasy.b_league_page.badger_league', '🥇 Badger League', '🥇 دوري بادجر'), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
                       Text(started ? _blMonthName(_home?['month'] as String?, ar)
                               : '${_blMonthName(_home?['month'] as String?, ar)} · ${_info != null ? blStartLine(_info!) : ''}',
                           style: TextStyle(color: started ? muted : _blGold, fontSize: 12, fontWeight: started ? FontWeight.w400 : FontWeight.w800)),
@@ -461,7 +459,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
                         child: const Text('?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)))),
                   ])),
                   Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: Row(children: [
-                    for (final (a, f, l) in [('LOCAL', '🇪🇬', t('Egypt', 'مصر')), ('WORLD', '🌍', t('World', 'العالم'))]) ...[
+                    for (final (a, f, l) in [('LOCAL', '🇪🇬', AppLang.tr('fantasy.b_league_page.egypt', 'Egypt', 'مصر')), ('WORLD', '🌍', AppLang.tr('fantasy.b_league_page.world', 'World', 'العالم'))]) ...[
                       if (a == 'WORLD') const SizedBox(width: 8),
                       Expanded(child: GestureDetector(onTap: () => _setArena(a), child: AnimatedContainer(
                         duration: const Duration(milliseconds: 220),
@@ -502,7 +500,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
                           decoration: BoxDecoration(color: surface2, borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: _blGold.withValues(alpha: 0.35))))))),
                       Row(children: [
-                        for (final (i, l) in [(0, t('My team', 'فريقي')), (1, t('Table', 'الترتيب'))])
+                        for (final (i, l) in [(0, AppLang.tr('fantasy.b_league_page.my_team', 'My team', 'فريقي')), (1, AppLang.tr('fantasy.b_league_page.table', 'Table', 'الترتيب'))])
                           Expanded(child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () {
@@ -547,32 +545,29 @@ class _BLeaguePageState extends State<_BLeaguePage> {
           child: Column(children: [
             const PopIn(from: 0.3, child: Text('🥇', style: TextStyle(fontSize: 44))),
             const SizedBox(height: 6),
-            Text(t('Play with your friends', 'العب مع صحابك'), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+            Text(AppLang.tr('fantasy.b_league_page.play_with_your_friends', 'Play with your friends', 'العب مع صحابك'), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
             if (_info != null && _info!.startedIn(_arena)) ...[
               const SizedBox(height: 6),
-              Text(t('The ${_blMonthName(_info!.month, false)} league is on. A new team plays from 1 ${_blMonthName(_info!.nextMonth, false)}.',
-                     'دوري ${_blMonthName(_info!.month, true)} شغال. الفريق الجديد بيلعب من 1 ${_blMonthName(_info!.nextMonth, true)}.'),
+              Text(AppLang.tr('fantasy.b_league_page.the_league_is_on', 'The {a1} league is on. A new team plays from 1 {a2}.', 'دوري {a3} شغال. الفريق الجديد بيلعب من 1 {a4}.', {'a1': _blMonthName(_info!.month, false), 'a2': _blMonthName(_info!.nextMonth, false), 'a3': _blMonthName(_info!.month, true), 'a4': _blMonthName(_info!.nextMonth, true)}),
                   textAlign: TextAlign.center, style: const TextStyle(color: _blGold, fontSize: 12.5, fontWeight: FontWeight.w800)),
             ],
             const SizedBox(height: 6),
             Text(_arena == 'WORLD'
-                    ? t('Your WORLD team: $_min to 5 friends. Your World draft points add up all month. The #1 team wins — all of you get the prize.',
-                        'فريقك في العالم: من $_min لـ 5 صحاب. نقط درافت العالم بتاعتكم بتتجمع على الشهر كله، والفريق الأول يكسب وكلكم تاخدوا الجايزة.')
-                    : t('Your EGYPT team: $_min to 5 friends. Your Egypt draft points add up all month. The #1 team wins — all of you get the prize.',
-                        'فريقك في مصر: من $_min لـ 5 صحاب. نقط درافت مصر بتاعتكم بتتجمع على الشهر كله، والفريق الأول يكسب وكلكم تاخدوا الجايزة.'),
+                    ? AppLang.tr('fantasy.b_league_page.your_world_team_to', 'Your WORLD team: {min} to 5 friends. Your World draft points add up all month. The #1 team wins — all of you get the prize.', 'فريقك في العالم: من {min} لـ 5 صحاب. نقط درافت العالم بتاعتكم بتتجمع على الشهر كله، والفريق الأول يكسب وكلكم تاخدوا الجايزة.', {'min': _min})
+                    : AppLang.tr('fantasy.b_league_page.your_egypt_team_to', 'Your EGYPT team: {min} to 5 friends. Your Egypt draft points add up all month. The #1 team wins — all of you get the prize.', 'فريقك في مصر: من {min} لـ 5 صحاب. نقط درافت مصر بتاعتكم بتتجمع على الشهر كله، والفريق الأول يكسب وكلكم تاخدوا الجايزة.', {'min': _min}),
                 textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 13, height: 1.45)),
             const SizedBox(height: 16),
             Pressable(child: ShineSweep(radius: 12, child: SizedBox(width: double.infinity, height: 48, child: ElevatedButton(
               onPressed: () => _editTeam(),
               style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white, elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: Text(t('➕ Make a team', '➕ اعمل فريق'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)))))),
+              child: Text(AppLang.tr('fantasy.b_league_page.make_a_team', '➕ Make a team', '➕ اعمل فريق'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)))))),
             const SizedBox(height: 10),
             SizedBox(width: double.infinity, height: 46, child: OutlinedButton(
               onPressed: _askCode,
               style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: line),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: Text(t('🔑 Join with a code', '🔑 انضم بكود'), style: const TextStyle(fontWeight: FontWeight.w800)))),
+              child: Text(AppLang.tr('fantasy.b_league_page.join_with_a_code_2', '🔑 Join with a code', '🔑 انضم بكود'), style: const TextStyle(fontWeight: FontWeight.w800)))),
           ]),
         ),
         const SizedBox(height: 14),
@@ -598,8 +593,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
         itemBuilder: (_, i) {
           if (i == 0) {
             return Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(
-                t('$_boardTotal teams · a team enters with $_min players · points update when a round is closed',
-                  '$_boardTotal فريق · الفريق بيدخل الترتيب من $_min لاعيبة · النقط بتتحدّث لما الجولة تتقفل'),
+                AppLang.tr('fantasy.b_league_page.teams_a_team_enters', '{board_total} teams · a team enters with {min} players · points update when a round is closed', '{board_total} فريق · الفريق بيدخل الترتيب من {min} لاعيبة · النقط بتتحدّث لما الجولة تتقفل', {'board_total': _boardTotal, 'min': _min}),
                 style: const TextStyle(color: muted, fontSize: 12, height: 1.35)));
           }
           if (i == _board.length + 1) {
@@ -610,7 +604,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
                 child: _boardBusy
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: _blGold))
-                    : Text(t('Show more', 'اعرض أكتر'), style: const TextStyle(fontWeight: FontWeight.w800))))));
+                    : Text(AppLang.tr('fantasy.b_league_page.show_more', 'Show more', 'اعرض أكتر'), style: const TextStyle(fontWeight: FontWeight.w800))))));
           }
           final idx = i - 1;
           final row = _boardRow(_board[idx], _board[idx]['id'] == myId);
@@ -636,8 +630,8 @@ class _BLeaguePageState extends State<_BLeaguePage> {
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text('${mine['name']}', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
-                Text(mine['rank'] != null ? t('Your team · tap to see your place', 'فريقك · دوس تشوف مكانك')
-                        : t('Not in the table yet · invite a friend', 'لسه مش في الترتيب · اعزم صاحب'),
+                Text(mine['rank'] != null ? AppLang.tr('fantasy.b_league_page.your_team_tap_to', 'Your team · tap to see your place', 'فريقك · دوس تشوف مكانك')
+                        : AppLang.tr('fantasy.b_league_page.not_in_the_table', 'Not in the table yet · invite a friend', 'لسه مش في الترتيب · اعزم صاحب'),
                     style: TextStyle(color: mine['rank'] != null ? muted : _blGold, fontSize: 11)),
               ])),
               Text(_blPts(mine['points']), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
@@ -689,18 +683,18 @@ class _BLeaguePageState extends State<_BLeaguePage> {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: line)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(t('How it works', 'الدوري ماشي إزاي'), style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
+      Text(AppLang.tr('fantasy.b_league_page.how_it_works', 'How it works', 'الدوري ماشي إزاي'), style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
       for (final l in [
-        t('Egypt and World are two separate leagues: separate table, separate prize.', 'مصر والعالم دوريين منفصلين: ترتيب لوحده وجايزة لوحدها.'),
-        t('A team is $_min to 5 friends. One team per player in each arena per month.', 'الفريق من $_min لـ 5 صحاب. فريق واحد بس لكل لاعيب في كل أرينا في الشهر.'),
-        t('A team enters the table once it has $_min players. Until then it can not win.', 'الفريق بيدخل الترتيب لما يبقى فيه $_min لاعيبة، وقبلها مايقدرش يكسب.'),
-        t("Only this arena's draft points count, every gameweek of the month.", 'نقط درافت الأرينا دي بس هي اللي بتتحسب، في كل جولات الشهر.'),
-        t('You can add members any time until 5. Nobody can be removed or swapped.', 'تقدر تزوّد أعضاء في أي وقت لحد 5. ماحدش يتشال ولا يتبدّل.'),
-        t('A new member counts from the first round whose deadline is after he joined.', 'العضو الجديد بيتحسب من أول جولة ديدلاينها بعد ما دخل.'),
-        t('No squad in a round = 0 points.', 'اللي ماعملش تشكيلة في جولة = صفر.'),
-        t('Tied? More exact score predictions, then the older team.', 'تعادل؟ اللي توقعاته للنتيجة مظبوطة أكتر، وبعدها الفريق الأقدم.'),
-        t('The #1 team of the month wins: all its players get the prize.', 'الفريق الأول في الشهر يكسب، وكل لاعيبته ياخدوا الجايزة.'),
+        AppLang.tr('fantasy.b_league_page.egypt_and_world_are', 'Egypt and World are two separate leagues: separate table, separate prize.', 'مصر والعالم دوريين منفصلين: ترتيب لوحده وجايزة لوحدها.'),
+        AppLang.tr('fantasy.b_league_page.a_team_is_to', 'A team is {min} to 5 friends. One team per player in each arena per month.', 'الفريق من {min} لـ 5 صحاب. فريق واحد بس لكل لاعيب في كل أرينا في الشهر.', {'min': _min}),
+        AppLang.tr('fantasy.b_league_page.a_team_enters_the', 'A team enters the table once it has {min} players. Until then it can not win.', 'الفريق بيدخل الترتيب لما يبقى فيه {min} لاعيبة، وقبلها مايقدرش يكسب.', {'min': _min}),
+        AppLang.tr('fantasy.b_league_page.only_this_arena_s', 'Only this arena\'s draft points count, every gameweek of the month.', 'نقط درافت الأرينا دي بس هي اللي بتتحسب، في كل جولات الشهر.'),
+        AppLang.tr('fantasy.b_league_page.you_can_add_members', 'You can add members any time until 5. Nobody can be removed or swapped.', 'تقدر تزوّد أعضاء في أي وقت لحد 5. ماحدش يتشال ولا يتبدّل.'),
+        AppLang.tr('fantasy.b_league_page.a_new_member_counts', 'A new member counts from the first round whose deadline is after he joined.', 'العضو الجديد بيتحسب من أول جولة ديدلاينها بعد ما دخل.'),
+        AppLang.tr('fantasy.b_league_page.no_squad_in_a', 'No squad in a round = 0 points.', 'اللي ماعملش تشكيلة في جولة = صفر.'),
+        AppLang.tr('fantasy.b_league_page.tied_more_exact_score', 'Tied? More exact score predictions, then the older team.', 'تعادل؟ اللي توقعاته للنتيجة مظبوطة أكتر، وبعدها الفريق الأقدم.'),
+        AppLang.tr('fantasy.b_league_page.the_1_team_of', 'The #1 team of the month wins: all its players get the prize.', 'الفريق الأول في الشهر يكسب، وكل لاعيبته ياخدوا الجايزة.'),
       ]) Padding(padding: const EdgeInsets.only(bottom: 5), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('•  ', style: TextStyle(color: _blGold)),
         Expanded(child: Text(l, style: const TextStyle(color: muted, fontSize: 12.5, height: 1.4))),
@@ -782,11 +776,11 @@ class _BLTeamView extends StatelessWidget {
           Text('${team['name']}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
           Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _statW(CountUp((team['points'] as num?) ?? 0, style: statStyle), t('points', 'نقطة')),
+            _statW(CountUp((team['points'] as num?) ?? 0, style: statStyle), AppLang.tr('fantasy.b_l_team_view.points', 'points', 'نقطة')),
             Container(width: 1, height: 30, color: line, margin: const EdgeInsets.symmetric(horizontal: 18)),
             inTable
                 ? _statW(CountUp((team['rank'] as num?) ?? 0, style: statStyle, format: (v) => '#$v'), t('of ${team['teams'] ?? '-'}', 'من ${team['teams'] ?? '-'}'))
-                : _statW(const Text('—', style: statStyle), t('not ranked yet', 'لسه مش في الترتيب')),
+                : _statW(const Text('—', style: statStyle), AppLang.tr('fantasy.b_l_team_view.not_ranked_yet', 'not ranked yet', 'لسه مش في الترتيب')),
             Container(width: 1, height: 30, color: line, margin: const EdgeInsets.symmetric(horizontal: 18)),
             // members: number + a small gold bar that fills up to 5
             _statW(Column(mainAxisSize: MainAxisSize.min, children: [
@@ -799,7 +793,7 @@ class _BLTeamView extends StatelessWidget {
                   builder: (_, v, __) => FractionallySizedBox(widthFactor: v.clamp(0.0, 1.0), heightFactor: 1,
                       alignment: AlignmentDirectional.centerStart, child: Container(color: _blGold))),
               ]))),
-            ]), t('members', 'أعضاء')),
+            ]), AppLang.tr('fantasy.b_l_team_view.members', 'members', 'أعضاء')),
           ]),
         ]),
       )),
@@ -827,9 +821,9 @@ class _BLTeamView extends StatelessWidget {
           decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: _blGold.withValues(alpha: 0.6))),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t('Team code', 'كود الفريق'), style: const TextStyle(color: muted, fontSize: 11.5)),
+              Text(AppLang.tr('fantasy.b_l_team_view.team_code', 'Team code', 'كود الفريق'), style: const TextStyle(color: muted, fontSize: 11.5)),
               GestureDetector(
-                onTap: () { Clipboard.setData(ClipboardData(text: code)); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('Copied ✓', 'اتنسخ ✓')))); },
+                onTap: () { Clipboard.setData(ClipboardData(text: code)); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLang.tr('fantasy.b_l_team_view.copied', 'Copied ✓', 'اتنسخ ✓')))); },
                 child: Text(code, textDirection: TextDirection.ltr,
                     style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 4))),
             ])),
@@ -838,12 +832,12 @@ class _BLTeamView extends StatelessWidget {
               style: ElevatedButton.styleFrom(backgroundColor: _blGold, foregroundColor: Colors.black, elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
               icon: const Icon(Icons.ios_share, size: 17),
-              label: Text(t('Invite', 'اعزم'), style: const TextStyle(fontWeight: FontWeight.w900))))),
+              label: Text(AppLang.tr('fantasy.b_l_team_view.invite', 'Invite', 'اعزم'), style: const TextStyle(fontWeight: FontWeight.w900))))),
           ]),
         )),
       ],
       const SizedBox(height: 14),
-      st(Text(t('PLAYERS', 'اللاعيبة'), style: const TextStyle(color: muted, fontSize: 11.5, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
+      st(Text(AppLang.tr('fantasy.b_l_team_view.players', 'PLAYERS', 'اللاعيبة'), style: const TextStyle(color: muted, fontSize: 11.5, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
       const SizedBox(height: 6),
       for (final m in members) st(_memberRow(context, m, rounds)),
       for (var i = members.length; i < 5; i++)
@@ -859,7 +853,7 @@ class _BLTeamView extends StatelessWidget {
               Container(width: 38, height: 38, decoration: BoxDecoration(color: surface2, borderRadius: BorderRadius.circular(11)),
                   child: const Icon(Icons.add, color: muted)),
               const SizedBox(width: 12),
-              Text(member ? t('Invite a friend', 'اعزم صاحب') : t('Empty spot', 'مكان فاضي'),
+              Text(member ? AppLang.tr('fantasy.b_l_team_view.invite_a_friend', 'Invite a friend', 'اعزم صاحب') : AppLang.tr('fantasy.b_l_team_view.empty_spot', 'Empty spot', 'مكان فاضي'),
                   style: const TextStyle(color: muted, fontSize: 13.5, fontWeight: FontWeight.w700)),
             ]),
           ),
@@ -909,11 +903,11 @@ class _BLTeamView extends StatelessWidget {
                 if (me) Padding(padding: const EdgeInsetsDirectional.only(start: 6), child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                     decoration: BoxDecoration(color: brandRed, borderRadius: BorderRadius.circular(8)),
-                    child: Text(t('You', 'إنت'), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)))),
+                    child: Text(AppLang.tr('fantasy.b_l_team_view.you', 'You', 'إنت'), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)))),
               ]),
               if (late || fromRound == null)
                 Text(fromRound == null
-                      ? t('Counts from next month’s rounds', 'مفيش جولات ليه الشهر ده')
+                      ? AppLang.tr('fantasy.b_l_team_view.counts_from_next_month', 'Counts from next month’s rounds', 'مفيش جولات ليه الشهر ده')
                       : t('Counts from ${fromRound['name_en']}', 'بيتحسب من ${fromRound['name_ar']}'),
                     style: const TextStyle(color: muted, fontSize: 11.5)),
             ])),
@@ -937,17 +931,17 @@ class _BLTeamView extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('${m['name'] ?? ''}', style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
-          Text(t('Draft rounds this month', 'جولات الدرافت في الشهر ده'), style: const TextStyle(color: muted, fontSize: 12)),
+          Text(AppLang.tr('fantasy.b_l_team_view.draft_rounds_this_month', 'Draft rounds this month', 'جولات الدرافت في الشهر ده'), style: const TextStyle(color: muted, fontSize: 12)),
           const SizedBox(height: 8),
           if (rounds.isEmpty)
-            Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(t('No draft rounds yet.', 'مفيش جولات درافت لسه.'),
+            Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(AppLang.tr('fantasy.b_l_team_view.no_draft_rounds_yet', 'No draft rounds yet.', 'مفيش جولات درافت لسه.'),
                 textAlign: TextAlign.center, style: const TextStyle(color: muted))),
           for (final r in rounds) Builder(builder: (_) {
             final dl = DateTime.tryParse('${r['deadline_at']}');
             final counts = joined == null || dl == null || joined.isBefore(dl);
             final open = r['open'] == true;
             final pts = by['${r['event_id']}'];
-            final arena = r['arena'] == 'LOCAL' ? t('Local', 'محلي') : t('World', 'عالمي');
+            final arena = r['arena'] == 'LOCAL' ? AppLang.tr('fantasy.b_l_team_view.local', 'Local', 'محلي') : AppLang.tr('fantasy.b_l_team_view.world', 'World', 'عالمي');
             return ListTile(
               contentPadding: EdgeInsets.zero,
               enabled: open,
@@ -961,9 +955,9 @@ class _BLTeamView extends StatelessWidget {
               title: Text('${isArabic ? r['name_ar'] : r['name_en']} · $arena',
                   style: TextStyle(color: open ? Colors.white : muted, fontSize: 14, fontWeight: FontWeight.w700)),
               subtitle: Text(!counts
-                    ? t("Before he joined (doesn't count)", 'قبل ما يدخل (مش بتتحسب)')
-                    : !open ? t('Squad shows after the deadline', 'التشكيلة بتبان بعد الديدلاين')
-                    : r['finished'] == true ? t('Final', 'نهائي') : t('Points come when the round is closed', 'النقط بتنزل لما الجولة تتقفل'),
+                    ? AppLang.tr('fantasy.b_l_team_view.before_he_joined_doesn', 'Before he joined (doesn\'t count)', 'قبل ما يدخل (مش بتتحسب)')
+                    : !open ? AppLang.tr('fantasy.b_l_team_view.squad_shows_after_the', 'Squad shows after the deadline', 'التشكيلة بتبان بعد الديدلاين')
+                    : r['finished'] == true ? AppLang.tr('fantasy.b_l_team_view.final', 'Final', 'نهائي') : AppLang.tr('fantasy.b_l_team_view.points_come_when_the', 'Points come when the round is closed', 'النقط بتنزل لما الجولة تتقفل'),
                   style: const TextStyle(color: muted, fontSize: 11.5)),
               trailing: Text(counts && pts != null ? _blPts(pts) : '—',
                   style: TextStyle(color: counts ? Colors.white : muted, fontSize: 15, fontWeight: FontWeight.w900)),
@@ -1018,25 +1012,25 @@ class _BLTeamFormState extends State<_BLTeamForm> {
       child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)))),
         const SizedBox(height: 14),
-        Text(widget.team == null ? t('New team', 'فريق جديد') : t('Edit team', 'تعديل الفريق'),
+        Text(widget.team == null ? AppLang.tr('fantasy.b_l_team_form.new_team', 'New team', 'فريق جديد') : AppLang.tr('fantasy.b_l_team_form.edit_team', 'Edit team', 'تعديل الفريق'),
             style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 14),
         Center(child: LeagueShield(icon: _icon, color: _color, size: 72)),
         const SizedBox(height: 8),
-        Center(child: Text(_name.text.trim().isEmpty ? t('Team name', 'اسم الفريق') : _name.text.trim(),
+        Center(child: Text(_name.text.trim().isEmpty ? AppLang.tr('fantasy.b_l_team_form.team_name', 'Team name', 'اسم الفريق') : _name.text.trim(),
             style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800))),
         const SizedBox(height: 14),
         TextField(
           controller: _name, maxLength: 24, onChanged: (_) => setState(() {}),
           style: const TextStyle(color: Colors.white, fontSize: 15),
           decoration: InputDecoration(
-            labelText: t('Team name', 'اسم الفريق'), labelStyle: const TextStyle(color: muted),
+            labelText: AppLang.tr('fantasy.b_l_team_form.team_name', 'Team name', 'اسم الفريق'), labelStyle: const TextStyle(color: muted),
             counterStyle: const TextStyle(color: muted),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: line)),
             focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _blGold))),
         ),
         const SizedBox(height: 6),
-        Text(t('Symbol', 'الرمز'), style: const TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w800)),
+        Text(AppLang.tr('fantasy.b_l_team_form.symbol', 'Symbol', 'الرمز'), style: const TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final i in widget.icons) GestureDetector(
@@ -1048,7 +1042,7 @@ class _BLTeamFormState extends State<_BLTeamForm> {
           ),
         ]),
         const SizedBox(height: 14),
-        Text(t('Colour', 'اللون'), style: const TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w800)),
+        Text(AppLang.tr('fantasy.b_l_team_form.colour', 'Colour', 'اللون'), style: const TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         Wrap(spacing: 10, runSpacing: 10, children: [
           for (final c in widget.colors) GestureDetector(
@@ -1066,7 +1060,7 @@ class _BLTeamFormState extends State<_BLTeamForm> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
           child: _busy
               ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4))
-              : Text(widget.team == null ? t('Create team', 'اعمل الفريق') : t('Save', 'حفظ'),
+              : Text(widget.team == null ? AppLang.tr('fantasy.b_l_team_form.create_team', 'Create team', 'اعمل الفريق') : AppLang.tr('fantasy.b_l_team_form.save', 'Save', 'حفظ'),
                   style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)))),
       ])),
     );

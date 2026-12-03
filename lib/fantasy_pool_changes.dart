@@ -75,7 +75,7 @@ class _PoolChangesViewState extends State<_PoolChangesView> {
       // no network: keep the screen, he taps again
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(t('No connection, try again', 'مفيش نت، جرّب تاني'))));
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(AppLang.tr('fantasy.pool_changes_view.no_connection_try_again', 'No connection, try again', 'مفيش نت، جرّب تاني'))));
       }
       return;
     }
@@ -102,13 +102,12 @@ class _PoolChangesViewState extends State<_PoolChangesView> {
                   border: Border.all(color: const Color(0xFFE53935).withOpacity(0.6))),
                 child: const Icon(Icons.swap_horiz_rounded, color: Color(0xFFFF5C5C), size: 30)),
               const SizedBox(height: 12),
-              Text(t('Gameweek players changed', 'تعديل في لعيبة الجولة'), textAlign: TextAlign.center,
+              Text(AppLang.tr('fantasy.pool_changes_view.gameweek_players_changed', 'Gameweek players changed', 'تعديل في لعيبة الجولة'), textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
               Text(_hit
-                  ? t('A player in your team is out of this gameweek. His spot is empty: pick someone before the deadline.',
-                      'لعيب في فريقك اتشال من الجولة دي، ومكانه بقى فاضي. اختار حد مكانه قبل الديدلاين.')
-                  : t('Here is what changed in the players you can pick.', 'ده اللي اتغيّر في اللعيبة اللي تقدر تختارهم.'),
+                  ? AppLang.tr('fantasy.pool_changes_view.a_player_in_your', 'A player in your team is out of this gameweek. His spot is empty: pick someone before the deadline.', 'لعيب في فريقك اتشال من الجولة دي، ومكانه بقى فاضي. اختار حد مكانه قبل الديدلاين.')
+                  : AppLang.tr('fantasy.pool_changes_view.here_is_what_changed', 'Here is what changed in the players you can pick.', 'ده اللي اتغيّر في اللعيبة اللي تقدر تختارهم.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: _hit ? const Color(0xFFFF8A80) : Colors.white60, fontSize: 13, height: 1.45, fontWeight: FontWeight.w600)),
             ])),
@@ -123,7 +122,7 @@ class _PoolChangesViewState extends State<_PoolChangesView> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                 child: _busy
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                  : Text(_hit ? t('Got it · complete my team', 'فهمت · كمّل فريقي') : t('Got it ✓', 'فهمت ✓'),
+                  : Text(_hit ? AppLang.tr('fantasy.pool_changes_view.got_it_complete_my', 'Got it · complete my team', 'فهمت · كمّل فريقي') : AppLang.tr('fantasy.pool_changes_view.got_it', 'Got it ✓', 'فهمت ✓'),
                       style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5))))),
           ])))))));
   }
@@ -135,14 +134,14 @@ class _PoolChangesViewState extends State<_PoolChangesView> {
     removed.sort((a, b) => (b['in_my_squad'] == true ? 1 : 0) - (a['in_my_squad'] == true ? 1 : 0));
     return [
       Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 6), child: Text(
-        '${world ? '🌍' : '🇪🇬'} ${t('Current GW', 'الجولة الحالية')} · ${world ? t('World', 'العالم') : t('Egypt', 'مصر')}',
+        '${world ? '🌍' : '🇪🇬'} ${AppLang.tr('fantasy.pool_changes_view.current_gw', 'Current GW', 'الجولة الحالية')} · ${world ? AppLang.tr('fantasy.pool_changes_view.world', 'World', 'العالم') : AppLang.tr('fantasy.pool_changes_view.egypt', 'Egypt', 'مصر')}',
         style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900))),
       if (removed.isNotEmpty) ...[
-        _label('➖', t('Out of this gameweek (${removed.length})', 'اتشالوا من الجولة (${removed.length})'), const Color(0xFFFF5C5C)),
+        _label('➖', AppLang.tr('fantasy.pool_changes_view.out_of_this_gameweek', 'Out of this gameweek ({length})', 'اتشالوا من الجولة ({length})', {'length': removed.length}), const Color(0xFFFF5C5C)),
         for (final p in removed) _row(p, out: true),
       ],
       if (added.isNotEmpty) ...[
-        _label('➕', t('New in this gameweek (${added.length})', 'اتضافوا للجولة (${added.length})'), const Color(0xFF4CAF50)),
+        _label('➕', AppLang.tr('fantasy.pool_changes_view.new_in_this_gameweek', 'New in this gameweek ({length})', 'اتضافوا للجولة ({length})', {'length': added.length}), const Color(0xFF4CAF50)),
         for (final p in added) _row(p, out: false),
       ],
       const SizedBox(height: 6),
@@ -191,7 +190,7 @@ class _PoolChangesViewState extends State<_PoolChangesView> {
         ])),
         if (mine) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(color: const Color(0xFFE53935), borderRadius: BorderRadius.circular(8)),
-          child: Text(t('In your team', 'في فريقك'), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900))),
+          child: Text(AppLang.tr('fantasy.pool_changes_view.in_your_team', 'In your team', 'في فريقك'), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900))),
       ]),
     );
   }

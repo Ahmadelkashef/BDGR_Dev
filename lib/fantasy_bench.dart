@@ -68,9 +68,9 @@ extension _Bench on _FancyPageState {
       await _sb.rpc('save_fantasy_draft_subs', params: {'p_event_id': ev.eventId, 'p_subs': _benchPayload});   // quiet on success
     } catch (e) {
       final s = e.toString();
-      _showSnack(s.contains('team_limit') ? t('Max ${_FancyPageState._subsMax} subs from the same club.', 'أقصى ${_FancyPageState._subsMax} احتياطي من نفس النادي.')
-        : s.contains('event_closed') ? t('The deadline has passed.', 'الديدلاين عدّى.')
-        : t('Could not save the bench. Try again.', 'الاحتياطي ما اتحفظش. جرّب تاني.'));
+      _showSnack(s.contains('team_limit') ? AppLang.tr('fantasy.bench.max_subs_from_the', 'Max {subs_max} subs from the same club.', 'أقصى {subs_max} احتياطي من نفس النادي.', {'subs_max': _FancyPageState._subsMax})
+        : s.contains('event_closed') ? AppLang.tr('fantasy.bench.the_deadline_has_passed', 'The deadline has passed.', 'الديدلاين عدّى.')
+        : AppLang.tr('fantasy.bench.could_not_save_the', 'Could not save the bench. Try again.', 'الاحتياطي ما اتحفظش. جرّب تاني.'));
     }
   }
 
@@ -137,12 +137,12 @@ extension _Bench on _FancyPageState {
     final filled = _benchOut.whereType<FancyPlayer>().length;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        Text(t('BENCH', 'الاحتياطي'), style: const TextStyle(color: muted, fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+        Text(AppLang.tr('fantasy.bench.bench', 'BENCH', 'الاحتياطي'), style: const TextStyle(color: muted, fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
         const SizedBox(width: 6),
         Expanded(child: Text(
           editable && filled > 1
-            ? t('hold & drag to change the order', 'دوس مطوّل واسحب علشان تغيّر الترتيب')
-            : t('optional · comes in if a starter does not play', 'اختياري · بينزل لو لاعب أساسي مالعبش'),
+            ? AppLang.tr('fantasy.bench.hold_drag_to_change', 'hold & drag to change the order', 'دوس مطوّل واسحب علشان تغيّر الترتيب')
+            : AppLang.tr('fantasy.bench.optional_comes_in_if', 'optional · comes in if a starter does not play', 'اختياري · بينزل لو لاعب أساسي مالعبش'),
           maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white38, fontSize: 10.5))),
         GestureDetector(onTap: _benchHelp, child: const Icon(Icons.info_outline_rounded, color: Colors.white38, size: 16)),
       ]),
@@ -155,10 +155,10 @@ extension _Bench on _FancyPageState {
   }
 
   String _benchLineLabel(String? l) => switch (l) {
-    'GK' => t('Goalkeeper', 'حارس'),
-    'DEF' => t('Defender', 'مدافع'),
-    'MID' => t('Midfielder', 'وسط'),
-    _ => t('Attacker', 'مهاجم'),
+    'GK' => AppLang.tr('fantasy.bench.goalkeeper', 'Goalkeeper', 'حارس'),
+    'DEF' => AppLang.tr('fantasy.bench.defender', 'Defender', 'مدافع'),
+    'MID' => AppLang.tr('fantasy.bench.midfielder', 'Midfielder', 'وسط'),
+    _ => AppLang.tr('fantasy.bench.attacker', 'Attacker', 'مهاجم'),
   };
 
   void _benchHelp() => showModalBottomSheet<void>(
@@ -166,17 +166,14 @@ extension _Bench on _FancyPageState {
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (ctx) => Padding(padding: const EdgeInsets.fromLTRB(18, 16, 18, 22), child: Column(mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t('How the bench works', 'الاحتياطي بيشتغل إزاي'), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+        Text(AppLang.tr('fantasy.bench.how_the_bench_works', 'How the bench works', 'الاحتياطي بيشتغل إزاي'), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
         const SizedBox(height: 10),
         for (final l in [
-          t('Optional: a goalkeeper + up to 3 players, one defender, one midfielder, one attacker.',
-            'اختياري: حارس + لحد 3 لاعيبة، مدافع ووسط ومهاجم (واحد من كل خط).'),
-          t('If one of your 7 does not play at all, sub 1 comes in, then 2, then 3 — whatever the position.',
-            'لو حد من الـ7 مالعبش خالص، يدخل احتياطي 1، بعده 2، بعده 3، أيًا كان المركز.'),
-          t('The bench goalkeeper only replaces your goalkeeper.', 'الحارس الاحتياطي بيدخل مكان الحارس بس.'),
-          t('A sub who did not play either is skipped.', 'الاحتياطي اللي مالعبش هو كمان بيتخطى.'),
-          t('Max ${_FancyPageState._subsMax} subs from the same club (the bench counts on its own, apart from your 7).',
-            'أقصى ${_FancyPageState._subsMax} احتياطي من نفس النادي (الاحتياطي بيتحسب لوحده، بعيد عن الـ7).'),
+          AppLang.tr('fantasy.bench.optional_a_goalkeeper_up', 'Optional: a goalkeeper + up to 3 players, one defender, one midfielder, one attacker.', 'اختياري: حارس + لحد 3 لاعيبة، مدافع ووسط ومهاجم (واحد من كل خط).'),
+          AppLang.tr('fantasy.bench.if_one_of_your', 'If one of your 7 does not play at all, sub 1 comes in, then 2, then 3 — whatever the position.', 'لو حد من الـ7 مالعبش خالص، يدخل احتياطي 1، بعده 2، بعده 3، أيًا كان المركز.'),
+          AppLang.tr('fantasy.bench.the_bench_goalkeeper_only', 'The bench goalkeeper only replaces your goalkeeper.', 'الحارس الاحتياطي بيدخل مكان الحارس بس.'),
+          AppLang.tr('fantasy.bench.a_sub_who_did', 'A sub who did not play either is skipped.', 'الاحتياطي اللي مالعبش هو كمان بيتخطى.'),
+          AppLang.tr('fantasy.bench.max_subs_from_the_2', 'Max {subs_max} subs from the same club (the bench counts on its own, apart from your 7).', 'أقصى {subs_max} احتياطي من نفس النادي (الاحتياطي بيتحسب لوحده، بعيد عن الـ7).', {'subs_max': _FancyPageState._subsMax}),
         ]) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('• $l',
             style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4))),
       ])));
@@ -185,7 +182,7 @@ extension _Bench on _FancyPageState {
   Future<void> _benchPick(int i, {bool autoSave = false}) async {
     final used = <String?>{for (var k = 0; k < 3; k++) if (k != i - 1 && _benchOut[k] != null) _benchLine(_benchOut[k]!)};
     final p = await _openPlayersSheet(
-      title: i == 0 ? t('Bench goalkeeper', 'الحارس الاحتياطي') : t('Sub $i', 'احتياطي $i'),
+      title: i == 0 ? AppLang.tr('fantasy.bench.bench_goalkeeper', 'Bench goalkeeper', 'الحارس الاحتياطي') : AppLang.tr('fantasy.bench.sub', 'Sub {i}', 'احتياطي {i}', {'i': i}),
       filter: (p) {
         final l = _benchLine(p);
         if (l == null || inSquad(p) || _inBench(p)) return false;
@@ -209,16 +206,16 @@ extension _Bench on _FancyPageState {
       builder: (ctx) => Padding(padding: const EdgeInsets.fromLTRB(12, 14, 12, 14), child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(isArabic ? p.nameAr : p.nameEn, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
-        ListTile(leading: const Icon(Icons.swap_horiz_rounded, color: Colors.white), title: Text(t('Change', 'غيّره'), style: const TextStyle(color: Colors.white)),
+        ListTile(leading: const Icon(Icons.swap_horiz_rounded, color: Colors.white), title: Text(AppLang.tr('fantasy.bench.change', 'Change', 'غيّره'), style: const TextStyle(color: Colors.white)),
           onTap: () => Navigator.pop(ctx, 'change')),
         if (i > 0) for (var k = 1; k <= 3; k++)
           if (k != i && _benchOut[k - 1] != null) ListTile(leading: const Icon(Icons.swap_vert_rounded, color: Colors.white),
-            title: Text(t('Swap with sub $k', 'بدّله مع احتياطي $k'), style: const TextStyle(color: Colors.white)),
+            title: Text(AppLang.tr('fantasy.bench.swap_with_sub', 'Swap with sub {k}', 'بدّله مع احتياطي {k}', {'k': k}), style: const TextStyle(color: Colors.white)),
             onTap: () => Navigator.pop(ctx, 'swap$k')),
-        ListTile(leading: const Icon(Icons.info_outline_rounded, color: Colors.white), title: Text(t('Player info', 'معلومات اللاعب'), style: const TextStyle(color: Colors.white)),
+        ListTile(leading: const Icon(Icons.info_outline_rounded, color: Colors.white), title: Text(AppLang.tr('fantasy.bench.player_info', 'Player info', 'معلومات اللاعب'), style: const TextStyle(color: Colors.white)),
           onTap: () => Navigator.pop(ctx, 'info')),
         ListTile(leading: const Icon(Icons.remove_circle_outline_rounded, color: Color(0xFFFF5C5C)),
-          title: Text(t('Remove', 'شيله'), style: const TextStyle(color: Color(0xFFFF5C5C))),
+          title: Text(AppLang.tr('fantasy.bench.remove', 'Remove', 'شيله'), style: const TextStyle(color: Color(0xFFFF5C5C))),
           onTap: () => Navigator.pop(ctx, 'remove')),
       ]))).then((a) async {
       if (!mounted || a == null) return;
@@ -280,7 +277,7 @@ extension _Bench on _FancyPageState {
         final list = all.where((p) => (club.isEmpty || p.teamId == club) && (pos.isEmpty || p.exactPos == pos)).toList();
         bool full(FancyPlayer p) => lim != null && p.teamId != null && clubCount(p.teamId) >= lim;
         void pick(FancyPlayer p) {
-          if (full(p)) { _showSnack(countBench ? t('Max $lim subs from the same club.', 'أقصى $lim احتياطي من نفس النادي.') : t('Max $lim players from the same club.', 'أقصى $lim لاعيبة من نفس النادي.')); return; }
+          if (full(p)) { _showSnack(countBench ? AppLang.tr('fantasy.bench.max_subs_from_the_3', 'Max {lim} subs from the same club.', 'أقصى {lim} احتياطي من نفس النادي.', {'lim': lim}) : AppLang.tr('fantasy.bench.max_players_from_the', 'Max {lim} players from the same club.', 'أقصى {lim} لاعيبة من نفس النادي.', {'lim': lim})); return; }
           HapticFeedback.selectionClick();
           Navigator.pop(ctx, p);
         }
@@ -303,24 +300,24 @@ extension _Bench on _FancyPageState {
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Container(padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: line)),
             child: Row(children: [
-              seg(false, Icons.view_carousel_outlined, t('Cards', 'كروت')),
-              seg(true, Icons.view_list_rounded, t('List', 'ليستة')),
+              seg(false, Icons.view_carousel_outlined, AppLang.tr('fantasy.bench.cards', 'Cards', 'كروت')),
+              seg(true, Icons.view_list_rounded, AppLang.tr('fantasy.bench.list', 'List', 'ليستة')),
             ]))),
           const SizedBox(height: 8),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Row(children: [
             Expanded(child: _FilterMenu(value: club, expand: true,
-              items: [('', t('All clubs', 'كل الأندية')), for (final e in clubs.entries) (e.key, e.value)],
+              items: [('', AppLang.tr('fantasy.bench.all_clubs', 'All clubs', 'كل الأندية')), for (final e in clubs.entries) (e.key, e.value)],
               onChanged: (v) => ss(() => club = v))),
             if (poss.length > 1) ...[
               const SizedBox(width: 8),
               Expanded(child: _FilterMenu(value: pos, expand: true,
-                items: [('', t('All positions', 'كل المراكز')), for (final x in poss) (x, x)],
+                items: [('', AppLang.tr('fantasy.bench.all_positions', 'All positions', 'كل المراكز')), for (final x in poss) (x, x)],
                 onChanged: (v) => ss(() => pos = v))),
             ],
           ])),
           const SizedBox(height: 10),
           if (list.isEmpty)
-            Expanded(child: Center(child: Text(t('No players.', 'مفيش لعيبة.'), style: const TextStyle(color: muted))))
+            Expanded(child: Center(child: Text(AppLang.tr('fantasy.bench.no_players', 'No players.', 'مفيش لعيبة.'), style: const TextStyle(color: muted))))
           else if (!asList)
             SizedBox(height: 176, child: ListView.separated(
               scrollDirection: Axis.horizontal,
@@ -351,7 +348,7 @@ extension _Bench on _FancyPageState {
                       ])),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Text(mv == null ? '—' : _v2Eur(mv), style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w900)),
-                        Text('${p.totalPts.toStringAsFixed(0)} ${t('pts', 'نقطة')}', style: const TextStyle(color: muted, fontSize: 11)),
+                        Text('${p.totalPts.toStringAsFixed(0)} ${AppLang.tr('fantasy.bench.pts', 'pts', 'نقطة')}', style: const TextStyle(color: muted, fontSize: 11)),
                       ]),
                     ])))));
               })),
@@ -399,18 +396,18 @@ extension _Bench on _FancyPageState {
     final posVal = showPos && posCodes.containsKey(_pfPos) ? _pfPos : '';
     return Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Row(children: [
       Expanded(flex: 5, child: _FilterMenu(expand: true, value: _pfClub,
-        items: [('', t('All clubs', 'كل الأندية')), for (final e in clubList) (e.key, e.value)],
+        items: [('', AppLang.tr('fantasy.bench.all_clubs', 'All clubs', 'كل الأندية')), for (final e in clubList) (e.key, e.value)],
         onChanged: (v) => this._v2Set(() => _pfClub = v))),
       if (showPos) ...[
         const SizedBox(width: 6),
         Expanded(flex: 4, child: _FilterMenu(expand: true, value: posVal,
-          items: [('', t('All positions', 'كل المراكز')),
+          items: [('', AppLang.tr('fantasy.bench.all_positions', 'All positions', 'كل المراكز')),
             for (final e in posCodes.entries) (e.key, this._v2PosLabel(e.value))],
           onChanged: (v) => this._v2Set(() => _pfPos = v))),
       ],
       const SizedBox(width: 6),
       Expanded(flex: 4, child: _FilterMenu(expand: true, value: _pfSort,
-        items: [('value_desc', t('Price ↓', 'الأغلى')), ('value_asc', t('Price ↑', 'الأرخص')), ('points', t('Points', 'الأكتر نقط'))],
+        items: [('value_desc', AppLang.tr('fantasy.bench.price', 'Price ↓', 'الأغلى')), ('value_asc', AppLang.tr('fantasy.bench.price_2', 'Price ↑', 'الأرخص')), ('points', AppLang.tr('fantasy.bench.points', 'Points', 'الأكتر نقط'))],
         onChanged: (v) => this._v2Set(() => _pfSort = v))),
     ]));
   }
@@ -421,11 +418,11 @@ extension _Bench on _FancyPageState {
     this._v2PlayerCards(pos, idx, filters: true),
     const SizedBox(height: 8),
     Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Row(children: [
-      Expanded(child: Text(t('Swipe to see more', 'اسحب تشوف أكتر'), style: const TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w700))),
+      Expanded(child: Text(AppLang.tr('fantasy.bench.swipe_to_see_more', 'Swipe to see more', 'اسحب تشوف أكتر'), style: const TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w700))),
       OutlinedButton.icon(
         onPressed: _flying ? null : () => _seeAllFor(pos, idx, listFirst: true),
         icon: const Icon(Icons.view_list_rounded, size: 17),
-        label: Text(t('List', 'ليستة'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+        label: Text(AppLang.tr('fantasy.bench.list', 'List', 'ليستة'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
         style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white38),
           padding: const EdgeInsets.symmetric(horizontal: 12), minimumSize: const Size(0, 36),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)))),

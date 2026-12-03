@@ -88,12 +88,12 @@ extension _RoundRecap on _FancyPageState {
           const SizedBox(width: 8),
           Expanded(child: Text(
             played
-              ? '${t('Last round', 'آخر جولة')} · ${_fmtInt(m['points'] as num?)} ${t('pts', 'نقطة')} · #${_fmtInt(m['rank'] as num?)}'
-              : t('You missed the last round', 'فاتتك آخر جولة'),
+              ? '${AppLang.tr('fantasy.round_recap.last_round', 'Last round', 'آخر جولة')} · ${_fmtInt(m['points'] as num?)} ${AppLang.tr('fantasy.round_recap.pts', 'pts', 'نقطة')} · #${_fmtInt(m['rank'] as num?)}'
+              : AppLang.tr('fantasy.round_recap.you_missed_the_last', 'You missed the last round', 'فاتتك آخر جولة'),
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800))),
-          Text(t('Recap', 'الملخص'), style: const TextStyle(color: Brand.green, fontSize: 12, fontWeight: FontWeight.w800)),
-          Text(isArabic ? ' ‹' : ' ›', style: const TextStyle(color: Brand.green, fontSize: 16, fontWeight: FontWeight.w900)),
+          Text(AppLang.tr('fantasy.round_recap.recap', 'Recap', 'الملخص'), style: const TextStyle(color: Brand.green, fontSize: 12, fontWeight: FontWeight.w800)),
+          Text(AppLang.tr('fantasy.round_recap.text', ' ›', ' ‹'), style: const TextStyle(color: Brand.green, fontSize: 16, fontWeight: FontWeight.w900)),
         ]),
       ),
     );
@@ -124,7 +124,7 @@ extension _RoundRecap on _FancyPageState {
         final me = _sb.auth.currentUser?.id;
         if (me == null) return;
         Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => _UserSquadPage(
-          userId: me, userName: t('You', 'إنت'), eventId: '${rc['event_id']}',
+          userId: me, userName: AppLang.tr('fantasy.round_recap.you', 'You', 'إنت'), eventId: '${rc['event_id']}',
           roundName: isArabic ? '${rc['name_ar'] ?? rc['name_en']}' : '${rc['name_en']}',
           rank: (m['rank'] as num?)?.toInt(), points: m['points'], isArabic: isArabic, draft: mode == 'draft')));
       }
@@ -158,7 +158,7 @@ class _RecapSheetState extends State<_RecapSheet> {
       [for (final m in (_rc['modes'] as List?) ?? const []) Map<String, dynamic>.from(m as Map)];
   Map<String, dynamic> get _m => _modes.isEmpty ? const {} : _modes[_tab.clamp(0, _modes.length - 1).toInt()];
   String get _roundName => widget.isArabic ? '${_rc['name_ar'] ?? _rc['name_en'] ?? ''}' : '${_rc['name_en'] ?? ''}';
-  String get _arena => widget.recap['type'] == 'LOCAL' ? t('Egypt', 'مصر') : t('World', 'عالمي');
+  String get _arena => widget.recap['type'] == 'LOCAL' ? AppLang.tr('fantasy.recap_sheet.egypt', 'Egypt', 'مصر') : AppLang.tr('fantasy.recap_sheet.world', 'World', 'عالمي');
 
   @override
   void initState() {
@@ -258,7 +258,7 @@ class _RecapSheetState extends State<_RecapSheet> {
       Row(children: [
         arrow(true, older),
         Expanded(child: Column(children: [
-          Text(_i == 0 ? t('LAST ROUND', 'آخر جولة') : _roundName.toUpperCase(),
+          Text(_i == 0 ? AppLang.tr('fantasy.recap_sheet.last_round', 'LAST ROUND', 'آخر جولة') : _roundName.toUpperCase(),
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white, fontSize: 16, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
           const SizedBox(height: 2),
@@ -280,7 +280,7 @@ class _RecapSheetState extends State<_RecapSheet> {
             Text('${_rounds.length - _i} / ${_rounds.length}', style: const TextStyle(color: muted, fontSize: 11.5, fontWeight: FontWeight.w800)),
         ]),
         const SizedBox(height: 4),
-        Text(t('Swipe or use the arrows for older rounds', 'اسحب أو دوس على الأسهم للجولات اللي قبل كده'),
+        Text(AppLang.tr('fantasy.recap_sheet.swipe_or_use_the', 'Swipe or use the arrows for older rounds', 'اسحب أو دوس على الأسهم للجولات اللي قبل كده'),
           style: const TextStyle(color: Colors.white38, fontSize: 11)),
       ],
     ]);
@@ -350,7 +350,7 @@ class _RecapSheetState extends State<_RecapSheet> {
       decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: line)),
       child: Row(children: [
         for (var i = 0; i < _modes.length; i++)
-          seg(i, _modes[i]['mode'] == 'draft' ? t('🎯 Small team', '🎯 التشكيلة الصغيرة') : t('⚽ 11 players', '⚽ 11 لاعب')),
+          seg(i, _modes[i]['mode'] == 'draft' ? AppLang.tr('fantasy.recap_sheet.small_team', '🎯 Small team', '🎯 التشكيلة الصغيرة') : AppLang.tr('fantasy.recap_sheet.11_players', '⚽ 11 players', '⚽ 11 لاعب')),
       ]));
   }
 
@@ -381,12 +381,12 @@ class _RecapSheetState extends State<_RecapSheet> {
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
           decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(20)),
-          child: Text(t('🏅 TOP 10%', '🏅 من أحسن 10%'), style: const TextStyle(color: Colors.black, fontSize: 11.5, fontWeight: FontWeight.w900)))),
+          child: Text(AppLang.tr('fantasy.recap_sheet.top_10', '🏅 TOP 10%', '🏅 من أحسن 10%'), style: const TextStyle(color: Colors.black, fontSize: 11.5, fontWeight: FontWeight.w900)))),
         CountUp((m['points'] as num?) ?? 0, ms: 1100,
           style: TextStyle(color: top10 ? _gold : Colors.white, fontSize: 52, fontWeight: FontWeight.w900, height: 1,
             fontFeatures: const [FontFeature.tabularFigures()]),
           format: (v) => _fmtInt(v)),
-        Text(t('points', 'نقطة'), style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
+        Text(AppLang.tr('fantasy.recap_sheet.points', 'points', 'نقطة'), style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Text('#', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
@@ -420,11 +420,11 @@ class _RecapSheetState extends State<_RecapSheet> {
       ])));
     final avg = (m['avg'] as num?);
     return Row(children: [
-      box(t('Average', 'المتوسط'), avg == null ? '—' : (avg == avg.roundToDouble() ? avg.toStringAsFixed(0) : avg.toStringAsFixed(1))),
+      box(AppLang.tr('fantasy.recap_sheet.average', 'Average', 'المتوسط'), avg == null ? '—' : (avg == avg.roundToDouble() ? avg.toStringAsFixed(0) : avg.toStringAsFixed(1))),
       const SizedBox(width: 8),
-      box(t('Top score', 'أعلى رقم'), _fmtInt(m['top'] as num?)),
+      box(AppLang.tr('fantasy.recap_sheet.top_score', 'Top score', 'أعلى رقم'), _fmtInt(m['top'] as num?)),
       const SizedBox(width: 8),
-      box(t('Players', 'لاعيبة'), _fmtInt(m['total'] as num?)),
+      box(AppLang.tr('fantasy.recap_sheet.players', 'Players', 'لاعيبة'), _fmtInt(m['total'] as num?)),
     ]);
   }
 
@@ -437,12 +437,12 @@ class _RecapSheetState extends State<_RecapSheet> {
         Text(best ? '⭐' : '🥶', style: const TextStyle(fontSize: 18)),
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(best ? t('Your best player', 'أحسن لاعب عندك') : t('Your weakest player', 'أضعف لاعب عندك'),
+          Text(best ? AppLang.tr('fantasy.recap_sheet.your_best_player', 'Your best player', 'أحسن لاعب عندك') : AppLang.tr('fantasy.recap_sheet.your_weakest_player', 'Your weakest player', 'أضعف لاعب عندك'),
             style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700)),
           Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
         ])),
-        Text('${_fmtInt(p['pts'] as num?)} ${t('pts', 'نقطة')}',
+        Text('${_fmtInt(p['pts'] as num?)} ${AppLang.tr('fantasy.recap_sheet.pts', 'pts', 'نقطة')}',
           style: TextStyle(color: best ? Brand.green : Colors.white70, fontSize: 14, fontWeight: FontWeight.w900)),
       ]),
     );
@@ -457,11 +457,11 @@ class _RecapSheetState extends State<_RecapSheet> {
         Text('${bl['icon'] ?? '🦡'}', style: const TextStyle(fontSize: 20)),
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t('Badger League · your team', 'دوري بادجر · فريقك'), style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700)),
+          Text(AppLang.tr('fantasy.recap_sheet.badger_league_your_team', 'Badger League · your team', 'دوري بادجر · فريقك'), style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700)),
           Text('${bl['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
           Text(rank == null
-              ? t('Not in the table yet · invite a friend', 'لسه مش في الترتيب · اعزم صاحب')
+              ? AppLang.tr('fantasy.recap_sheet.not_in_the_table', 'Not in the table yet · invite a friend', 'لسه مش في الترتيب · اعزم صاحب')
               : t('#${_fmtInt(rank)} of ${_fmtInt(bl['teams'] as num?)} teams this month', '#${_fmtInt(rank)} من ${_fmtInt(bl['teams'] as num?)} فريق الشهر ده'),
             style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
         ])),
@@ -476,7 +476,7 @@ class _RecapSheetState extends State<_RecapSheet> {
     child: Column(children: [
       const Text('😴', style: TextStyle(fontSize: 38)),
       const SizedBox(height: 8),
-      Text(t('You missed $_roundName', 'فاتتك $_roundName'),
+      Text(AppLang.tr('fantasy.recap_sheet.you_missed', 'You missed {round_name}', 'فاتتك {round_name}', {'round_name': _roundName}),
         style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
       const SizedBox(height: 6),
       Text(t('The top player got ${_fmtInt(m['top'] as num?)} pts · ${_fmtInt(m['total'] as num?)} played',
@@ -494,19 +494,19 @@ class _RecapSheetState extends State<_RecapSheet> {
             onPressed: () => Navigator.of(context).pop('build'),
             style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white, elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-            child: Text(t('BUILD NEXT ROUND\'S TEAM', 'ابني فريق الجولة الجاية'),
+            child: Text(AppLang.tr('fantasy.recap_sheet.build_next_round_s', 'BUILD NEXT ROUND\'S TEAM', 'ابني فريق الجولة الجاية'),
               style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.8, fontSize: 14.5))))),
         if (widget.canBuild) const SizedBox(height: 8),
         Row(children: [
-          if (played) Expanded(child: _ghost(Icons.share_rounded, t('Share', 'شير'), _sharing ? null : _share)),
+          if (played) Expanded(child: _ghost(Icons.share_rounded, AppLang.tr('fantasy.recap_sheet.share', 'Share', 'شير'), _sharing ? null : _share)),
           if (played) const SizedBox(width: 8),
-          if (played) Expanded(child: _ghost(Icons.groups_2_outlined, t('My squad', 'تشكيلتي'),
+          if (played) Expanded(child: _ghost(Icons.groups_2_outlined, AppLang.tr('fantasy.recap_sheet.my_squad', 'My squad', 'تشكيلتي'),
             () => Navigator.of(context).pop('squad:${m['mode']}:${_rc['event_id']}'))),
           if (played) const SizedBox(width: 8),
-          Expanded(child: _ghost(Icons.leaderboard_outlined, t('Ranking', 'الترتيب'), () => Navigator.of(context).pop('rank'))),
+          Expanded(child: _ghost(Icons.leaderboard_outlined, AppLang.tr('fantasy.recap_sheet.ranking', 'Ranking', 'الترتيب'), () => Navigator.of(context).pop('rank'))),
         ]),
         if (!widget.canBuild) TextButton(onPressed: () => Navigator.of(context).pop(),
-          child: Text(t('Close', 'تمام'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
+          child: Text(AppLang.tr('fantasy.recap_sheet.close', 'Close', 'تمام'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
       ])));
   }
 

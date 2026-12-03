@@ -34,16 +34,14 @@ const Map<int, List<(String, int)>> _kDSmallOrder = {
 /// one line for the start screen / help: what a draft of this size asks for
 String draftShapeText(int size, bool ar, {bool v2 = false}) {
   if (size == 7 && v2) {
-    return ar ? '7 اختيارات: حارس، 2 مدافعين (قلب دفاع أو باك)، لاعب وسط، 2 أجنحة (يمين أو شمال)، ومهاجم.'
-              : '7 picks: goalkeeper, 2 defenders (centre or full back), a midfielder, 2 wingers (right or left) and a striker.';
+    return AppLang.tr('fantasy.main.7_picks_goalkeeper_2', '7 picks: goalkeeper, 2 defenders (centre or full back), a midfielder, 2 wingers (right or left) and a striker.', '7 اختيارات: حارس، 2 مدافعين (قلب دفاع أو باك)، لاعب وسط، 2 أجنحة (يمين أو شمال)، ومهاجم.');
   }
   switch (size) {
-    case 4: return ar ? '4 اختيارات: حارس، مدافع، لاعب وسط، ومهاجم.' : '4 picks: goalkeeper, defender, midfielder and an attacker.';
-    case 5: return ar ? '5 اختيارات: حارس، مدافع، 2 وسط، ومهاجم.' : '5 picks: goalkeeper, defender, two midfielders and an attacker.';
-    case 6: return ar ? '6 اختيارات: حارس، 2 مدافعين، 2 وسط، ومهاجم.' : '6 picks: goalkeeper, two defenders, two midfielders and an attacker.';
+    case 4: return AppLang.tr('fantasy.main.4_picks_goalkeeper_defender', '4 picks: goalkeeper, defender, midfielder and an attacker.', '4 اختيارات: حارس، مدافع، لاعب وسط، ومهاجم.');
+    case 5: return AppLang.tr('fantasy.main.5_picks_goalkeeper_defender', '5 picks: goalkeeper, defender, two midfielders and an attacker.', '5 اختيارات: حارس، مدافع، 2 وسط، ومهاجم.');
+    case 6: return AppLang.tr('fantasy.main.6_picks_goalkeeper_two', '6 picks: goalkeeper, two defenders, two midfielders and an attacker.', '6 اختيارات: حارس، 2 مدافعين، 2 وسط، ومهاجم.');
   }
-  return ar ? '7 اختيارات: حارس، ظهير، قلب دفاع، نص ملعب، جناحين، ومهاجم.'
-            : '7 picks: goalkeeper, full back, centre back, midfielder, two wingers and a striker.';
+  return AppLang.tr('fantasy.main.7_picks_goalkeeper_full', '7 picks: goalkeeper, full back, centre back, midfielder, two wingers and a striker.', '7 اختيارات: حارس، ظهير، قلب دفاع، نص ملعب، جناحين، ومهاجم.');
 }
 
 /// pick order: (squad position, index)
@@ -130,45 +128,45 @@ extension _BuilderV2 on _FancyPageState {
   String _v2SlotTitle(String pos, int idx) {
     if (isDraft && draftSize < 7) {
       switch (pos) {
-        case 'GK': return t('Pick your goalkeeper', 'اختار الحارس');
-        case 'DEF': return idx == 0 ? t('Pick a defender', 'اختار مدافع') : t('Pick your second defender', 'اختار المدافع التاني');
-        case 'MID': return idx == 0 ? t('Pick a midfielder', 'اختار لاعب وسط') : t('Pick your second midfielder', 'اختار لاعب الوسط التاني');
+        case 'GK': return AppLang.tr('fantasy.builder_v2.pick_your_goalkeeper', 'Pick your goalkeeper', 'اختار الحارس');
+        case 'DEF': return idx == 0 ? AppLang.tr('fantasy.builder_v2.pick_a_defender', 'Pick a defender', 'اختار مدافع') : AppLang.tr('fantasy.builder_v2.pick_your_second_defender', 'Pick your second defender', 'اختار المدافع التاني');
+        case 'MID': return idx == 0 ? AppLang.tr('fantasy.builder_v2.pick_a_midfielder', 'Pick a midfielder', 'اختار لاعب وسط') : AppLang.tr('fantasy.builder_v2.pick_your_second_midfielder', 'Pick your second midfielder', 'اختار لاعب الوسط التاني');
       }
-      return t('Pick an attacker (striker or winger)', 'اختار مهاجم (رأس حربة أو جناح)');
+      return AppLang.tr('fantasy.builder_v2.pick_an_attacker_striker', 'Pick an attacker (striker or winger)', 'اختار مهاجم (رأس حربة أو جناح)');
     }
     if (d7v2) {
       switch (pos) {
-        case 'GK': return t('Pick your goalkeeper', 'اختار الحارس');
-        case 'DEF': return idx == 0 ? t('Pick a defender (centre or full back)', 'اختار مدافع (قلب دفاع أو باك)')
-                                    : t('Pick your second defender', 'اختار المدافع التاني');
-        case 'FWD': return t('Pick your striker', 'اختار المهاجم');
+        case 'GK': return AppLang.tr('fantasy.builder_v2.pick_your_goalkeeper', 'Pick your goalkeeper', 'اختار الحارس');
+        case 'DEF': return idx == 0 ? AppLang.tr('fantasy.builder_v2.pick_a_defender_centre', 'Pick a defender (centre or full back)', 'اختار مدافع (قلب دفاع أو باك)')
+                                    : AppLang.tr('fantasy.builder_v2.pick_your_second_defender', 'Pick your second defender', 'اختار المدافع التاني');
+        case 'FWD': return AppLang.tr('fantasy.builder_v2.pick_your_striker', 'Pick your striker', 'اختار المهاجم');
       }
-      return idx == 0 ? t('Pick your midfielder', 'اختار لاعب الوسط')
-        : idx == 1 ? t('Pick a winger (right or left)', 'اختار جناح (يمين أو شمال)') : t('Pick your second winger', 'اختار الجناح التاني');
+      return idx == 0 ? AppLang.tr('fantasy.builder_v2.pick_your_midfielder', 'Pick your midfielder', 'اختار لاعب الوسط')
+        : idx == 1 ? AppLang.tr('fantasy.builder_v2.pick_a_winger_right', 'Pick a winger (right or left)', 'اختار جناح (يمين أو شمال)') : AppLang.tr('fantasy.builder_v2.pick_your_second_winger', 'Pick your second winger', 'اختار الجناح التاني');
     }
     if (isDraft) {
       switch (pos) {
-        case 'GK': return t('Pick your goalkeeper', 'اختار الحارس');
-        case 'DEF': return idx == 0 ? t('Pick a full back (right or left)', 'اختار الظهير (يمين أو شمال)') : t('Pick your centre back', 'اختار قلب الدفاع');
-        case 'FWD': return t('Pick your striker', 'اختار المهاجم');
+        case 'GK': return AppLang.tr('fantasy.builder_v2.pick_your_goalkeeper', 'Pick your goalkeeper', 'اختار الحارس');
+        case 'DEF': return idx == 0 ? AppLang.tr('fantasy.builder_v2.pick_a_full_back', 'Pick a full back (right or left)', 'اختار الظهير (يمين أو شمال)') : AppLang.tr('fantasy.builder_v2.pick_your_centre_back', 'Pick your centre back', 'اختار قلب الدفاع');
+        case 'FWD': return AppLang.tr('fantasy.builder_v2.pick_your_striker', 'Pick your striker', 'اختار المهاجم');
       }
-      return idx == 0 ? t('Pick your midfielder', 'اختار لاعب نص الملعب')
-        : idx == 1 ? t('Pick your right winger', 'اختار الجناح اليمين') : t('Pick your left winger', 'اختار الجناح الشمال');
+      return idx == 0 ? AppLang.tr('fantasy.builder_v2.pick_your_midfielder_2', 'Pick your midfielder', 'اختار لاعب نص الملعب')
+        : idx == 1 ? AppLang.tr('fantasy.builder_v2.pick_your_right_winger', 'Pick your right winger', 'اختار الجناح اليمين') : AppLang.tr('fantasy.builder_v2.pick_your_left_winger', 'Pick your left winger', 'اختار الجناح الشمال');
     }
     switch (pos) {
-      case 'GK': return t('Pick your goalkeeper', 'اختار الحارس');
-      case 'FWD': return t('Pick your striker', 'اختار رأس الحربة');
+      case 'GK': return AppLang.tr('fantasy.builder_v2.pick_your_goalkeeper', 'Pick your goalkeeper', 'اختار الحارس');
+      case 'FWD': return AppLang.tr('fantasy.builder_v2.pick_your_striker_2', 'Pick your striker', 'اختار رأس الحربة');
       case 'DEF':
-        if (idx == 0) return t('Pick your right back', 'اختار الباك اليمين');
-        if (idx == 3) return t('Pick your left back', 'اختار الباك الشمال');
-        return idx == 1 ? t('Pick your first centre back', 'اختار قلب الدفاع الأول') : t('Pick your second centre back', 'اختار قلب الدفاع التاني');
+        if (idx == 0) return AppLang.tr('fantasy.builder_v2.pick_your_right_back', 'Pick your right back', 'اختار الباك اليمين');
+        if (idx == 3) return AppLang.tr('fantasy.builder_v2.pick_your_left_back', 'Pick your left back', 'اختار الباك الشمال');
+        return idx == 1 ? AppLang.tr('fantasy.builder_v2.pick_your_first_centre', 'Pick your first centre back', 'اختار قلب الدفاع الأول') : AppLang.tr('fantasy.builder_v2.pick_your_second_centre', 'Pick your second centre back', 'اختار قلب الدفاع التاني');
     }
-    if (idx == 3) return t('Pick your right winger', 'اختار الجناح اليمين');
-    if (idx == 4) return t('Pick your left winger', 'اختار الجناح الشمال');
+    if (idx == 3) return AppLang.tr('fantasy.builder_v2.pick_your_right_winger', 'Pick your right winger', 'اختار الجناح اليمين');
+    if (idx == 4) return AppLang.tr('fantasy.builder_v2.pick_your_left_winger', 'Pick your left winger', 'اختار الجناح الشمال');
     final a = _v2Accepts(pos, idx);
-    if (a.length == 1) return t('Pick a defensive midfielder', 'اختار ارتكاز');
-    if (a.contains('DM')) return t('Pick a midfielder', 'اختار لاعب نص ملعب');
-    return t('Pick a central / attacking midfielder', 'اختار وسط أو وسط مهاجم');
+    if (a.length == 1) return AppLang.tr('fantasy.builder_v2.pick_a_defensive_midfielder', 'Pick a defensive midfielder', 'اختار ارتكاز');
+    if (a.contains('DM')) return AppLang.tr('fantasy.builder_v2.pick_a_midfielder_2', 'Pick a midfielder', 'اختار لاعب نص ملعب');
+    return AppLang.tr('fantasy.builder_v2.pick_a_central_attacking', 'Pick a central / attacking midfielder', 'اختار وسط أو وسط مهاجم');
   }
 
   /// next empty slot in pick order; null = 11 picked
@@ -334,7 +332,7 @@ extension _BuilderV2 on _FancyPageState {
     if (stage >= 1) ...[
       const SizedBox(width: 8),
       GestureDetector(onTap: _v2Restart,
-        child: _v2Pill(Icons.grid_view_rounded, isDraft ? t('$draftSize players', '$draftSize لاعيبة') : _layout, trailing: Icons.refresh_rounded)),
+        child: _v2Pill(Icons.grid_view_rounded, isDraft ? AppLang.tr('fantasy.builder_v2.players', '{draft_size} players', '{draft_size} لاعيبة', {'draft_size': draftSize}) : _layout, trailing: Icons.refresh_rounded)),
     ],
   ]);
 
@@ -355,17 +353,17 @@ extension _BuilderV2 on _FancyPageState {
     showDialog<bool>(context: context, barrierColor: Colors.black.withOpacity(0.7), builder: (d) => AlertDialog(
       backgroundColor: cardBg,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: line)),
-      title: Text(t('Start over?', 'تبدأ من الأول؟'),
+      title: Text(AppLang.tr('fantasy.builder_v2.start_over', 'Start over?', 'تبدأ من الأول؟'),
         style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
       content: Text(isDraft
-          ? t('Your picks will be cleared so you can pick again.', 'هنشيل اللعيبة اللي اخترتهم علشان تختار من الأول.')
-          : t('Your picks will be cleared so you can choose a new shape.', 'هنشيل اللعيبة اللي اخترتهم علشان تختار شكل جديد.'),
+          ? AppLang.tr('fantasy.builder_v2.your_picks_will_be', 'Your picks will be cleared so you can pick again.', 'هنشيل اللعيبة اللي اخترتهم علشان تختار من الأول.')
+          : AppLang.tr('fantasy.builder_v2.your_picks_will_be_2', 'Your picks will be cleared so you can choose a new shape.', 'هنشيل اللعيبة اللي اخترتهم علشان تختار شكل جديد.'),
         style: const TextStyle(color: muted, fontSize: 13.5, height: 1.4)),
       actions: [
         TextButton(onPressed: () => Navigator.pop(d, false),
-          child: Text(t('No', 'لا'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
+          child: Text(AppLang.tr('fantasy.builder_v2.no', 'No', 'لا'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
         TextButton(onPressed: () => Navigator.pop(d, true),
-          child: Text(t('Start over', 'ابدأ من الأول'), style: const TextStyle(color: brandRed, fontWeight: FontWeight.w900))),
+          child: Text(AppLang.tr('fantasy.builder_v2.start_over_2', 'Start over', 'ابدأ من الأول'), style: const TextStyle(color: brandRed, fontWeight: FontWeight.w900))),
       ])).then((ok) {
       if (ok != true || !mounted) return;
       _v2Set(() { clearSquad(); _flown.clear(); _landedId = null; _duelKey = null; _gStage = isDraft ? 1 : 0; saved = false; formation = v2Formation; });
@@ -389,16 +387,16 @@ extension _BuilderV2 on _FancyPageState {
           _StartLangSwitch(isArabic: isArabic, onTap: () => widget.onLanguageToggle?.call()),
           const SizedBox(height: 16),
         ],
-        Text(t('Build your team, spot by spot', 'ابني فريقك مكان مكان'), textAlign: TextAlign.center,
+        Text(AppLang.tr('fantasy.builder_v2.build_your_team_spot', 'Build your team, spot by spot', 'ابني فريقك مكان مكان'), textAlign: TextAlign.center,
           style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900, shadows: shadow)),
         const SizedBox(height: 10),
         if (isDraft)
           Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(color: Colors.black.withOpacity(0.4), borderRadius: BorderRadius.circular(14)),
-            child: Text(t('$draftSize picks', '$draftSize اختيارات'),
+            child: Text(AppLang.tr('fantasy.builder_v2.picks', '{draft_size} picks', '{draft_size} اختيارات', {'draft_size': draftSize}),
               style: const TextStyle(color: gold, fontSize: 16, fontWeight: FontWeight.w900)))
         else
-          Text(t('Shape, then goalkeeper, defence, midfield and attack.', 'الشكل، وبعدين الحارس، الدفاع، الوسط، الهجوم.'),
+          Text(AppLang.tr('fantasy.builder_v2.shape_then_goalkeeper_defence', 'Shape, then goalkeeper, defence, midfield and attack.', 'الشكل، وبعدين الحارس، الدفاع، الوسط، الهجوم.'),
             textAlign: TextAlign.center,
             style: const TextStyle(color: Color(0xFFDADADA), fontSize: 12.5, height: 1.4, shadows: shadow)),
         // the old shape sentence — hidden by default (fantasy_start_shape)
@@ -416,11 +414,11 @@ extension _BuilderV2 on _FancyPageState {
                 border: Border.all(color: gold.withOpacity(0.35))),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 badge('C', gold), const SizedBox(width: 6),
-                Text(t('Captain ×$mTxt', 'الكابتن ×$mTxt'),
+                Text(AppLang.tr('fantasy.builder_v2.captain', 'Captain ×{m_txt}', 'الكابتن ×{m_txt}', {'m_txt': mTxt}),
                   style: const TextStyle(color: gold, fontSize: 12, fontWeight: FontWeight.w800)),
                 const Text('  ·  ', style: TextStyle(color: gold, fontSize: 12)),
                 badge('V', Colors.white), const SizedBox(width: 6),
-                Flexible(child: Text(t("Vice if he doesn't play", 'النائب لو ملعبش'),
+                Flexible(child: Text(AppLang.tr('fantasy.builder_v2.vice_if_he_doesn', 'Vice if he doesn\'t play', 'النائب لو ملعبش'),
                   style: const TextStyle(color: gold, fontSize: 12, fontWeight: FontWeight.w800))),
                 const SizedBox(width: 6),
                 const Icon(Icons.info_outline_rounded, color: gold, size: 15),
@@ -428,7 +426,7 @@ extension _BuilderV2 on _FancyPageState {
         ],
         if (isDraft && _FancyPageState._limitPills) ...[const SizedBox(height: 26), _v2LimitPills()],
         const SizedBox(height: 22),
-        _StartButton(label: t('START', 'ابدأ'), onTap: () => _v2Set(() { _gStage = isDraft ? 1 : 0; formation = v2Formation; })),
+        _StartButton(label: AppLang.tr('fantasy.builder_v2.start', 'START', 'ابدأ'), onTap: () => _v2Set(() { _gStage = isDraft ? 1 : 0; formation = v2Formation; })),
       ])));
   }
 
@@ -445,8 +443,8 @@ extension _BuilderV2 on _FancyPageState {
       ]));
     final lim = maxPerTeam ?? 4, sub = _FancyPageState._subsMax;
     return Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-      if (!benchOnly) pill(Icons.shield_outlined, t('Team: max $lim from one club', 'الأساسيين: أقصى $lim من نفس النادي')),
-      if (this._benchOn) pill(Icons.event_seat_outlined, t('Bench: max $sub from one club', 'الاحتياطي: أقصى $sub من نفس النادي')),
+      if (!benchOnly) pill(Icons.shield_outlined, AppLang.tr('fantasy.builder_v2.team_max_from_one', 'Team: max {lim} from one club', 'الأساسيين: أقصى {lim} من نفس النادي', {'lim': lim})),
+      if (this._benchOn) pill(Icons.event_seat_outlined, AppLang.tr('fantasy.builder_v2.bench_max_from_one', 'Bench: max {sub} from one club', 'الاحتياطي: أقصى {sub} من نفس النادي', {'sub': sub})),
     ]);
   }
 
@@ -454,61 +452,61 @@ extension _BuilderV2 on _FancyPageState {
   Widget _v2Panel(int stage, (String, int)? next) {
     String title; String? sub; Widget body; Widget? action;
     if (stage == 0) {
-      title = t('Pick your shape', 'اختار الشكل');
+      title = AppLang.tr('fantasy.builder_v2.pick_your_shape', 'Pick your shape', 'اختار الشكل');
       body = _v2Layouts();
-      action = _v2Button(t('Next: goalkeeper', 'يلا نختار الحارس'), () => _v2Set(() { _gStage = 1; formation = '4-5-1'; }));
+      action = _v2Button(AppLang.tr('fantasy.builder_v2.next_goalkeeper', 'Next: goalkeeper', 'يلا نختار الحارس'), () => _v2Set(() { _gStage = 1; formation = '4-5-1'; }));
     } else if (stage == 2 && needCV && (!_cvDone || !this._benchOn)) {
       // draft captain + vice (owner 3 Dec): 1st tap = captain, 2nd = vice, tap again = clear
       final m = capMult();
-      title = captain == null ? t('Pick your captain', 'اختار الكابتن')
-        : vice == null ? t('Now pick your vice captain', 'اختار نائب الكابتن') : t('Captain & vice ready', 'الكابتن والنائب جاهزين');
+      title = captain == null ? AppLang.tr('fantasy.builder_v2.pick_your_captain', 'Pick your captain', 'اختار الكابتن')
+        : vice == null ? AppLang.tr('fantasy.builder_v2.now_pick_your_vice', 'Now pick your vice captain', 'اختار نائب الكابتن') : AppLang.tr('fantasy.builder_v2.captain_vice_ready', 'Captain & vice ready', 'الكابتن والنائب جاهزين');
       sub = 'C ×$m · V';
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         _v2CaptainCards(cv: true),
         Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Flexible(child: Text(t('Tap any player → Captain or Vice', 'دوس على أي لاعب ← كابتن أو نائب'),
+          Flexible(child: Text(AppLang.tr('fantasy.builder_v2.tap_any_player_captain', 'Tap any player → Captain or Vice', 'دوس على أي لاعب ← كابتن أو نائب'),
             maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 12))),
           const SizedBox(width: 6),
           GestureDetector(onTap: () => showCaptainRules(context, t, m),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.info_outline_rounded, size: 15, color: captainColor),
               const SizedBox(width: 3),
-              Text(t('How it works', 'إزاي بيشتغل؟'), style: const TextStyle(color: captainColor, fontSize: 12, fontWeight: FontWeight.w800)),
+              Text(AppLang.tr('fantasy.builder_v2.how_it_works', 'How it works', 'إزاي بيشتغل؟'), style: const TextStyle(color: captainColor, fontSize: 12, fontWeight: FontWeight.w800)),
             ])),
         ])),
       ]);
       final ready = captain != null && vice != null;
       action = this._benchOn
-        ? _v2Button(ready ? t('Next: bench', 'يلا الاحتياطي') : (captain == null ? t('Pick a captain first', 'اختار الكابتن الأول') : t('Pick a vice captain', 'اختار النائب')),
+        ? _v2Button(ready ? AppLang.tr('fantasy.builder_v2.next_bench', 'Next: bench', 'يلا الاحتياطي') : (captain == null ? AppLang.tr('fantasy.builder_v2.pick_a_captain_first', 'Pick a captain first', 'اختار الكابتن الأول') : AppLang.tr('fantasy.builder_v2.pick_a_vice_captain', 'Pick a vice captain', 'اختار النائب')),
             ready && !deadlinePassed ? () => _v2Set(() => _cvDone = true) : null)
         : _v2Button(
-            deadlinePassed ? t('DEADLINE PASSED', 'انتهى الديدلاين')
-              : !ready ? (captain == null ? t('Pick a captain first', 'اختار الكابتن الأول') : t('Pick a vice captain', 'اختار النائب'))
-              : t('SAVE TEAM', 'حفظ الفريق'),
+            deadlinePassed ? AppLang.tr('fantasy.builder_v2.deadline_passed', 'DEADLINE PASSED', 'انتهى الديدلاين')
+              : !ready ? (captain == null ? AppLang.tr('fantasy.builder_v2.pick_a_captain_first', 'Pick a captain first', 'اختار الكابتن الأول') : AppLang.tr('fantasy.builder_v2.pick_a_vice_captain', 'Pick a vice captain', 'اختار النائب'))
+              : AppLang.tr('fantasy.builder_v2.save_team', 'SAVE TEAM', 'حفظ الفريق'),
             canSaveV2 && !_saving ? _v2Save : null, busy: _saving);
     } else if (stage == 2 && isDraft) {
       // launch (owner 26 Nov): save first; the score predictions are asked in a sheet right after the save
-      title = t('Your team is ready', 'فريقك جاهز');
+      title = AppLang.tr('fantasy.builder_v2.your_team_is_ready', 'Your team is ready', 'فريقك جاهز');
       // WORLD: the optional bench before saving
       body = this._benchOn
         ? Padding(padding: const EdgeInsets.symmetric(horizontal: 13), child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (_FancyPageState._limitPills) ...[_v2LimitPills(benchOnly: true), const SizedBox(height: 10)],
             this._benchRow(editable: !deadlinePassed),
             if (needCV) TextButton(onPressed: deadlinePassed ? null : () => _v2Set(() => _cvDone = false),
-              child: Text('C ${captain == null ? '—' : (isArabic ? captain!.nameAr : captain!.nameEn)} · V ${vice == null ? '—' : (isArabic ? vice!.nameAr : vice!.nameEn)} · ${t('change', 'غيّر')}',
+              child: Text('C ${captain == null ? '—' : (isArabic ? captain!.nameAr : captain!.nameEn)} · V ${vice == null ? '—' : (isArabic ? vice!.nameAr : vice!.nameEn)} · ${AppLang.tr('fantasy.builder_v2.change', 'change', 'غيّر')}',
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: captainColor, fontSize: 12, fontWeight: FontWeight.w800)))]))
         : _v2CaptainCards(pickOnly: true);
       action = _v2Button(
-        deadlinePassed ? t('DEADLINE PASSED', 'انتهى الديدلاين') : t('SAVE TEAM', 'حفظ الفريق'),
+        deadlinePassed ? AppLang.tr('fantasy.builder_v2.deadline_passed', 'DEADLINE PASSED', 'انتهى الديدلاين') : AppLang.tr('fantasy.builder_v2.save_team', 'SAVE TEAM', 'حفظ الفريق'),
         canSaveV2 && !_saving ? _v2Save : null, busy: _saving);
     } else if (stage == 2) {
-      title = t('Pick your captain', 'اختار الكابتن');
-      sub = t('double points', 'نقطه × 2');
+      title = AppLang.tr('fantasy.builder_v2.pick_your_captain', 'Pick your captain', 'اختار الكابتن');
+      sub = AppLang.tr('fantasy.builder_v2.double_points', 'double points', 'نقطه × 2');
       body = _v2CaptainCards();
       action = _v2Button(
-        deadlinePassed ? t('DEADLINE PASSED', 'انتهى الديدلاين')
-          : captain == null ? t('Pick a captain first', 'اختار الكابتن الأول') : t('SAVE TEAM', 'حفظ الفريق'),
+        deadlinePassed ? AppLang.tr('fantasy.builder_v2.deadline_passed', 'DEADLINE PASSED', 'انتهى الديدلاين')
+          : captain == null ? AppLang.tr('fantasy.builder_v2.pick_a_captain_first', 'Pick a captain first', 'اختار الكابتن الأول') : AppLang.tr('fantasy.builder_v2.save_team', 'SAVE TEAM', 'حفظ الفريق'),
         canSaveV2 && !_saving ? _v2Save : null, busy: _saving);
     } else {
       final s = next ?? ('GK', 0);
@@ -602,7 +600,7 @@ extension _BuilderV2 on _FancyPageState {
       return SizedBox(height: 176, child: Center(child: TextButton.icon(
         onPressed: currentEvent == null ? null : () => _loadPlayers(currentEvent!.eventId),
         icon: const Icon(Icons.refresh, color: Colors.white, size: 18),
-        label: Text(t('Could not load players. Retry', 'اللعيبة ما اتحمّلوش. جرّب تاني'),
+        label: Text(AppLang.tr('fantasy.builder_v2.could_not_load_players', 'Could not load players. Retry', 'اللعيبة ما اتحمّلوش. جرّب تاني'),
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)))));
     }
     var list = players.where((p) => _v2Fits(p, pos, idx) && !inSquad(p) && !this._inBench(p)).toList();
@@ -629,14 +627,14 @@ extension _BuilderV2 on _FancyPageState {
     });
     if (list.isEmpty && filters && _pfClub.isNotEmpty) {
       return SizedBox(height: 176, child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(t('No players from this club for this spot.', 'مفيش لعيبة من النادي ده للمكان ده.'),
+        Text(AppLang.tr('fantasy.builder_v2.no_players_from_this', 'No players from this club for this spot.', 'مفيش لعيبة من النادي ده للمكان ده.'),
           style: const TextStyle(color: muted, fontSize: 13)),
         TextButton(onPressed: () => _v2Set(() => _pfClub = ''),
-          child: Text(t('Show all clubs', 'اعرض كل الأندية'), style: const TextStyle(color: brandRed, fontWeight: FontWeight.w800))),
+          child: Text(AppLang.tr('fantasy.builder_v2.show_all_clubs', 'Show all clubs', 'اعرض كل الأندية'), style: const TextStyle(color: brandRed, fontWeight: FontWeight.w800))),
       ])));
     }
     if (list.isEmpty) {
-      return SizedBox(height: 176, child: Center(child: Text(t('No players for this spot.', 'مفيش لعيبة للمكان ده.'),
+      return SizedBox(height: 176, child: Center(child: Text(AppLang.tr('fantasy.builder_v2.no_players_for_this', 'No players for this spot.', 'مفيش لعيبة للمكان ده.'),
         style: const TextStyle(color: muted, fontSize: 13))));
     }
     final lim = maxPerTeam;
@@ -651,7 +649,7 @@ extension _BuilderV2 on _FancyPageState {
         final full = lim != null && p.teamId != null && teamCount(p.teamId) >= lim;
         return Builder(builder: (cctx) => GestureDetector(
           onTap: full
-            ? () => _showSnack(t('Max $lim players from the same team.', 'أقصى $lim لاعيبة من نفس الفريق.'))
+            ? () => _showSnack(AppLang.tr('fantasy.builder_v2.max_players_from_the', 'Max {lim} players from the same team.', 'أقصى {lim} لاعيبة من نفس الفريق.', {'lim': lim}))
             : PlayerSheet.on
               ? () => _showFadeSheet(p, onPick: () { if (cctx.mounted) _v2Fly(cctx, p, pos, idx); })
               : () => _v2Fly(cctx, p, pos, idx),
@@ -697,9 +695,9 @@ extension _BuilderV2 on _FancyPageState {
     final v = eur * _FancyPageState._eurEgp;
     String n(double x) => x >= 100 ? x.toStringAsFixed(0) : x >= 10 ? x.toStringAsFixed(1) : x.toStringAsFixed(2);
     String clean(String s) => s.contains('.') ? s.replaceFirst(RegExp(r'\.?0+$'), '') : s;
-    if (v >= 1e9) return '${clean(n(v / 1e9))} ${t('bn EGP', 'مليار ج')}';
-    if (v >= 1e6) return '${clean(n(v / 1e6))} ${t('m EGP', 'مليون ج')}';
-    return '${clean(n(v / 1e3))} ${t('k EGP', 'ألف ج')}';
+    if (v >= 1e9) return '${clean(n(v / 1e9))} ${AppLang.tr('fantasy.builder_v2.bn_egp', 'bn EGP', 'مليار ج')}';
+    if (v >= 1e6) return '${clean(n(v / 1e6))} ${AppLang.tr('fantasy.builder_v2.m_egp', 'm EGP', 'مليون ج')}';
+    return '${clean(n(v / 1e3))} ${AppLang.tr('fantasy.builder_v2.k_egp', 'k EGP', 'ألف ج')}';
   }
 
   /// one card: picture (player photo or team shirt) + crest, full name (2 lines), club, market value
@@ -761,25 +759,25 @@ extension _BuilderV2 on _FancyPageState {
   /// exact position label (falls back to the broad one)
   String _v2PosLabel(FancyPlayer p) {
     switch (p.exactPos) {
-      case 'GK': return t('Goalkeeper', 'حارس');
-      case 'CB': return t('Centre-Back', 'قلب دفاع');
-      case 'LB': return t('Left-Back', 'باك شمال');
-      case 'RB': return t('Right-Back', 'باك يمين');
-      case 'DM': return t('Def. Midfield', 'ارتكاز');
-      case 'CM': return t('Central Midfield', 'وسط');
-      case 'AM': return t('Att. Midfield', 'وسط مهاجم');
-      case 'LM': return t('Left Midfield', 'وسط شمال');
-      case 'RM': return t('Right Midfield', 'وسط يمين');
-      case 'LW': return t('Left Winger', 'جناح شمال');
-      case 'RW': return t('Right Winger', 'جناح يمين');
-      case 'SS': return t('Second Striker', 'مهاجم ثاني');
-      case 'CF': return t('Centre-Forward', 'رأس حربة');
+      case 'GK': return AppLang.tr('fantasy.builder_v2.goalkeeper', 'Goalkeeper', 'حارس');
+      case 'CB': return AppLang.tr('fantasy.builder_v2.centre_back', 'Centre-Back', 'قلب دفاع');
+      case 'LB': return AppLang.tr('fantasy.builder_v2.left_back', 'Left-Back', 'باك شمال');
+      case 'RB': return AppLang.tr('fantasy.builder_v2.right_back', 'Right-Back', 'باك يمين');
+      case 'DM': return AppLang.tr('fantasy.builder_v2.def_midfield', 'Def. Midfield', 'ارتكاز');
+      case 'CM': return AppLang.tr('fantasy.builder_v2.central_midfield', 'Central Midfield', 'وسط');
+      case 'AM': return AppLang.tr('fantasy.builder_v2.att_midfield', 'Att. Midfield', 'وسط مهاجم');
+      case 'LM': return AppLang.tr('fantasy.builder_v2.left_midfield', 'Left Midfield', 'وسط شمال');
+      case 'RM': return AppLang.tr('fantasy.builder_v2.right_midfield', 'Right Midfield', 'وسط يمين');
+      case 'LW': return AppLang.tr('fantasy.builder_v2.left_winger', 'Left Winger', 'جناح شمال');
+      case 'RW': return AppLang.tr('fantasy.builder_v2.right_winger', 'Right Winger', 'جناح يمين');
+      case 'SS': return AppLang.tr('fantasy.builder_v2.second_striker', 'Second Striker', 'مهاجم ثاني');
+      case 'CF': return AppLang.tr('fantasy.builder_v2.centre_forward', 'Centre-Forward', 'رأس حربة');
     }
     switch (p.position) {
-      case 'GK':  return t('Goalkeeper', 'حارس');
-      case 'DEF': return t('Defender', 'مدافع');
-      case 'MID': return t('Midfielder', 'وسط');
-      default:    return t('Forward', 'مهاجم');
+      case 'GK':  return AppLang.tr('fantasy.builder_v2.goalkeeper', 'Goalkeeper', 'حارس');
+      case 'DEF': return AppLang.tr('fantasy.builder_v2.defender', 'Defender', 'مدافع');
+      case 'MID': return AppLang.tr('fantasy.builder_v2.midfielder', 'Midfielder', 'وسط');
+      default:    return AppLang.tr('fantasy.builder_v2.forward', 'Forward', 'مهاجم');
     }
   }
 
@@ -796,7 +794,7 @@ extension _BuilderV2 on _FancyPageState {
     }
     return Container(padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: line)),
-      child: Row(children: [seg(false, t('⚽ 11 players', '⚽ 11 لاعب')), seg(true, t('🎯 $draftSize players', '🎯 $draftSize لاعيبة'))]));
+      child: Row(children: [seg(false, AppLang.tr('fantasy.builder_v2.11_players', '⚽ 11 players', '⚽ 11 لاعب')), seg(true, AppLang.tr('fantasy.builder_v2.players_2', '🎯 {draft_size} players', '🎯 {draft_size} لاعيبة', {'draft_size': draftSize}))]));
   }
 
   /// switch between the normal squad and the draft squad of this round (each saved on its own)
@@ -837,7 +835,7 @@ extension _BuilderV2 on _FancyPageState {
     }
     final hold = _duelHold;
     if (hold == null) {
-      return SizedBox(height: 236, child: Center(child: Text(t('No players for this spot.', 'مفيش لعيبة للمكان ده.'),
+      return SizedBox(height: 236, child: Center(child: Text(AppLang.tr('fantasy.builder_v2.no_players_for_this', 'No players for this spot.', 'مفيش لعيبة للمكان ده.'),
         style: const TextStyle(color: muted, fontSize: 13))));
     }
     final rival = _duelRival;
@@ -877,25 +875,25 @@ extension _BuilderV2 on _FancyPageState {
       const SizedBox(height: 8),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Row(children: [
         Expanded(child: Text(
-          rival == null ? t('Last one left', 'ده آخر واحد فضل')
-            : t('$left left · tap who you want', 'باقي $left · دوس على اللي عايزه'),
+          rival == null ? AppLang.tr('fantasy.builder_v2.last_one_left', 'Last one left', 'ده آخر واحد فضل')
+            : AppLang.tr('fantasy.builder_v2.left_tap_who_you', '{left} left · tap who you want', 'باقي {left} · دوس على اللي عايزه', {'left': left}),
           maxLines: 2, style: const TextStyle(color: muted, fontSize: 11.5, fontWeight: FontWeight.w700))),
         TextButton(
           onPressed: _flying ? null : () => this._seeAllFor(pos, idx),
           style: TextButton.styleFrom(foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: const Size(0, 36)),
-          child: Text(t('All players', 'كل اللعيبة'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, decoration: TextDecoration.underline))),
+          child: Text(AppLang.tr('fantasy.builder_v2.all_players', 'All players', 'كل اللعيبة'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, decoration: TextDecoration.underline))),
         if (_duelHist.isNotEmpty) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: OutlinedButton(
           onPressed: _flying ? null : _duelUndo,
           style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white38),
             padding: const EdgeInsets.symmetric(horizontal: 10), minimumSize: const Size(0, 36),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-          child: Text(t('↶', '↶'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)))),
+          child: Text(AppLang.tr('fantasy.builder_v2.text', '↶', '↶'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)))),
         TextButton(
           onPressed: _flying || !chosen ? null : () => _duelLock(pos, idx),
           style: TextButton.styleFrom(foregroundColor: Colors.white, backgroundColor: chosen ? brandRed : surface2,
             disabledForegroundColor: muted, disabledBackgroundColor: surface2,
             padding: const EdgeInsets.symmetric(horizontal: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-          child: Text(rival == null ? t('Pick him ✓', 'اختاره ✓') : t('That\'s him ✓', 'هو ده ✓'),
+          child: Text(rival == null ? AppLang.tr('fantasy.builder_v2.pick_him', 'Pick him ✓', 'اختاره ✓') : AppLang.tr('fantasy.builder_v2.that_s_him', 'That\'s him ✓', 'هو ده ✓'),
             style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5))),
       ])),
     ]));
@@ -1004,20 +1002,19 @@ extension _BuilderV2 on _FancyPageState {
           Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
           const SizedBox(height: 12),
           if (afterSave) ...[
-            Text(t('✓ Your team is saved', '✓ تشكيلتك اتحفظت'), style: const TextStyle(color: Color(0xFF4CD964), fontSize: 13, fontWeight: FontWeight.w900)),
+            Text(AppLang.tr('fantasy.builder_v2.your_team_is_saved', '✓ Your team is saved', '✓ تشكيلتك اتحفظت'), style: const TextStyle(color: Color(0xFF4CD964), fontSize: 13, fontWeight: FontWeight.w900)),
             const SizedBox(height: 6),
           ],
-          Text(t('🎯 Your score predictions', '🎯 توقعاتك للنتيجة'), style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
+          Text(AppLang.tr('fantasy.builder_v2.your_score_predictions', '🎯 Your score predictions', '🎯 توقعاتك للنتيجة'), style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
           Text(afterSave
-              ? t('If you tie on points, the better predictions win. You can change them until the deadline.',
-                  'لو اتعادلت في النقط، اللي توقعاته أصح يكسب. تقدر تعدّلها لحد الديدلاين.')
-              : t('Tie-break only. Changing them does not change when you saved.', 'لفك التعادل بس. تعديلها مش بيغيّر وقت حفظ تشكيلتك.'),
+              ? AppLang.tr('fantasy.builder_v2.if_you_tie_on', 'If you tie on points, the better predictions win. You can change them until the deadline.', 'لو اتعادلت في النقط، اللي توقعاته أصح يكسب. تقدر تعدّلها لحد الديدلاين.')
+              : AppLang.tr('fantasy.builder_v2.tie_break_only_changing', 'Tie-break only. Changing them does not change when you saved.', 'لفك التعادل بس. تعديلها مش بيغيّر وقت حفظ تشكيلتك.'),
             textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 12)),
           const SizedBox(height: 10),
           _d7PredEditor(vals, ss),
           const SizedBox(height: 12),
-          _v2Button(done ? t('SAVE', 'حفظ') : t('Predict the score first', 'توقّع النتيجة الأول'),
+          _v2Button(done ? AppLang.tr('fantasy.builder_v2.save', 'SAVE', 'حفظ') : AppLang.tr('fantasy.builder_v2.predict_the_score_first', 'Predict the score first', 'توقّع النتيجة الأول'),
             !done || busy ? null : () async {
               ss(() => busy = true);
               try {
@@ -1030,12 +1027,12 @@ extension _BuilderV2 on _FancyPageState {
               }
             }, busy: busy),
           if (afterSave) TextButton(onPressed: busy ? null : () => Navigator.of(ctx).pop(false),
-            child: Text(t('Later', 'بعدين'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
+            child: Text(AppLang.tr('fantasy.builder_v2.later', 'Later', 'بعدين'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
         ]));
       }));
     if (ok == true && mounted) {
       _v2Set(() { _preds..clear()..addAll(vals); });
-      _showSnack(t('Predictions saved ✓', 'التوقعات اتحفظت ✓'));
+      _showSnack(AppLang.tr('fantasy.builder_v2.predictions_saved', 'Predictions saved ✓', 'التوقعات اتحفظت ✓'));
     }
   }
 
@@ -1288,10 +1285,10 @@ class DraftPredictStrip extends StatelessWidget {
       decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(10), border: Border.all(color: line)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          Expanded(child: Text(mine ? t('🎯 My score predictions · tie-break', '🎯 توقعاتي · لفك التعادل')
-                                    : t('🎯 Score predictions · tie-break', '🎯 توقعاته · لفك التعادل'),
+          Expanded(child: Text(mine ? AppLang.tr('fantasy.draft_predict_strip.my_score_predictions_tie', '🎯 My score predictions · tie-break', '🎯 توقعاتي · لفك التعادل')
+                                    : AppLang.tr('fantasy.draft_predict_strip.score_predictions_tie_break', '🎯 Score predictions · tie-break', '🎯 توقعاته · لفك التعادل'),
             style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w800))),
-          if (onEdit != null) Text(t('Edit', 'تعديل'), style: const TextStyle(color: brandRed, fontSize: 11.5, fontWeight: FontWeight.w800)),
+          if (onEdit != null) Text(AppLang.tr('fantasy.draft_predict_strip.edit', 'Edit', 'تعديل'), style: const TextStyle(color: brandRed, fontSize: 11.5, fontWeight: FontWeight.w800)),
         ]),
         for (final r in rows) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [
           Expanded(child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
@@ -1308,7 +1305,7 @@ class DraftPredictStrip extends StatelessWidget {
                   Text(x, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
               ]),
               if (r.hs != null && r.as != null) Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(t('FT ', 'النتيجة '), style: const TextStyle(color: muted, fontSize: 9.5, fontWeight: FontWeight.w700)),
+                Text(AppLang.tr('fantasy.draft_predict_strip.ft', 'FT ', 'النتيجة '), style: const TextStyle(color: muted, fontSize: 9.5, fontWeight: FontWeight.w700)),
                 for (final x in ['${r.hs}', '-', '${r.as}'])
                   Text(x, style: const TextStyle(color: muted, fontSize: 9.5, fontWeight: FontWeight.w700)),
               ]),

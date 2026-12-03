@@ -54,11 +54,11 @@ List<_HlGroup> _groupHighlights(List<Map<String, dynamic>> items, {int max = 8})
 
 String _hlGroupLabel(_HlGroup g, bool ar) {
   switch (g.period) {
-    case 'week':  return g.lastWeek ? (ar ? 'آخر أسبوع' : 'Last week') : (ar ? 'الجولة ${g.key}' : 'Round ${g.key}');
+    case 'week':  return g.lastWeek ? (AppLang.tr('fantasy.hl_group.last_week', 'Last week', 'آخر أسبوع')) : (AppLang.tr('fantasy.hl_group.round', 'Round {key}', 'الجولة {key}', {'key': g.key}));
     case 'month':
       final m = int.tryParse(g.key.split('-').last) ?? 1;
       return ar ? _hlMonthsAr[m - 1] : _hlMonthsEn[m - 1];
-    default:      return ar ? 'الموسم' : 'Season';
+    default:      return AppLang.tr('fantasy.hl_group.season', 'Season', 'الموسم');
   }
 }
 
@@ -213,13 +213,13 @@ class _HighlightsGalleryState extends State<_HighlightsGallery> with SingleTicke
 
   String _title(Map<String, dynamic> h) {
     final p = h['period']?.toString(), k = '${h['key'] ?? ''}';
-    final type = h['type'] == 'WORLD' ? t('World', 'عالمي') : t('Egypt', 'مصر');
+    final type = h['type'] == 'WORLD' ? AppLang.tr('fantasy.highlights_gallery.world', 'World', 'عالمي') : AppLang.tr('fantasy.highlights_gallery.egypt', 'Egypt', 'مصر');
     switch (p) {
-      case 'week':  return t('BDGR of the week · Round $k · $type', 'بادجر الأسبوع · الجولة $k · $type');
+      case 'week':  return AppLang.tr('fantasy.highlights_gallery.bdgr_of_the_week', 'BDGR of the week · Round {k} · {type}', 'بادجر الأسبوع · الجولة {k} · {type}', {'k': k, 'type': type});
       case 'month':
         final m = int.tryParse(k.split('-').last) ?? 1;
-        return t('BDGR of the month · ${_hlMonthsEn[m - 1]} · $type', 'بادجر الشهر · ${_hlMonthsAr[m - 1]} · $type');
-      default:      return t('BDGR of the season · $type', 'بادجر الموسم · $type');
+        return AppLang.tr('fantasy.highlights_gallery.bdgr_of_the_month', 'BDGR of the month · {a1} · {type}', 'بادجر الشهر · {a3} · {type}', {'a1': _hlMonthsEn[m - 1], 'type': type, 'a3': _hlMonthsAr[m - 1]});
+      default:      return AppLang.tr('fantasy.highlights_gallery.bdgr_of_the_season', 'BDGR of the season · {type}', 'بادجر الموسم · {type}', {'type': type});
     }
   }
 
@@ -299,7 +299,7 @@ class _HighlightsGalleryState extends State<_HighlightsGallery> with SingleTicke
             const SizedBox(height: 8),
             Row(children: [
               const Icon(Icons.emoji_events_rounded, color: _gold, size: 20), const SizedBox(width: 6),
-              Text(t('Winners', 'الكسبانين'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+              Text(AppLang.tr('fantasy.highlights_gallery.winners', 'Winners', 'الكسبانين'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
               const Spacer(),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Colors.white)),
             ]),

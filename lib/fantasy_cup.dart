@@ -37,14 +37,14 @@ class _BadgerCupBannerState extends State<BadgerCupBanner> {
     final myStage = (c['my_stage'] as num?)?.toInt();
     final alive = c['alive'] == true;
     final line = status == 'scheduled'
-        ? t('Save a draft squad to enter. Groups are drawn at the deadline.', 'اعمل تشكيلة درافت وتدخل. القرعة بعد الديدلاين.')
+        ? AppLang.tr('fantasy.badger_cup_banner.save_a_draft_squad', 'Save a draft squad to enter. Groups are drawn at the deadline.', 'اعمل تشكيلة درافت وتدخل. القرعة بعد الديدلاين.')
         : status == 'finished'
-            ? t('The cup is over. See the champion.', 'الكاس خلص. شوف البطل.')
+            ? AppLang.tr('fantasy.badger_cup_banner.the_cup_is_over', 'The cup is over. See the champion.', 'الكاس خلص. شوف البطل.')
             : myStage == null
-                ? t('Stage ${_stageName(stage, false)} is on.', 'شغّال: ${_stageName(stage, true)}')
+                ? AppLang.tr('fantasy.badger_cup_banner.stage_is_on', 'Stage {a1} is on.', 'شغّال: {a2}', {'a1': _stageName(stage, false), 'a2': _stageName(stage, true)})
                 : alive
-                    ? t('You are still in · ${_stageName(stage, false)}', 'إنت لسه في الكاس · ${_stageName(stage, true)}')
-                    : t('You are out. Follow the cup.', 'خرجت من الكاس. تابع اللي فاضلين.');
+                    ? AppLang.tr('fantasy.badger_cup_banner.you_are_still_in', 'You are still in · {a1}', 'إنت لسه في الكاس · {a2}', {'a1': _stageName(stage, false), 'a2': _stageName(stage, true)})
+                    : AppLang.tr('fantasy.badger_cup_banner.you_are_out_follow', 'You are out. Follow the cup.', 'خرجت من الكاس. تابع اللي فاضلين.');
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Material(color: Colors.transparent, child: InkWell(
@@ -75,8 +75,8 @@ class _BadgerCupBannerState extends State<BadgerCupBanner> {
 }
 
 String _stageName(int s, bool ar) => s >= 4
-    ? (ar ? 'النهائي' : 'Final')
-    : (ar ? 'الدور $s' : 'Stage $s');
+    ? (AppLang.tr('fantasy.badger_cup_banner.final', 'Final', 'النهائي'))
+    : (AppLang.tr('fantasy.badger_cup_banner.stage', 'Stage {s}', 'الدور {s}', {'s': s}));
 
 Future<void> openBadgerCupPage(BuildContext context, String cupId, {required bool isArabic}) =>
     Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(
@@ -125,9 +125,9 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
           ? const Center(child: CircularProgressIndicator(color: _cupGold))
           : _failed && _d == null
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(t('Failed to load.', 'فشل التحميل.'), style: const TextStyle(color: muted)),
+                  Text(AppLang.tr('fantasy.badger_cup_page.failed_to_load', 'Failed to load.', 'فشل التحميل.'), style: const TextStyle(color: muted)),
                   const SizedBox(height: 10),
-                  TextButton(onPressed: _load, child: Text(t('Retry', 'إعادة'), style: const TextStyle(color: _cupGold))),
+                  TextButton(onPressed: _load, child: Text(AppLang.tr('fantasy.badger_cup_page.retry', 'Retry', 'إعادة'), style: const TextStyle(color: _cupGold))),
                 ]))
               : BadgerRefresh( onRefresh: _load, child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -139,7 +139,7 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
                       const Spacer(),
                       Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(color: surface2, borderRadius: BorderRadius.circular(20), border: Border.all(color: line)),
-                          child: Text(_cup['arena'] == 'LOCAL' ? t('🇪🇬 Local', '🇪🇬 محلي') : t('🌍 World', '🌍 عالمي'),
+                          child: Text(_cup['arena'] == 'LOCAL' ? AppLang.tr('fantasy.badger_cup_page.local', '🇪🇬 Local', '🇪🇬 محلي') : AppLang.tr('fantasy.badger_cup_page.world', '🌍 World', '🌍 عالمي'),
                               style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800))),
                     ]),
                     const SizedBox(height: 10),
@@ -169,15 +169,15 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
     final first = _stages.isNotEmpty ? _stages.first as Map : const {};
     final firstName = ar ? (first['event_name_ar'] ?? '') : (first['event_name_en'] ?? '');
     String msg; Color c = Colors.white;
-    if (champ) { msg = t('🏆 You are the champion!', '🏆 إنت البطل!'); c = _cupGold; }
+    if (champ) { msg = AppLang.tr('fantasy.badger_cup_page.you_are_the_champion', '🏆 You are the champion!', '🏆 إنت البطل!'); c = _cupGold; }
     else if (status == 'scheduled') {
       msg = _me['has_draft'] == true
-          ? t("✅ You're in! Groups are drawn after the $firstName deadline.", '✅ إنت داخل! القرعة بعد ديدلاين $firstName.')
-          : t('Save a draft squad in $firstName to enter the cup.', 'اعمل تشكيلة درافت في $firstName عشان تدخل الكاس.');
-    } else if (!inCup) { msg = t("You're not in this cup. The next one is yours!", 'إنت مش في الكاس ده. الكاس الجاي ليك!'); c = muted; }
-    else if (outStage != null) { msg = t('❌ Out at ${_stageName(outStage, false)}', '❌ خرجت في ${_stageName(outStage, true)}'); c = muted; }
-    else if (status == 'finished') { msg = t('The cup is over.', 'الكاس خلص.'); }
-    else { msg = t('✅ Still in · ${_stageName(myStage ?? stage, false)}', '✅ إنت لسه في الكاس · ${_stageName(myStage ?? stage, true)}'); c = const Color(0xFF39D98A); }
+          ? AppLang.tr('fantasy.badger_cup_page.you_re_in_groups', '✅ You\'re in! Groups are drawn after the {first_name} deadline.', '✅ إنت داخل! القرعة بعد ديدلاين {first_name}.', {'first_name': firstName})
+          : AppLang.tr('fantasy.badger_cup_page.save_a_draft_squad', 'Save a draft squad in {first_name} to enter the cup.', 'اعمل تشكيلة درافت في {first_name} عشان تدخل الكاس.', {'first_name': firstName});
+    } else if (!inCup) { msg = AppLang.tr('fantasy.badger_cup_page.you_re_not_in', 'You\'re not in this cup. The next one is yours!', 'إنت مش في الكاس ده. الكاس الجاي ليك!'); c = muted; }
+    else if (outStage != null) { msg = AppLang.tr('fantasy.badger_cup_page.out_at', '❌ Out at {a1}', '❌ خرجت في {a2}', {'a1': _stageName(outStage, false), 'a2': _stageName(outStage, true)}); c = muted; }
+    else if (status == 'finished') { msg = AppLang.tr('fantasy.badger_cup_page.the_cup_is_over', 'The cup is over.', 'الكاس خلص.'); }
+    else { msg = AppLang.tr('fantasy.badger_cup_page.still_in', '✅ Still in · {a1}', '✅ إنت لسه في الكاس · {a2}', {'a1': _stageName(myStage ?? stage, false), 'a2': _stageName(myStage ?? stage, true)}); c = const Color(0xFF39D98A); }
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -201,7 +201,7 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
             style: OutlinedButton.styleFrom(foregroundColor: _cupGold, side: const BorderSide(color: _cupGold),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             icon: const Icon(Icons.ios_share, size: 17),
-            label: Text(t('Share', 'شيّر'), style: const TextStyle(fontWeight: FontWeight.w800))),
+            label: Text(AppLang.tr('fantasy.badger_cup_page.share', 'Share', 'شيّر'), style: const TextStyle(fontWeight: FontWeight.w800))),
         ],
       ]),
     );
@@ -213,10 +213,10 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
     final myStage = (_me['stage'] as num?)?.toInt() ?? 1;
     final champ = (_d?['champion'] as Map?)?['user_id'] == _sb.auth.currentUser?.id;
     final text = champ
-        ? t('🏆 I won the $name on BDGR!', '🏆 كسبت $name على BDGR!')
+        ? AppLang.tr('fantasy.badger_cup_page.i_won_the_on', '🏆 I won the {name} on BDGR!', '🏆 كسبت {name} على BDGR!', {'name': name})
         : outStage != null
-            ? t('I reached ${_stageName(outStage, false)} of the $name on BDGR. Next cup is mine 💪', 'وصلت ${_stageName(outStage, true)} في $name على BDGR. الكاس الجاي بتاعي 💪')
-            : t("🔥 I'm in ${_stageName(myStage, false)} of the $name on BDGR!", '🔥 أنا في ${_stageName(myStage, true)} في $name على BDGR!');
+            ? AppLang.tr('fantasy.badger_cup_page.i_reached_of_the', 'I reached {a1} of the {name} on BDGR. Next cup is mine 💪', 'وصلت {a3} في {name} على BDGR. الكاس الجاي بتاعي 💪', {'a1': _stageName(outStage, false), 'name': name, 'a3': _stageName(outStage, true)})
+            : AppLang.tr('fantasy.badger_cup_page.i_m_in_of', '🔥 I\'m in {a1} of the {name} on BDGR!', '🔥 أنا في {a3} في {name} على BDGR!', {'a1': _stageName(myStage, false), 'name': name, 'a3': _stageName(myStage, true)});
     Share.share('$text\n${Brand.shareLinkBase}');
   }
 
@@ -273,7 +273,7 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
         _avatar(c['avatar'] as String?, '${c['name'] ?? ''}', 44),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t('🏆 CHAMPION', '🏆 البطل'), style: const TextStyle(color: _cupGold, fontSize: 11.5, fontWeight: FontWeight.w900, letterSpacing: 1)),
+          Text(AppLang.tr('fantasy.badger_cup_page.champion', '🏆 CHAMPION', '🏆 البطل'), style: const TextStyle(color: _cupGold, fontSize: 11.5, fontWeight: FontWeight.w900, letterSpacing: 1)),
           Text('${c['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
           if ((c['username'] ?? '').toString().isNotEmpty)
@@ -295,8 +295,8 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: line)),
         child: Text(status == 'scheduled'
-              ? t('Your group shows here once the groups are drawn.', 'مجموعتك هتظهر هنا أول ما القرعة تتعمل.')
-              : t("You don't have a group in this stage.", 'مالكش مجموعة في الدور ده.'),
+              ? AppLang.tr('fantasy.badger_cup_page.your_group_shows_here', 'Your group shows here once the groups are drawn.', 'مجموعتك هتظهر هنا أول ما القرعة تتعمل.')
+              : AppLang.tr('fantasy.badger_cup_page.you_don_t_have', 'You don\'t have a group in this stage.', 'مالكش مجموعة في الدور ده.'),
             textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 13, height: 1.4)),
       );
     }
@@ -310,19 +310,19 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(padding: const EdgeInsets.fromLTRB(14, 12, 14, 8), child: Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t('Your group #$grp · ${rows.length} players', 'مجموعتك #$grp · ${rows.length} لاعيبة'),
+            Text(AppLang.tr('fantasy.badger_cup_page.your_group_players', 'Your group #{grp} · {length} players', 'مجموعتك #{grp} · {length} لاعيبة', {'grp': grp, 'length': rows.length}),
                 style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
             const SizedBox(height: 2),
             Text(settled
-                  ? t('Final · only #1 went on', 'النتيجة النهائية · الأول بس كمّل')
+                  ? AppLang.tr('fantasy.badger_cup_page.final_only_1_went', 'Final · only #1 went on', 'النتيجة النهائية · الأول بس كمّل')
                   : evId == null
-                      ? t('Round not set yet', 'الجولة لسه ماتحددتش')
+                      ? AppLang.tr('fantasy.badger_cup_page.round_not_set_yet', 'Round not set yet', 'الجولة لسه ماتحددتش')
                       : open
-                          ? t('$evName · squads lock at the deadline', '$evName · التشكيلات بتتقفل في الديدلاين')
-                          : t('$evName · live, updates with every match', '$evName · لايف، بتتحدّث مع كل ماتش'),
+                          ? AppLang.tr('fantasy.badger_cup_page.squads_lock_at_the', '{ev_name} · squads lock at the deadline', '{ev_name} · التشكيلات بتتقفل في الديدلاين', {'ev_name': evName})
+                          : AppLang.tr('fantasy.badger_cup_page.live_updates_with_every', '{ev_name} · live, updates with every match', '{ev_name} · لايف، بتتحدّث مع كل ماتش', {'ev_name': evName}),
                 style: const TextStyle(color: muted, fontSize: 11.5)),
           ])),
-          if (!settled) Text(t('#1 goes on', 'الأول يكمل'),
+          if (!settled) Text(AppLang.tr('fantasy.badger_cup_page.1_goes_on', '#1 goes on', 'الأول يكمل'),
               style: const TextStyle(color: _cupGold, fontSize: 11.5, fontWeight: FontWeight.w800)),
         ])),
         Divider(height: 1, color: line),
@@ -356,7 +356,7 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
             if (me) ...[const SizedBox(width: 6), Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: brandRed, borderRadius: BorderRadius.circular(8)),
-                child: Text(t('You', 'إنت'), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)))],
+                child: Text(AppLang.tr('fantasy.badger_cup_page.you', 'You', 'إنت'), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900)))],
           ])),
           if (settled && adv) const Padding(padding: EdgeInsetsDirectional.only(end: 8), child: Text('✅', style: TextStyle(fontSize: 13))),
           Text(ptsTxt, style: TextStyle(color: first ? _cupGold : Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
@@ -378,15 +378,15 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: line)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(t('How it works', 'الكاس ماشي إزاي'), style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
+      Text(AppLang.tr('fantasy.badger_cup_page.how_it_works', 'How it works', 'الكاس ماشي إزاي'), style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
       for (final l in [
-        t('Played with your 🎯 draft 7 squad.', 'بيتلعب بتشكيلة 🎯 الدرافت 7 بتاعتك.'),
-        t('Random groups after the first deadline. Only #1 of each group goes on.', 'قرعة عشوائية بعد أول ديدلاين. الأول في كل مجموعة بس اللي يكمل.'),
-        t('4 stages: stage 1 → stage 2 → stage 3 → final.', '4 أدوار: الدور 1 ← 2 ← 3 ← النهائي.'),
-        t('No squad in a stage = 0 points.', 'مفيش تشكيلة في دور = صفر نقط.'),
-        t('Tied? Score predictions, then who saved first.', 'تعادل؟ توقعات النتيجة، وبعدها اللي حفظ الأول.'),
-        t('The champion gets the prize + a 🏆 badge on the profile.', 'البطل ياخد الجايزة + بادج 🏆 في البروفايل.'),
+        AppLang.tr('fantasy.badger_cup_page.played_with_your_draft', 'Played with your 🎯 draft 7 squad.', 'بيتلعب بتشكيلة 🎯 الدرافت 7 بتاعتك.'),
+        AppLang.tr('fantasy.badger_cup_page.random_groups_after_the', 'Random groups after the first deadline. Only #1 of each group goes on.', 'قرعة عشوائية بعد أول ديدلاين. الأول في كل مجموعة بس اللي يكمل.'),
+        AppLang.tr('fantasy.badger_cup_page.4_stages_stage_1', '4 stages: stage 1 → stage 2 → stage 3 → final.', '4 أدوار: الدور 1 ← 2 ← 3 ← النهائي.'),
+        AppLang.tr('fantasy.badger_cup_page.no_squad_in_a', 'No squad in a stage = 0 points.', 'مفيش تشكيلة في دور = صفر نقط.'),
+        AppLang.tr('fantasy.badger_cup_page.tied_score_predictions_then', 'Tied? Score predictions, then who saved first.', 'تعادل؟ توقعات النتيجة، وبعدها اللي حفظ الأول.'),
+        AppLang.tr('fantasy.badger_cup_page.the_champion_gets_the', 'The champion gets the prize + a 🏆 badge on the profile.', 'البطل ياخد الجايزة + بادج 🏆 في البروفايل.'),
       ]) Padding(padding: const EdgeInsets.only(bottom: 5), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('•  ', style: TextStyle(color: _cupGold)),
         Expanded(child: Text(l, style: const TextStyle(color: muted, fontSize: 12.5, height: 1.4))),

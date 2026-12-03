@@ -42,7 +42,7 @@ class CompetitionsPage extends StatefulWidget {
 }
 
 class _CompetitionsPageState extends State<CompetitionsPage> {
-  bool _ar = AppLang.isArabic;
+  bool get _ar => AppLang.isArabic;   // LANGUAGE (owner 4 Dec): كانت نسخة وقت الفتح → السويتش ما كانش بيقلبها
   bool _loading = true;
   bool _saving = false;
   List<String> _saved = [];     // المتسجل فعلاً في الداتابيز (بالترتيب)
@@ -217,7 +217,7 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
           Text('B D G R', style: TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2)),
         ]),
         const Spacer(),
-        FantasyLangToggle(isArabic: _ar, onTap: () => setState(() => _ar = !_ar)),
+        FantasyLangToggle(isArabic: _ar, onTap: () => AppLang.set(_ar ? 'en' : 'ar')),
       ]);
 
   // الأونر (21 نوفمبر): "قريب جداً" + العنوان بس، وكارت أصغر عشان الصفحة تطلع لفوق

@@ -4189,7 +4189,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> with WidgetsBindin
   Map<String,dynamic>? _connectedTikTok;
   Map<String,dynamic>? _connectedX;
   String? _linkingProvider; // non-null while OAuth is in progress
-  bool _isArabic = false;
+  bool get _isArabic => AppLang.isArabic;   // LANGUAGE (4 Dec): كانت بتبدأ إنجليزي دايمًا ومحلية للشيت ده بس
 
   // Auth-state listener that fires when identity is linked
   late final StreamSubscription<AuthState> _authSub;
@@ -4730,7 +4730,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> with WidgetsBindin
                 Expanded(child: Text(_s('Edit Profile', 'تعديل البروفايل'), style: const TextStyle(color: Colors.white,
                     fontSize: 17, fontWeight: FontWeight.w800))),
                 GestureDetector(
-                  onTap: () => setState(() => _isArabic = !_isArabic),
+                  onTap: () => AppLang.set(_isArabic ? 'en' : 'ar'),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(

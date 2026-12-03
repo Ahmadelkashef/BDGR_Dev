@@ -12,6 +12,7 @@
 // Phones with "remove animations" (accessibility) get everything still and no intro.
 // Painter rules (Samsung Vulkan lesson): only convex shapes, every gradient has 2+ colours,
 // no clipPath, no blur filters.
+import 'app_lang.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show PointMode;
@@ -131,7 +132,7 @@ class _FantasyIntroState extends State<FantasyIntro> with SingleTickerProviderSt
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0x55FFFFFF))),
-              child: Text(widget.isArabic ? 'تخطي' : 'Skip',
+              child: Text(AppLang.tr('fantasy.fantasy_intro.skip', 'Skip', 'تخطي'),
                 style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800))))),
         ])),
       )));

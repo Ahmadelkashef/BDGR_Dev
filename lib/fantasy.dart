@@ -74,7 +74,7 @@ Future<void> _openVisitorProfile(
   if (!context.mounted) return;
   if (numericId == null) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(AppLang.t('Profile unavailable right now', 'البروفايل مش متاح دلوقتي'))));
+        content: Text(AppLang.tr('fantasy.main.profile_unavailable_right_now', 'Profile unavailable right now', 'البروفايل مش متاح دلوقتي'))));
     return;
   }
   // نفس شاشة الزائر اللي في كل التطبيق: الصورة الكبيرة + Follow + See profile
@@ -454,8 +454,7 @@ class _FancyPageState extends State<FancyPage> {
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Flexible(child: Text(
-              t('New here? Tap ? to see how it works — and switch the language from here.',
-                'أول مرة؟ دوس ؟ عشان تعرف إزاي بتلعب، وغيّر اللغة من هنا.'),
+              AppLang.tr('fantasy.fancy_page.new_here_tap_to', 'New here? Tap ? to see how it works — and switch the language from here.', 'أول مرة؟ دوس ؟ عشان تعرف إزاي بتلعب، وغيّر اللغة من هنا.'),
               style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.35))),
             const SizedBox(width: 4),
             const Icon(Icons.close, color: Colors.white54, size: 16),
@@ -647,13 +646,13 @@ class _FancyPageState extends State<FancyPage> {
         Container(width: 22, height: 22, decoration: BoxDecoration(color: on ? Colors.black : c, shape: BoxShape.circle),
           child: Center(child: Text(letter, style: TextStyle(color: on ? c : Colors.black, fontSize: 12, fontWeight: FontWeight.w900, height: 1)))),
         const SizedBox(width: 6),
-        Flexible(child: Text(on ? t('Remove', 'شيله') : label, maxLines: 1, overflow: TextOverflow.ellipsis,
+        Flexible(child: Text(on ? AppLang.tr('fantasy.fancy_page.remove', 'Remove', 'شيله') : label, maxLines: 1, overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))),
       ]))));
     return Row(children: [
-      b('C', t('Captain ×$m', 'كابتن ×$m'), isC, captainColor, () => isC ? _clearCV(p) : _makeCaptain(p)),
+      b('C', AppLang.tr('fantasy.fancy_page.captain', 'Captain ×{m}', 'كابتن ×{m}', {'m': m}), isC, captainColor, () => isC ? _clearCV(p) : _makeCaptain(p)),
       const SizedBox(width: 10),
-      b('V', t('Vice', 'نائب'), isV, Colors.white, () => isV ? _clearCV(p) : _makeVice(p)),
+      b('V', AppLang.tr('fantasy.fancy_page.vice', 'Vice', 'نائب'), isV, Colors.white, () => isV ? _clearCV(p) : _makeVice(p)),
     ]);
   }
   void _openCVSheet(FancyPlayer p) {
@@ -669,7 +668,7 @@ class _FancyPageState extends State<FancyPage> {
         const SizedBox(height: 16),
         _cvButtons(p, () => Navigator.pop(sctx)),
         if (PlayerSheet.on) TextButton(onPressed: () { Navigator.pop(sctx); _showFadeSheet(p); },
-          child: Text(t('Details', 'تفاصيل'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
+          child: Text(AppLang.tr('fantasy.fancy_page.details', 'Details', 'تفاصيل'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
       ])));
   }
   /// captain multiplier of a draft round (draft_pts.captain: a number or per position; default 2)
@@ -845,9 +844,9 @@ class _FancyPageState extends State<FancyPage> {
   // ─────────────────────────────────────────────────────────────────────────
   Future<void> saveSquad({bool noBudget = false}) async {
     if (!(noBudget ? canSaveV2 : canSave)) return;
-    if (selectedCount < squadSize) { _showSnack(t('Select all $squadSize players.','اختار $squadSize لاعيبة.')); return; }
-    if (!noBudget && remaining < 0) { _showSnack(t('Budget exceeded.','تجاوزت الميزانية.')); return; }
-    if (captain == null && !isDraft) { _showSnack(t('Pick a captain.','اختار كابتن.')); return; }
+    if (selectedCount < squadSize) { _showSnack(AppLang.tr('fantasy.fancy_page.select_all_players', 'Select all {squad_size} players.', 'اختار {squad_size} لاعيبة.', {'squad_size': squadSize})); return; }
+    if (!noBudget && remaining < 0) { _showSnack(AppLang.tr('fantasy.fancy_page.budget_exceeded', 'Budget exceeded.', 'تجاوزت الميزانية.')); return; }
+    if (captain == null && !isDraft) { _showSnack(AppLang.tr('fantasy.fancy_page.pick_a_captain', 'Pick a captain.', 'اختار كابتن.')); return; }
 
     setState(() { _saving = true; _saveError = null; });
     try {
@@ -928,13 +927,13 @@ class _FancyPageState extends State<FancyPage> {
           const SizedBox(height: 12),
           Row(children: [
             const Icon(Icons.check_circle, color: Color(0xFF4CAF50), size: 20), const SizedBox(width: 8),
-            Text(t('Team saved! ✓', 'تم حفظ الفريق! ✓'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
+            Text(AppLang.tr('fantasy.fancy_page.team_saved', 'Team saved! ✓', 'تم حفظ الفريق! ✓'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
           ]),
           const SizedBox(height: 12),
           AdImpression(ad: ad, child: AdNativeCard(ad, compact: true)),
           const SizedBox(height: 10),
           TextButton(onPressed: () => Navigator.pop(ctx),
-            child: Text(t('Close', 'تمام'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
+            child: Text(AppLang.tr('fantasy.fancy_page.close', 'Close', 'تمام'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
         ]),
       )),
     );
@@ -943,20 +942,20 @@ class _FancyPageState extends State<FancyPage> {
   /// رسالة واضحة لكل سبب رفض من السيرفر (السيرفر هو اللي بيقرر)
   String _saveErrorText(String err) {
     if (err.contains('predictions_incomplete') || err.contains('no_predictions'))
-      return t('Score predictions changed. Refresh and predict again.', 'ماتشات التوقع اتغيّرت. حدّث وتوقّع تاني.');
-    if (err.contains('no_draft_squad'))     return t('Save your draft team first.', 'احفظ تشكيلة الدرافت الأول.');
-    if (err.contains('draft_closed'))       return t('The draft is closed in this round.', 'الدرافت مقفول في الجولة دي.');
-    if (err.contains('event_closed'))       return t('This round is closed. The deadline has passed.', 'الجولة اتقفلت، الديدلاين عدّى.');
-    if (err.contains('budget_exceeded'))    return t('Budget exceeded.', 'تجاوزت الميزانية.');
-    if (err.contains('formation_mismatch')) return t('Your players don\'t match the formation.', 'اللاعيبة مش مطابقة للتشكيل.');
-    if (err.contains('invalid_squad_size')) return t('Pick $squadSize different players.', 'اختار $squadSize لاعيبة مختلفين.');
-    if (err.contains('invalid_player'))     return t('One of the players is not available in this round. Refresh and try again.', 'فيه لاعب مش متاح في الجولة دي. حدّث وجرّب تاني.');
-    if (err.contains('captain_required'))   return t('Pick a captain and a vice captain.', 'اختار الكابتن ونائب الكابتن.');
-    if (err.contains('captain_vice_same'))  return t('Captain and vice must be 2 different players.', 'الكابتن والنائب لازم يبقوا لاعبين مختلفين.');
-    if (err.contains('invalid_captain'))    return t('Pick a captain from your team.', 'اختار كابتن من فريقك.');
-    if (err.contains('team_limit'))         return t('Max ${maxPerTeam ?? 3} players from the same team.', 'أقصى ${maxPerTeam ?? 3} لاعيبة من نفس الفريق.');
-    if (err.contains('invalid_formation'))  return t('Pick a valid formation.', 'اختار تشكيل صحيح.');
-    return t('Save failed. Try again.', 'فشل الحفظ. حاول تاني.');
+      return AppLang.tr('fantasy.fancy_page.score_predictions_changed_refresh', 'Score predictions changed. Refresh and predict again.', 'ماتشات التوقع اتغيّرت. حدّث وتوقّع تاني.');
+    if (err.contains('no_draft_squad'))     return AppLang.tr('fantasy.fancy_page.save_your_draft_team', 'Save your draft team first.', 'احفظ تشكيلة الدرافت الأول.');
+    if (err.contains('draft_closed'))       return AppLang.tr('fantasy.fancy_page.the_draft_is_closed', 'The draft is closed in this round.', 'الدرافت مقفول في الجولة دي.');
+    if (err.contains('event_closed'))       return AppLang.tr('fantasy.fancy_page.this_round_is_closed', 'This round is closed. The deadline has passed.', 'الجولة اتقفلت، الديدلاين عدّى.');
+    if (err.contains('budget_exceeded'))    return AppLang.tr('fantasy.fancy_page.budget_exceeded', 'Budget exceeded.', 'تجاوزت الميزانية.');
+    if (err.contains('formation_mismatch')) return AppLang.tr('fantasy.fancy_page.your_players_don_t', 'Your players don\'t match the formation.', 'اللاعيبة مش مطابقة للتشكيل.');
+    if (err.contains('invalid_squad_size')) return AppLang.tr('fantasy.fancy_page.pick_different_players', 'Pick {squad_size} different players.', 'اختار {squad_size} لاعيبة مختلفين.', {'squad_size': squadSize});
+    if (err.contains('invalid_player'))     return AppLang.tr('fantasy.fancy_page.one_of_the_players', 'One of the players is not available in this round. Refresh and try again.', 'فيه لاعب مش متاح في الجولة دي. حدّث وجرّب تاني.');
+    if (err.contains('captain_required'))   return AppLang.tr('fantasy.fancy_page.pick_a_captain_and', 'Pick a captain and a vice captain.', 'اختار الكابتن ونائب الكابتن.');
+    if (err.contains('captain_vice_same'))  return AppLang.tr('fantasy.fancy_page.captain_and_vice_must', 'Captain and vice must be 2 different players.', 'الكابتن والنائب لازم يبقوا لاعبين مختلفين.');
+    if (err.contains('invalid_captain'))    return AppLang.tr('fantasy.fancy_page.pick_a_captain_from', 'Pick a captain from your team.', 'اختار كابتن من فريقك.');
+    if (err.contains('team_limit'))         return AppLang.tr('fantasy.fancy_page.max_players_from_the', 'Max {a1} players from the same team.', 'أقصى {a1} لاعيبة من نفس الفريق.', {'a1': maxPerTeam ?? 3});
+    if (err.contains('invalid_formation'))  return AppLang.tr('fantasy.fancy_page.pick_a_valid_formation', 'Pick a valid formation.', 'اختار تشكيل صحيح.');
+    return AppLang.tr('fantasy.fancy_page.save_failed_try_again', 'Save failed. Try again.', 'فشل الحفظ. حاول تاني.');
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -1088,10 +1087,10 @@ class _FancyPageState extends State<FancyPage> {
 
   /// بيحط اللاعب في الفريق. بيرجع سبب الرفض، أو null لو اتحط
   String? placePlayer(FancyPlayer p, {String? pos, int? index, bool noBudget = false}) {
-    if (inSquad(p)) return t('Already in your team.', 'موجود في فريقك.');
+    if (inSquad(p)) return AppLang.tr('fantasy.fancy_page.already_in_your_team', 'Already in your team.', 'موجود في فريقك.');
     final slotPos = pos ?? p.position;
     // small drafts (4/5/6): a winger (MID in players.position) may stand in the attacker spot
-    if (slotPos != p.position && !(isDraft && draftSize < 7)) return t('Wrong position.', 'المركز مش مناسب.');
+    if (slotPos != p.position && !(isDraft && draftSize < 7)) return AppLang.tr('fantasy.fancy_page.wrong_position', 'Wrong position.', 'المركز مش مناسب.');
     var idx = index;
     if (idx == null) {
       for (var i = 0; i < slotCount(slotPos); i++) {
@@ -1099,15 +1098,14 @@ class _FancyPageState extends State<FancyPage> {
       }
     }
     if (idx == null) {
-      return t('Your ${p.position} spots are full. Tap a player on the pitch to swap.',
-               'أماكن الـ ${p.position} مليانة. دوس على لاعب في الملعب علشان تبدّله.');
+      return AppLang.tr('fantasy.fancy_page.your_spots_are_full', 'Your {position} spots are full. Tap a player on the pitch to swap.', 'أماكن الـ {position} مليانة. دوس على لاعب في الملعب علشان تبدّله.', {'position': p.position});
     }
     final current = squad[slotPos]![idx];
-    if (!noBudget && p.price > remaining + (current?.price ?? 0) + 1e-9) return t('Not enough budget.', 'الميزانية مش مكفية.');
+    if (!noBudget && p.price > remaining + (current?.price ?? 0) + 1e-9) return AppLang.tr('fantasy.fancy_page.not_enough_budget', 'Not enough budget.', 'الميزانية مش مكفية.');
     final lim = maxPerTeam;
     if (lim != null && p.teamId != null) {
       final n = teamCount(p.teamId) - (current?.teamId == p.teamId ? 1 : 0);
-      if (n >= lim) return t('Max $lim players from the same team.', 'أقصى $lim لاعيبة من نفس الفريق.');
+      if (n >= lim) return AppLang.tr('fantasy.fancy_page.max_players_from_the_2', 'Max {lim} players from the same team.', 'أقصى {lim} لاعيبة من نفس الفريق.', {'lim': lim});
     }
     setState(() {
       if (current != null && captain == current) { captain = null; _cvDone = false; }
@@ -1221,13 +1219,13 @@ class _FancyPageState extends State<FancyPage> {
   }
 
   String get countdownText {
-    if (deadlinePassed) return t('Deadline passed', 'انتهى الديدلاين');
+    if (deadlinePassed) return AppLang.tr('fantasy.fancy_page.deadline_passed', 'Deadline passed', 'انتهى الديدلاين');
     final d = _timeLeft.inDays;
     final h = _timeLeft.inHours.remainder(24);
     final m = _timeLeft.inMinutes.remainder(60);
     final s = _timeLeft.inSeconds.remainder(60);
     final pad = (int n) => n.toString().padLeft(2, '0');
-    if (d > 0) return t('${d}d ${h}h ${pad(m)}m', '$d يوم $h س ${pad(m)} د');
+    if (d > 0) return AppLang.tr('fantasy.fancy_page.d_h_m', '{d}d {h}h {a3}m', '{d} يوم {h} س {a3} د', {'d': d, 'h': h, 'a3': pad(m)});
     return h > 0 ? '${h}h ${pad(m)}m ${pad(s)}s' : '${pad(m)}:${pad(s)}';
   }
 
@@ -1370,20 +1368,20 @@ class _FancyPageState extends State<FancyPage> {
             const Expanded(child: Center(child: CircularProgressIndicator(color: brandRed)))
           else if (_lobbyError != null)
             Expanded(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(t('Failed to load.','فشل التحميل.'), style: const TextStyle(color: muted)),
+              Text(AppLang.tr('fantasy.fancy_page.failed_to_load', 'Failed to load.', 'فشل التحميل.'), style: const TextStyle(color: muted)),
               const SizedBox(height: 12),
               ElevatedButton(onPressed: _loadLobby,
                 style: ElevatedButton.styleFrom(backgroundColor: brandRed),
-                child: Text(t('Retry','إعادة المحاولة'))),
+                child: Text(AppLang.tr('fantasy.fancy_page.retry', 'Retry', 'إعادة المحاولة'))),
             ])))
           else if (_localEvent == null && _worldEvent == null)
             Expanded(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Text('⏳', style: TextStyle(fontSize: 48)),
               const SizedBox(height: 16),
-              Text(t('No active rounds right now.','مفيش جولات نشطة دلوقتي.'),
+              Text(AppLang.tr('fantasy.fancy_page.no_active_rounds_right', 'No active rounds right now.', 'مفيش جولات نشطة دلوقتي.'),
                 style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              Text(t('Check back soon for the next round.','تابعنا عشان تعرف موعد الجولة الجاية.'),
+              Text(AppLang.tr('fantasy.fancy_page.check_back_soon_for', 'Check back soon for the next round.', 'تابعنا عشان تعرف موعد الجولة الجاية.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: muted, fontSize: 13)),
             ])))
@@ -1410,16 +1408,16 @@ class _FancyPageState extends State<FancyPage> {
         decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(14),
             border: Border.all(color: line)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          item(Icons.groups_2_outlined, t('Be the\ncoach', 'عيش دور\nالمدرب')),
-          item(Icons.star_rounded,      t('Pick the right player\nfor every spot', 'اختار الأنسب\nلكل مركز')),
-          item(Icons.sports_soccer,     t('Points from\nreal matches', 'نقط من الماتشات\nالحقيقية')),
+          item(Icons.groups_2_outlined, AppLang.tr('fantasy.fancy_page.be_the_coach', 'Be the\ncoach', 'عيش دور\nالمدرب')),
+          item(Icons.star_rounded,      AppLang.tr('fantasy.fancy_page.pick_the_right_player', 'Pick the right player\nfor every spot', 'اختار الأنسب\nلكل مركز')),
+          item(Icons.sports_soccer,     AppLang.tr('fantasy.fancy_page.points_from_real_matches', 'Points from\nreal matches', 'نقط من الماتشات\nالحقيقية')),
         ]),
       ),
       TextButton(
         onPressed: openHelpSheet,
         style: TextButton.styleFrom(foregroundColor: Brand.green, visualDensity: VisualDensity.compact,
             padding: const EdgeInsets.symmetric(vertical: 2), minimumSize: const Size(0, 30), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-        child: Text(t('How do you play?', 'إزاي بتلعب؟'),
+        child: Text(AppLang.tr('fantasy.fancy_page.how_do_you_play', 'How do you play?', 'إزاي بتلعب؟'),
           style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
       ),
     ]);
@@ -1431,12 +1429,12 @@ class _FancyPageState extends State<FancyPage> {
       _bracketCorner(left: true),
       Expanded(child: Padding(padding: const EdgeInsets.only(top: 8),
         child: FittedBox(fit: BoxFit.scaleDown, child: Text(
-          t('PICK YOUR ARENA','اختار الأرينا'),
+          AppLang.tr('fantasy.fancy_page.pick_your_arena', 'PICK YOUR ARENA', 'اختار الأرينا'),
           style: TextStyle(fontSize: compact ? 24 : 28, fontWeight: FontWeight.w900, color: Colors.white))))),
       _bracketCorner(left: false),
     ]),
     const SizedBox(height: 6),
-    Text(t('Choose your matches. Build your team.','اختار ماتشاتك. ابني فريقك.'),
+    Text(AppLang.tr('fantasy.fancy_page.choose_your_matches_build', 'Choose your matches. Build your team.', 'اختار ماتشاتك. ابني فريقك.'),
       textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFCFCFCF), fontSize: 13)),
   ]);
 
@@ -1473,16 +1471,15 @@ class _FancyPageState extends State<FancyPage> {
   String _nextRoundText(String? type, {bool long = false}) {
     final o = type == null ? null : _nextOpens[type];
     if (o == null) {
-      return long ? t("Next gameweek soon · we'll notify you 🔔", 'الجولة الجاية قريب · هنبعتلك أول ما تفتح 🔔')
-                  : t('Next gameweek soon', 'الجولة الجاية قريب');
+      return long ? AppLang.tr('fantasy.fancy_page.next_gameweek_soon_we', 'Next gameweek soon · we\'ll notify you 🔔', 'الجولة الجاية قريب · هنبعتلك أول ما تفتح 🔔')
+                  : AppLang.tr('fantasy.fancy_page.next_gameweek_soon', 'Next gameweek soon', 'الجولة الجاية قريب');
     }
     const dEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const dAr = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
     final h = o.hour % 12 == 0 ? 12 : o.hour % 12;
     final mm = o.minute.toString().padLeft(2, '0');
-    final ap = o.hour < 12 ? t('AM', 'ص') : t('PM', 'م');
-    return t('Next gameweek opens ${dEn[o.weekday - 1]} ${o.day}/${o.month} · $h:$mm $ap',
-        'الجولة الجاية بتفتح ${dAr[o.weekday - 1]} ${o.day}/${o.month} · $h:$mm $ap');
+    final ap = o.hour < 12 ? AppLang.tr('fantasy.fancy_page.am', 'AM', 'ص') : AppLang.tr('fantasy.fancy_page.pm', 'PM', 'م');
+    return AppLang.tr('fantasy.fancy_page.next_gameweek_opens', 'Next gameweek opens {a1} {day}/{month} · {h}:{mm} {ap}', 'الجولة الجاية بتفتح {a7} {day}/{month} · {h}:{mm} {ap}', {'a1': dEn[o.weekday - 1], 'day': o.day, 'month': o.month, 'h': h, 'mm': mm, 'ap': ap, 'a7': dAr[o.weekday - 1]});
   }
 
   /// معلومة مفيدة على الكارت: عدد الماتشات + فاضل قد إيه على الديدلاين
@@ -1491,15 +1488,15 @@ class _FancyPageState extends State<FancyPage> {
     final n = ev.matches.length;
     final matches = t('$n ${n == 1 ? 'match' : 'matches'}', '$n ${n == 1 ? 'ماتش' : 'ماتشات'}');
     final ph = phaseOf(ev);
-    if (ph == 'finished') return t('Finished · see results', 'خلصت · شوف النتايج');
-    if (ph == 'live') return t('🔴 Live now', '🔴 شغالة دلوقتي');
+    if (ph == 'finished') return AppLang.tr('fantasy.fancy_page.finished_see_results', 'Finished · see results', 'خلصت · شوف النتايج');
+    if (ph == 'live') return AppLang.tr('fantasy.fancy_page.live_now', '🔴 Live now', '🔴 شغالة دلوقتي');
     final left = ev.deadlineAt.difference(DateTime.now());
     final when = left.inDays >= 1
-        ? t('${left.inDays}d', '${left.inDays} يوم')
+        ? AppLang.tr('fantasy.fancy_page.d', '{in_days}d', '{in_days} يوم', {'in_days': left.inDays})
         : left.inHours >= 1
-            ? t('${left.inHours}h', '${left.inHours} ساعة')
-            : t('${left.inMinutes}m', '${left.inMinutes} دقيقة');
-    return '$matches · ${t('closes in', 'تتقفل بعد')} $when';
+            ? AppLang.tr('fantasy.fancy_page.h', '{in_hours}h', '{in_hours} ساعة', {'in_hours': left.inHours})
+            : AppLang.tr('fantasy.fancy_page.m', '{in_minutes}m', '{in_minutes} دقيقة', {'in_minutes': left.inMinutes});
+    return '$matches · ${AppLang.tr('fantasy.fancy_page.closes_in', 'closes in', 'تتقفل بعد')} $when';
   }
 
   Widget _arenaSeamBadge() => Container(width: 44, height: 44,
@@ -1545,8 +1542,8 @@ class _FancyPageState extends State<FancyPage> {
   }
 
   Widget _arenaHalfOpen({required Key key, required String id, required String tag, required bool available, required bool showPoints}) {
-    final idLabel  = id == 'EGYPT' ? t('EGYPT','مصر') : t('WORLD','عالمي');
-    final btnLabel = id == 'EGYPT' ? t('ENTER EGYPT','دخول مصر') : t('ENTER WORLD','دخول عالمي');
+    final idLabel  = id == 'EGYPT' ? AppLang.tr('fantasy.fancy_page.egypt', 'EGYPT', 'مصر') : AppLang.tr('fantasy.fancy_page.world', 'WORLD', 'عالمي');
+    final btnLabel = id == 'EGYPT' ? AppLang.tr('fantasy.fancy_page.enter_egypt', 'ENTER EGYPT', 'دخول مصر') : AppLang.tr('fantasy.fancy_page.enter_world', 'ENTER WORLD', 'دخول عالمي');
     return Column(key: key, crossAxisAlignment: CrossAxisAlignment.start, children: [
       Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(color: Colors.black.withOpacity(0.35), borderRadius: BorderRadius.circular(20)),
@@ -1575,7 +1572,7 @@ class _FancyPageState extends State<FancyPage> {
   }
 
   Widget _arenaHalfClosed({required Key key, required String id, required bool isLeft}) {
-    final idLabel = id == 'EGYPT' ? t('EGYPT','مصر') : t('WORLD','عالمي');
+    final idLabel = id == 'EGYPT' ? AppLang.tr('fantasy.fancy_page.egypt', 'EGYPT', 'مصر') : AppLang.tr('fantasy.fancy_page.world', 'WORLD', 'عالمي');
     return Column(key: key, mainAxisAlignment: MainAxisAlignment.end,
       crossAxisAlignment: isLeft ? CrossAxisAlignment.start : CrossAxisAlignment.end,
       children: [
@@ -1586,7 +1583,7 @@ class _FancyPageState extends State<FancyPage> {
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: mint.withOpacity(0.5))),
           child: FittedBox(fit: BoxFit.scaleDown,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(t('View','عرض'), style: const TextStyle(color: mint, fontSize: 11, fontWeight: FontWeight.w700)),
+              Text(AppLang.tr('fantasy.fancy_page.view', 'View', 'عرض'), style: const TextStyle(color: mint, fontSize: 11, fontWeight: FontWeight.w700)),
               const SizedBox(width: 4),
               const Icon(Icons.open_in_full, color: mint, size: 12),
             ]))),
@@ -1599,7 +1596,7 @@ class _FancyPageState extends State<FancyPage> {
   Widget buildLobbyScreen() {
     final event = currentEvent;
     if (event == null) {
-      return Center(child: Text(t('No event available.','مفيش إيفنت متاح.'), style: const TextStyle(color: muted)));
+      return Center(child: Text(AppLang.tr('fantasy.fancy_page.no_event_available', 'No event available.', 'مفيش إيفنت متاح.'), style: const TextStyle(color: muted)));
     }
     return this.launchLobby(event);   // launch: fantasy_launch.dart
   }
@@ -1619,20 +1616,19 @@ class _FancyPageState extends State<FancyPage> {
             return ListView(controller: sc, padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
               Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)))),
               const SizedBox(height: 12),
-              Text(t('🗓️ Next rounds', '🗓️ الجولات الجاية'), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+              Text(AppLang.tr('fantasy.fancy_page.next_rounds', '🗓️ Next rounds', '🗓️ الجولات الجاية'), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(color: const Color(0xFF221B0A), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x66FFB300))),
-                child: Text(t('Preview only — matches and times may change until the round opens. You can build your team when it opens.',
-                              'معاينة بس — الماتشات والمواعيد ممكن تتغير لحد ما الجولة تتفتح. تقدر تبني فريقك أول ما تتفتح.'),
+                child: Text(AppLang.tr('fantasy.fancy_page.preview_only_matches_and', 'Preview only — matches and times may change until the round opens. You can build your team when it opens.', 'معاينة بس — الماتشات والمواعيد ممكن تتغير لحد ما الجولة تتفتح. تقدر تبني فريقك أول ما تتفتح.'),
                   style: const TextStyle(color: Color(0xFFFFD27A), fontSize: 12.5, height: 1.4)),
               ),
               const SizedBox(height: 12),
               if (snap.connectionState != ConnectionState.done)
                 const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator(color: brandRed)))
               else if (list.isEmpty)
-                Padding(padding: const EdgeInsets.all(30), child: Text(t('No upcoming rounds announced yet.', 'لسه مفيش جولات جاية متعلنة.'),
+                Padding(padding: const EdgeInsets.all(30), child: Text(AppLang.tr('fantasy.fancy_page.no_upcoming_rounds_announced', 'No upcoming rounds announced yet.', 'لسه مفيش جولات جاية متعلنة.'),
                   textAlign: TextAlign.center, style: const TextStyle(color: muted)))
               else for (final r in list) ...[
                 Row(children: [
@@ -1640,7 +1636,7 @@ class _FancyPageState extends State<FancyPage> {
                   const SizedBox(width: 8),
                   Expanded(child: Text(() {
                     final o = DateTime.tryParse('${r['opens_at']}')?.toLocal();
-                    return o == null ? '' : t('opens ${_fmtDeadline(o)} ${_fmtDate(o)}', 'بتتفتح ${_fmtDeadline(o)} ${_fmtDate(o)}');
+                    return o == null ? '' : AppLang.tr('fantasy.fancy_page.opens', 'opens {a1} {a2}', 'بتتفتح {a1} {a2}', {'a1': _fmtDeadline(o), 'a2': _fmtDate(o)});
                   }(), style: const TextStyle(color: muted, fontSize: 12))),
                 ]),
                 if (((r['prizes'] as List?) ?? []).isNotEmpty) Padding(
@@ -1670,17 +1666,16 @@ class _FancyPageState extends State<FancyPage> {
     final d = left.inDays, h = left.inHours.remainder(24), m = left.inMinutes.remainder(60), s = left.inSeconds.remainder(60);
     final (IconData ic, Color c, String title, String sub) = switch (ph) {
       'open' => (Icons.timer_outlined, Brand.green,
-                 '${d > 0 ? t('${d}d ', '$dي ') : ''}${pad(h)}:${pad(m)}:${pad(s)}',
-                 t('Team selection closes · ${_fmtDeadline(event.deadlineAt)} ${_fmtDate(event.deadlineAt)}',
-                   'اختيار الفريق بيتقفل · ${_fmtDeadline(event.deadlineAt)} ${_fmtDate(event.deadlineAt)}')),
+                 '${d > 0 ? AppLang.tr('fantasy.fancy_page.d_2', '{d}d ', '{d}ي ', {'d': d}) : ''}${pad(h)}:${pad(m)}:${pad(s)}',
+                 AppLang.tr('fantasy.fancy_page.team_selection_closes', 'Team selection closes · {a1} {a2}', 'اختيار الفريق بيتقفل · {a1} {a2}', {'a1': _fmtDeadline(event.deadlineAt), 'a2': _fmtDate(event.deadlineAt)})),
       'live' => (Icons.lock_rounded, const Color(0xFFFF5C5C),
-                 t('Teams locked · matches on', 'التشكيلات اتقفلت · الماتشات شغالة'),
-                 t('Results on Thursday night', 'النتايج يوم الخميس بالليل')),
+                 AppLang.tr('fantasy.fancy_page.teams_locked_matches_on', 'Teams locked · matches on', 'التشكيلات اتقفلت · الماتشات شغالة'),
+                 AppLang.tr('fantasy.fancy_page.results_on_thursday_night', 'Results on Thursday night', 'النتايج يوم الخميس بالليل')),
       _      => (Icons.flag_rounded, Colors.white70,
-                 _myRank?['rank'] != null ? t('You finished #${_myRank!['rank']}', 'ترتيبك #${_myRank!['rank']}') : t('Round finished', 'الجولة خلصت'),
+                 _myRank?['rank'] != null ? t('You finished #${_myRank!['rank']}', 'ترتيبك #${_myRank!['rank']}') : AppLang.tr('fantasy.fancy_page.round_finished', 'Round finished', 'الجولة خلصت'),
                  _myRank?['rank'] != null
                    ? t('${(_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0} pts · of ${_myRank!['total_players']} players', '${(_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0} نقطة · من ${_myRank!['total_players']} لاعب')
-                   : t('The next round opens on Friday', 'الجولة الجاية بتفتح يوم الجمعة')),
+                   : AppLang.tr('fantasy.fancy_page.the_next_round_opens', 'The next round opens on Friday', 'الجولة الجاية بتفتح يوم الجمعة')),
     };
     const medals = {1: '🥇', 2: '🥈', 3: '🥉'};
     const gold = Color(0xFFFFB300);
@@ -1712,7 +1707,7 @@ class _FancyPageState extends State<FancyPage> {
               Row(children: [
                 const Icon(Icons.emoji_events_rounded, color: gold, size: 16),
                 const SizedBox(width: 6),
-                Text(t('PRIZES', 'الجوايز'), style: const TextStyle(color: gold, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                Text(AppLang.tr('fantasy.fancy_page.prizes', 'PRIZES', 'الجوايز'), style: const TextStyle(color: gold, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
               ]),
               const SizedBox(height: 4),
               for (final p in event.prizes)
@@ -1766,7 +1761,7 @@ class _FancyPageState extends State<FancyPage> {
             decoration: BoxDecoration(color: Colors.white.withOpacity(0.04), borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: Colors.white10)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(t('Sponsored by', 'برعاية'), maxLines: 1,
+              Text(AppLang.tr('fantasy.fancy_page.sponsored_by', 'Sponsored by', 'برعاية'), maxLines: 1,
                   style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
               AdLogo(a, size: 40),
@@ -1792,7 +1787,7 @@ class _FancyPageState extends State<FancyPage> {
     final day  = isArabic ? ar[dt.weekday % 7] : en[dt.weekday % 7];
     final h    = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final m    = dt.minute.toString().padLeft(2,'0');
-    final ampm = dt.hour >= 12 ? (isArabic ? 'م' : 'PM') : (isArabic ? 'ص' : 'AM');
+    final ampm = dt.hour >= 12 ? (AppLang.tr('fantasy.fancy_page.pm', 'PM', 'م')) : (AppLang.tr('fantasy.fancy_page.am', 'AM', 'ص'));
     return '$day, $h:$m $ampm';
   }
 
@@ -1805,9 +1800,9 @@ class _FancyPageState extends State<FancyPage> {
 
   Widget _phasePill(String ph) {
     final (Color c, String label) = switch (ph) {
-      'open'     => (Brand.green,              t('Open', 'مفتوحة')),
-      'live'     => (const Color(0xFFFF5C5C),   t('Live', 'شغالة')),
-      _          => (Colors.white54,           t('Finished', 'خلصت')),
+      'open'     => (Brand.green,              AppLang.tr('fantasy.fancy_page.open', 'Open', 'مفتوحة')),
+      'live'     => (const Color(0xFFFF5C5C),   AppLang.tr('fantasy.fancy_page.live', 'Live', 'شغالة')),
+      _          => (Colors.white54,           AppLang.tr('fantasy.fancy_page.finished', 'Finished', 'خلصت')),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -1843,9 +1838,8 @@ class _FancyPageState extends State<FancyPage> {
 
   Widget _liveCard() => _statusCard(
     icon: Icons.lock_rounded, color: const Color(0xFFFF5C5C),
-    title: t('Teams are locked — matches are on', 'التشكيلات اتقفلت — الماتشات شغالة'),
-    body: t('Points are added after the matches. Check your rank when the round finishes.',
-            'النقط بتتحسب بعد الماتشات. شوف ترتيبك لما الجولة تخلص.'),
+    title: AppLang.tr('fantasy.fancy_page.teams_are_locked_matches', 'Teams are locked — matches are on', 'التشكيلات اتقفلت — الماتشات شغالة'),
+    body: AppLang.tr('fantasy.fancy_page.points_are_added_after', 'Points are added after the matches. Check your rank when the round finishes.', 'النقط بتتحسب بعد الماتشات. شوف ترتيبك لما الجولة تخلص.'),
   );
 
   Widget _finishedCard() {
@@ -1853,20 +1847,19 @@ class _FancyPageState extends State<FancyPage> {
     Widget? extra;
     if (r != null && r['rank'] != null) {
       extra = Row(children: [
-        _miniStat(t('Your rank', 'ترتيبك'), '#${r['rank']}'),
+        _miniStat(AppLang.tr('fantasy.fancy_page.your_rank', 'Your rank', 'ترتيبك'), '#${r['rank']}'),
         const SizedBox(width: 8),
-        _miniStat(t('Your points', 'نقطك'), '${(r['total_points'] as num?)?.toStringAsFixed(0) ?? '0'}'),
+        _miniStat(AppLang.tr('fantasy.fancy_page.your_points', 'Your points', 'نقطك'), '${(r['total_points'] as num?)?.toStringAsFixed(0) ?? '0'}'),
         const SizedBox(width: 8),
-        _miniStat(t('Players', 'اللاعبين'), '${r['total_players'] ?? '-'}'),
+        _miniStat(AppLang.tr('fantasy.fancy_page.players', 'Players', 'اللاعبين'), '${r['total_players'] ?? '-'}'),
       ]);
     }
     return _statusCard(
       icon: Icons.flag_rounded, color: Colors.white70,
-      title: t('This round is over', 'الجولة دي خلصت'),
+      title: AppLang.tr('fantasy.fancy_page.this_round_is_over', 'This round is over', 'الجولة دي خلصت'),
       body: r == null
-          ? t('The next round will appear here once it opens.', 'الجولة الجاية هتظهر هنا أول ما تتفتح.')
-          : t('Here is how you did. The next round will appear here once it opens.',
-              'دي نتيجتك. الجولة الجاية هتظهر هنا أول ما تتفتح.'),
+          ? AppLang.tr('fantasy.fancy_page.the_next_round_will', 'The next round will appear here once it opens.', 'الجولة الجاية هتظهر هنا أول ما تتفتح.')
+          : AppLang.tr('fantasy.fancy_page.here_is_how_you', 'Here is how you did. The next round will appear here once it opens.', 'دي نتيجتك. الجولة الجاية هتظهر هنا أول ما تتفتح.'),
       extra: extra,
     );
   }
@@ -1897,7 +1890,7 @@ class _FancyPageState extends State<FancyPage> {
         Row(children: [
           const Icon(Icons.emoji_events_rounded, color: Color(0xFFFFB300), size: 20),
           const SizedBox(width: 8),
-          Text(t('Prizes', 'الجوايز'), style: const TextStyle(color: Colors.white,
+          Text(AppLang.tr('fantasy.fancy_page.prizes_2', 'Prizes', 'الجوايز'), style: const TextStyle(color: Colors.white,
               fontSize: 15, fontWeight: FontWeight.w900)),
         ]),
         const SizedBox(height: 8),
@@ -1922,7 +1915,7 @@ class _FancyPageState extends State<FancyPage> {
     final other = arena == 'EGYPT' ? 'WORLD' : 'EGYPT';
     final otherEvent = other == 'EGYPT' ? _localEvent : _worldEvent;
     if (otherEvent == null) return const SizedBox(height: 4);
-    final name = other == 'EGYPT' ? t('Egypt', 'مصر') : t('World', 'عالمي');
+    final name = other == 'EGYPT' ? AppLang.tr('fantasy.fancy_page.egypt_2', 'Egypt', 'مصر') : AppLang.tr('fantasy.fancy_page.world_2', 'World', 'عالمي');
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: InkWell(
@@ -1935,7 +1928,7 @@ class _FancyPageState extends State<FancyPage> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.swap_horiz, color: Brand.green, size: 16),
             const SizedBox(width: 6),
-            Text(t('Switch to $name', 'التحويل لـ $name'),
+            Text(AppLang.tr('fantasy.fancy_page.switch_to', 'Switch to {name}', 'التحويل لـ {name}', {'name': name}),
                 style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
           ]),
         ),
@@ -1980,17 +1973,17 @@ class _FancyPageState extends State<FancyPage> {
           Icon(closed ? Icons.lock_rounded : Icons.timer_outlined,
               color: closed ? const Color(0xFFFF5C5C) : Brand.green, size: 18),
           const SizedBox(width: 6),
-          Text(closed ? t('Team selection closed', 'اختيار الفريق اتقفل')
-                      : t('Team selection closes in', 'اختيار الفريق بيتقفل بعد'),
+          Text(closed ? AppLang.tr('fantasy.fancy_page.team_selection_closed', 'Team selection closed', 'اختيار الفريق اتقفل')
+                      : AppLang.tr('fantasy.fancy_page.team_selection_closes_in', 'Team selection closes in', 'اختيار الفريق بيتقفل بعد'),
               style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
         ]),
         if (!closed) ...[
           const SizedBox(height: 10),
           Row(children: [
-            if (d > 0) box('$d', d == 1 ? t('DAY', 'يوم') : t('DAYS', 'أيام')),
-            box(pad(h), t('HRS', 'ساعة')),
-            box(pad(m), t('MIN', 'دقيقة')),
-            box(pad(s), t('SEC', 'ثانية')),
+            if (d > 0) box('$d', d == 1 ? AppLang.tr('fantasy.fancy_page.day', 'DAY', 'يوم') : AppLang.tr('fantasy.fancy_page.days', 'DAYS', 'أيام')),
+            box(pad(h), AppLang.tr('fantasy.fancy_page.hrs', 'HRS', 'ساعة')),
+            box(pad(m), AppLang.tr('fantasy.fancy_page.min', 'MIN', 'دقيقة')),
+            box(pad(s), AppLang.tr('fantasy.fancy_page.sec', 'SEC', 'ثانية')),
           ]),
         ],
         const SizedBox(height: 8),
@@ -2003,7 +1996,7 @@ class _FancyPageState extends State<FancyPage> {
   String _fmtTime(DateTime dt) {
     final h    = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final m    = dt.minute.toString().padLeft(2,'0');
-    final ampm = dt.hour >= 12 ? (isArabic ? 'م' : 'PM') : (isArabic ? 'ص' : 'AM');
+    final ampm = dt.hour >= 12 ? (AppLang.tr('fantasy.fancy_page.pm', 'PM', 'م')) : (AppLang.tr('fantasy.fancy_page.am', 'AM', 'ص'));
     return '$h:$m $ampm';
   }
 
@@ -2045,7 +2038,7 @@ class _FancyPageState extends State<FancyPage> {
         else
           const Text('VS', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        Text(match.finished ? t('Full time', 'انتهت') : (started ? t('Result soon', 'النتيجة قريب') : _fmtTime(match.kickoffAt)),
+        Text(match.finished ? AppLang.tr('fantasy.fancy_page.full_time', 'Full time', 'انتهت') : (started ? AppLang.tr('fantasy.fancy_page.result_soon', 'Result soon', 'النتيجة قريب') : _fmtTime(match.kickoffAt)),
           style: TextStyle(color: match.finished ? muted : sage, fontSize: 10, fontWeight: FontWeight.bold)),
       ])),
       Expanded(child: _teamWidget(isArabic ? match.awayNameAr : match.awayNameEn, match.awayLogoUrl, false, match.awayNameEn)),
@@ -2064,7 +2057,7 @@ class _FancyPageState extends State<FancyPage> {
     Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
       style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
     const SizedBox(height: 2),
-    Text(home ? t('HOME','هوم') : t('AWAY','أواي'), style: const TextStyle(color: muted, fontSize: 9, letterSpacing: 1)),
+    Text(home ? AppLang.tr('fantasy.fancy_page.home', 'HOME', 'هوم') : AppLang.tr('fantasy.fancy_page.away', 'AWAY', 'أواي'), style: const TextStyle(color: muted, fontSize: 9, letterSpacing: 1)),
   ]);
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -2083,9 +2076,9 @@ class _FancyPageState extends State<FancyPage> {
             onBack: () => setState(() { step = 1; saved = false; })),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(child: _statCard(Icons.account_balance_wallet_outlined, t('REMAINING','المتبقي'), _fmtBudget(remaining))),
+            Expanded(child: _statCard(Icons.account_balance_wallet_outlined, AppLang.tr('fantasy.fancy_page.remaining', 'REMAINING', 'المتبقي'), _fmtBudget(remaining))),
             const SizedBox(width: 8),
-            Expanded(child: _statCard(Icons.people_alt_outlined, t('SELECTED','المختارون'), '$selectedCount / 11')),
+            Expanded(child: _statCard(Icons.people_alt_outlined, AppLang.tr('fantasy.fancy_page.selected', 'SELECTED', 'المختارون'), '$selectedCount / 11')),
           ]),
           const SizedBox(height: 8),
           Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -2093,7 +2086,7 @@ class _FancyPageState extends State<FancyPage> {
               border: Border.all(color: deadlinePassed ? Colors.red.withOpacity(0.4) : line)),
             child: Row(children: [
               Icon(Icons.timer, color: deadlinePassed ? Colors.red : sage, size: 16), const SizedBox(width: 8),
-              Text(t('Deadline in','الديدلاين بعد'), style: const TextStyle(color: muted, fontSize: 11)),
+              Text(AppLang.tr('fantasy.fancy_page.deadline_in', 'Deadline in', 'الديدلاين بعد'), style: const TextStyle(color: muted, fontSize: 11)),
               const SizedBox(width: 6),
               Text(countdownText, style: TextStyle(color: deadlinePassed ? Colors.red : Colors.white,
                 fontSize: 13, fontWeight: FontWeight.w900)),
@@ -2105,7 +2098,7 @@ class _FancyPageState extends State<FancyPage> {
               style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white, elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-              child: FittedBox(child: Text(t('👥 All players', '👥 كل اللاعيبة'),
+              child: FittedBox(child: Text(AppLang.tr('fantasy.fancy_page.all_players', '👥 All players', '👥 كل اللاعيبة'),
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5)))))),
             const SizedBox(width: 8),
             Expanded(child: SizedBox(height: 42, child: OutlinedButton.icon(
@@ -2113,7 +2106,7 @@ class _FancyPageState extends State<FancyPage> {
               style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: line),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
               icon: _playersLoading ? const SizedBox(width:14, height:14, child: CircularProgressIndicator(color: muted, strokeWidth: 2)) : const Icon(Icons.auto_fix_high, size: 16),
-              label: FittedBox(child: Text(t('AUTO','تلقائي'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 0.6)))))),
+              label: FittedBox(child: Text(AppLang.tr('fantasy.fancy_page.auto', 'AUTO', 'تلقائي'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 0.6)))))),
             const SizedBox(width: 8),
             Expanded(child: SizedBox(height: 42, child: DropdownButtonHideUnderline(child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -2136,7 +2129,7 @@ class _FancyPageState extends State<FancyPage> {
               elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             child: _saving
               ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
-              : Text(deadlinePassed ? t('DEADLINE PASSED','انتهى الديدلاين') : t('SAVE TEAM','حفظ الفريق'),
+              : Text(deadlinePassed ? AppLang.tr('fantasy.fancy_page.deadline_passed_2', 'DEADLINE PASSED', 'انتهى الديدلاين') : AppLang.tr('fantasy.fancy_page.save_team', 'SAVE TEAM', 'حفظ الفريق'),
                   style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.8))))),
       ]);
     });
@@ -2155,8 +2148,7 @@ class _FancyPageState extends State<FancyPage> {
         const Icon(Icons.touch_app, color: Brand.green, size: 18),
         const SizedBox(width: 8),
         Expanded(child: Text(
-          t('Tap any empty spot to pick a player — or use AUTO PICK.',
-            'دوس على أي مكان فاضي عشان تختار لاعب، أو استخدم التعبئة التلقائي.'),
+          AppLang.tr('fantasy.fancy_page.tap_any_empty_spot', 'Tap any empty spot to pick a player — or use AUTO PICK.', 'دوس على أي مكان فاضي عشان تختار لاعب، أو استخدم التعبئة التلقائي.'),
           style: const TextStyle(color: Colors.white, fontSize: 12.5, height: 1.35))),
         IconButton(
           onPressed: _dismissPitchTip,
@@ -2196,18 +2188,18 @@ class _FancyPageState extends State<FancyPage> {
               const Icon(Icons.lock_rounded, color: Colors.white70, size: 18), const SizedBox(width: 8),
               Expanded(child: Text(
                 phaseOf(currentEvent) == 'finished'
-                  ? t('Round finished · your final team', 'الجولة خلصت · دي تشكيلتك النهائية')
-                  : t('Team locked · results Thursday 9 PM', 'التشكيلة اتقفلت · النتايج الخميس 9 بالليل'),
+                  ? AppLang.tr('fantasy.fancy_page.round_finished_your_final', 'Round finished · your final team', 'الجولة خلصت · دي تشكيلتك النهائية')
+                  : AppLang.tr('fantasy.fancy_page.team_locked_results_thursday', 'Team locked · results Thursday 9 PM', 'التشكيلة اتقفلت · النتايج الخميس 9 بالليل'),
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5))),
             ]))
         else
           // launch (owner 27 Nov): one slim line — saved ✓ · tie rule (ⓘ) · small Edit pill — so the pitch gets the space
           Row(children: [
             const Icon(Icons.check_circle_rounded, color: Color(0xFF4CAF50), size: 18), const SizedBox(width: 6),
-            Text(t('Team saved', 'الفريق متسجل'), style: const TextStyle(color: Color(0xFF4CAF50), fontWeight: FontWeight.w800, fontSize: 13)),
+            Text(AppLang.tr('fantasy.fancy_page.team_saved_2', 'Team saved', 'الفريق متسجل'), style: const TextStyle(color: Color(0xFF4CAF50), fontWeight: FontWeight.w800, fontSize: 13)),
             const SizedBox(width: 4),
             IconButton(onPressed: () => showTieBreakSheet(context, isArabic, period: 'round', draft: isDraft),
-              tooltip: t('If you tie on points', 'لو اتعادلت في النقط'),
+              tooltip: AppLang.tr('fantasy.fancy_page.if_you_tie_on', 'If you tie on points', 'لو اتعادلت في النقط'),
               icon: const Icon(Icons.balance_rounded, color: Colors.white38, size: 17),
               visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 32, minHeight: 32)),
             const Spacer(),
@@ -2216,7 +2208,7 @@ class _FancyPageState extends State<FancyPage> {
                 decoration: BoxDecoration(color: surface2, borderRadius: BorderRadius.circular(20), border: Border.all(color: line)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.edit_rounded, color: Colors.white70, size: 14), const SizedBox(width: 5),
-                  Text(t('Edit', 'تعديل'), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                  Text(AppLang.tr('fantasy.fancy_page.edit', 'Edit', 'تعديل'), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
                 ])))),
           ]),
         if (isDraft && _predMatches.isNotEmpty) ...[const SizedBox(height: 8), this.d7MyPredStrip()],
@@ -2431,7 +2423,7 @@ class _FancyPageState extends State<FancyPage> {
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Icon(Icons.star, color: captainColor, size: 14),
                   const SizedBox(width: 4),
-                  Text(t('Captain','كابتن'), style: const TextStyle(color: captainColor, fontSize: 12, fontWeight: FontWeight.w900)),
+                  Text(AppLang.tr('fantasy.fancy_page.captain_2', 'Captain', 'كابتن'), style: const TextStyle(color: captainColor, fontSize: 12, fontWeight: FontWeight.w900)),
                 ])),
               Padding(padding: const EdgeInsets.fromLTRB(20, 14, 20, 20), child:
                 Column(children: [
@@ -2475,7 +2467,7 @@ class _FancyPageState extends State<FancyPage> {
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     const Icon(Icons.star, color: captainColor, size: 14),
                     const SizedBox(width: 4),
-                    Text(t('Captain','كابتن'), style: const TextStyle(color: captainColor, fontSize: 12, fontWeight: FontWeight.w900)),
+                    Text(AppLang.tr('fantasy.fancy_page.captain_2', 'Captain', 'كابتن'), style: const TextStyle(color: captainColor, fontSize: 12, fontWeight: FontWeight.w900)),
                   ])),
                 // ── info ──
                 Padding(padding: const EdgeInsets.fromLTRB(20, 14, 20, 20), child:
@@ -2494,7 +2486,7 @@ class _FancyPageState extends State<FancyPage> {
                         style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: line),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                         icon: const Icon(Icons.swap_horiz, size: 18),
-                        label: Text(t('Swap','بدّل'), style: const TextStyle(fontWeight: FontWeight.w700))))),
+                        label: Text(AppLang.tr('fantasy.fancy_page.swap', 'Swap', 'بدّل'), style: const TextStyle(fontWeight: FontWeight.w700))))),
                       if (!needCV) ...[const SizedBox(width: 10),
                       Expanded(child: SizedBox(height: 46, child: ElevatedButton.icon(
                         onPressed: () { setState(() { captain = isCap ? null : player; saved = false; }); Navigator.pop(dctx); },
@@ -2503,7 +2495,7 @@ class _FancyPageState extends State<FancyPage> {
                           foregroundColor: isCap ? Colors.black : Colors.white, elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                         icon: const Icon(Icons.star, size: 18),
-                        label: Text(isCap ? t('Remove C','شيل C') : t('Captain','كابتن'),
+                        label: Text(isCap ? AppLang.tr('fantasy.fancy_page.remove_c', 'Remove C', 'شيل C') : AppLang.tr('fantasy.fancy_page.captain_2', 'Captain', 'كابتن'),
                           style: const TextStyle(fontWeight: FontWeight.w700)))))],
                     ]),
                     if (needCV) ...[const SizedBox(height: 10), _cvButtons(player, () => Navigator.pop(dctx))],
@@ -2514,7 +2506,7 @@ class _FancyPageState extends State<FancyPage> {
                         style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: line),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                         icon: const Icon(Icons.bar_chart_rounded, size: 18),
-                        label: Text(t('Details','تفاصيل'), style: const TextStyle(fontWeight: FontWeight.w700)))),
+                        label: Text(AppLang.tr('fantasy.fancy_page.details', 'Details', 'تفاصيل'), style: const TextStyle(fontWeight: FontWeight.w700)))),
                     ],
                     const SizedBox(height: 10),
                     SizedBox(width: double.infinity, height: 46, child: OutlinedButton.icon(
@@ -2525,7 +2517,7 @@ class _FancyPageState extends State<FancyPage> {
                       style: OutlinedButton.styleFrom(foregroundColor: Colors.red, side: const BorderSide(color: Colors.red),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                       icon: const Icon(Icons.remove_circle_outline, size: 18),
-                      label: Text(t('Remove','شيل'), style: const TextStyle(fontWeight: FontWeight.w700)))),
+                      label: Text(AppLang.tr('fantasy.fancy_page.remove_2', 'Remove', 'شيل'), style: const TextStyle(fontWeight: FontWeight.w700)))),
                   ])),
               ])),
             Positioned(top: -14, right: -14, child: GestureDetector(onTap: () => Navigator.pop(dctx),
@@ -2558,13 +2550,13 @@ class _FancyPageState extends State<FancyPage> {
               child: Text('• $l', style: const TextStyle(color: Color(0xFFD4D4D4), fontSize: 13.5, height: 1.45)))),
             const SizedBox(height: 14),
             Row(children: [
-              TextButton(onPressed: skipTour, child: Text(t('SKIP','تخطي'), style: const TextStyle(color: muted, fontSize: 12))),
+              TextButton(onPressed: skipTour, child: Text(AppLang.tr('fantasy.fancy_page.skip', 'SKIP', 'تخطي'), style: const TextStyle(color: muted, fontSize: 12))),
               const Spacer(),
               SizedBox(height: 42, child: ElevatedButton(onPressed: nextTour,
                 style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white, elevation: 0,
                   padding: const EdgeInsets.symmetric(horizontal: 26),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
-                child: Text(isLast ? t('GOT IT','فهمت') : t('NEXT','التالي'),
+                child: Text(isLast ? AppLang.tr('fantasy.fancy_page.got_it', 'GOT IT', 'فهمت') : AppLang.tr('fantasy.fancy_page.next', 'NEXT', 'التالي'),
                   style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.6)))),
             ]),
           ])))),
@@ -2619,7 +2611,7 @@ class _FancyPageState extends State<FancyPage> {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text(arena == 'EGYPT' ? '🇪🇬' : '🌍', style: const TextStyle(fontSize: 14)),
           const SizedBox(width: 6),
-          Text(arena == 'EGYPT' ? t('Egypt', 'مصر') : t('World', 'عالمي'),
+          Text(arena == 'EGYPT' ? AppLang.tr('fantasy.fancy_page.egypt_2', 'Egypt', 'مصر') : AppLang.tr('fantasy.fancy_page.world_2', 'World', 'عالمي'),
             style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
           const SizedBox(width: 6),
           const Icon(Icons.swap_horiz_rounded, color: Brand.green, size: 16),
@@ -2650,14 +2642,12 @@ class _FantasyShellState extends State<FantasyShell> {
   _FancyPageState? get _team => _teamKey.currentState is _FancyPageState ? _teamKey.currentState as _FancyPageState : null;
   /// compact round bar: "Current GW" + arena in the top bar while inside an arena
   bool get _gwBar => _FancyPageState._lobbyCompact && _inArena && _team != null;
-  bool isArabic = AppLang.isArabic;   // لغة التطبيق
+  /// LANGUAGE (owner 4 Dec): اللغة بتتقري من AppLang كل build (كانت نسخة وقت الفتح → السويتش ما كانش بيقلب الفانتازي)
+  bool get isArabic => AppLang.isArabic;
 
-  /// عربي ⇄ English: بيتطبّق على كل صفحات الفانتازي وبيتحفظ كآخر اختيار
+  /// عربي ⇄ English: بيقلب التطبيق كله (AppLang.set بيعيد بناء كل الصفحات)
   void _toggleLanguage() {
-    setState(() => isArabic = !isArabic);
-    final lang = isArabic ? 'ar' : 'en';
-    AppLang.set(lang);
-    LocalStore.setLang(lang);
+    AppLang.set(isArabic ? 'en' : 'ar');
   }
   String t(String en, String ar) => isArabic ? ar : en;
 
@@ -2774,7 +2764,7 @@ class _FantasyShellState extends State<FantasyShell> {
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const Text('BDGR', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
             const SizedBox(width: 8),
-            Text(isArabic ? 'فانتازي' : 'FANTASY', style: const TextStyle(color: brandRed, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
+            Text(AppLang.tr('fantasy.fantasy_shell.fantasy', 'FANTASY', 'فانتازي'), style: const TextStyle(color: brandRed, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
           ]),
           const Spacer(),
           // icon
@@ -2807,12 +2797,12 @@ class _FantasyShellState extends State<FantasyShell> {
                 if (isLast) { _finishOnboarding(); }
                 else { setState(() => _onboardPage++); }
               },
-              child: Text(isLast ? (isArabic ? 'ابدأ دلوقتي 🚀' : 'Get Started 🚀') : (isArabic ? 'التالي' : 'Next'),
+              child: Text(isLast ? (AppLang.tr('fantasy.fantasy_shell.get_started', 'Get Started 🚀', 'ابدأ دلوقتي 🚀')) : (AppLang.tr('fantasy.fantasy_shell.next', 'Next', 'التالي')),
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white)))),
           const SizedBox(height: 12),
           TextButton(
             onPressed: _finishOnboarding,
-            child: Text(isArabic ? 'تخطى' : 'Skip',
+            child: Text(AppLang.tr('fantasy.fantasy_shell.skip', 'Skip', 'تخطى'),
               style: const TextStyle(color: muted, fontSize: 14))),
           SizedBox(height: bottomInset + 8),
         ])));
@@ -2845,7 +2835,7 @@ class _FantasyShellState extends State<FantasyShell> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const CircularProgressIndicator(color: brandRed),
           const SizedBox(height: 16),
-          Text(isArabic ? 'جاري التحميل…' : 'Loading…', style: const TextStyle(color: muted)),
+          Text(AppLang.tr('fantasy.fantasy_shell.loading', 'Loading…', 'جاري التحميل…'), style: const TextStyle(color: muted)),
         ])));
     }
 
@@ -2879,9 +2869,9 @@ class _FantasyShellState extends State<FantasyShell> {
             const SizedBox(width: 10),
             Expanded(child: _gwBar
               ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(isArabic ? 'الجولة الحالية' : 'Current GW', maxLines: 1, overflow: TextOverflow.ellipsis,
+                  Text(AppLang.tr('fantasy.fantasy_shell.current_gw', 'Current GW', 'الجولة الحالية'), maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900, height: 1.1)),
-                  Text(_team?.arena == 'EGYPT' ? (isArabic ? 'محلي' : 'EGYPT') : (isArabic ? 'دولي' : 'WORLD'),
+                  Text(_team?.arena == 'EGYPT' ? (AppLang.tr('fantasy.fantasy_shell.egypt', 'EGYPT', 'محلي')) : (AppLang.tr('fantasy.fantasy_shell.world', 'WORLD', 'دولي')),
                     style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2)),
                 ])
               : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -3035,11 +3025,11 @@ class _FantasyBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (Icons.home_outlined, t('Home', 'الرئيسية')),
-      (Icons.emoji_events_outlined, t('Rank', 'الترتيب')),
-      (Icons.sports_soccer, t('My Team', 'فريقي')),
-      (Icons.shield_outlined, t('Leagues', 'الليجات')),
-      (Icons.bar_chart_rounded, t('Stats', 'إحصائيات')),
+      (Icons.home_outlined, AppLang.tr('fantasy.fantasy_bottom_nav.home', 'Home', 'الرئيسية')),
+      (Icons.emoji_events_outlined, AppLang.tr('fantasy.fantasy_bottom_nav.rank', 'Rank', 'الترتيب')),
+      (Icons.sports_soccer, AppLang.tr('fantasy.fantasy_bottom_nav.my_team', 'My Team', 'فريقي')),
+      (Icons.shield_outlined, AppLang.tr('fantasy.fantasy_bottom_nav.leagues', 'Leagues', 'الليجات')),
+      (Icons.bar_chart_rounded, AppLang.tr('fantasy.fantasy_bottom_nav.stats', 'Stats', 'إحصائيات')),
     ];
     return Container(
       decoration: BoxDecoration(
@@ -3196,7 +3186,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
 
   Future<void> _load() async {
     final round = _currentRound;
-    if (round == null) { setState(() => _error = t('No rounds yet.','مفيش جولات لحد دلوقتي.')); return; }
+    if (round == null) { setState(() => _error = AppLang.tr('fantasy.leaderboard_tab.no_rounds_yet', 'No rounds yet.', 'مفيش جولات لحد دلوقتي.')); return; }
     final token = ++_loadToken; // capture before any await
     setState(() { _loading = true; _error = null; });
     try {
@@ -3227,7 +3217,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
   @override
   Widget build(BuildContext context) {
     if (_loadingRounds) return const Center(child: CircularProgressIndicator(color: brandRed));
-    if (_rounds.isEmpty) return Center(child: Text(t('No finished rounds yet.','مفيش جولات خلصت لحد دلوقتي.'), style: const TextStyle(color: muted)));
+    if (_rounds.isEmpty) return Center(child: Text(AppLang.tr('fantasy.leaderboard_tab.no_finished_rounds_yet', 'No finished rounds yet.', 'مفيش جولات خلصت لحد دلوقتي.'), style: const TextStyle(color: muted)));
 
     Widget content;
     if (_loading && _entries.isEmpty) {
@@ -3237,10 +3227,10 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
         Text(_error!, style: const TextStyle(color: muted), textAlign: TextAlign.center),
         const SizedBox(height: 12),
         ElevatedButton(onPressed: _load, style: ElevatedButton.styleFrom(backgroundColor: brandRed),
-          child: Text(t('Retry','إعادة'))),
+          child: Text(AppLang.tr('fantasy.leaderboard_tab.retry', 'Retry', 'إعادة'))),
       ])));
     } else if (_entries.isEmpty) {
-      content = SizedBox(height: 320, child: Center(child: Text(t('No results yet.','مفيش نتائج لحد دلوقتي.'),
+      content = SizedBox(height: 320, child: Center(child: Text(AppLang.tr('fantasy.leaderboard_tab.no_results_yet', 'No results yet.', 'مفيش نتائج لحد دلوقتي.'),
         style: const TextStyle(color: muted))));
     } else {
       content = _buildPodium(_entries.take(3).toList());
@@ -3249,7 +3239,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(t('LEADERBOARD','الترتيب'), textAlign: TextAlign.center,
+        Text(AppLang.tr('fantasy.leaderboard_tab.leaderboard', 'LEADERBOARD', 'الترتيب'), textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 0.5)),
         const SizedBox(height: 8),
         _roundSwitcher(),
@@ -3265,7 +3255,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
             GestureDetector(onTap: _resetFilter, child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(color: surface2, borderRadius: BorderRadius.circular(8), border: Border.all(color: line)),
-              child: Text(t('Reset','مسح'), style: const TextStyle(color: muted, fontSize: 12)),
+              child: Text(AppLang.tr('fantasy.leaderboard_tab.reset', 'Reset', 'مسح'), style: const TextStyle(color: muted, fontSize: 12)),
             )),
           ],
         ]),
@@ -3280,7 +3270,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
     final canOlder = _selectedRoundIdx < _rounds.length - 1;
     final canNewer = _selectedRoundIdx > 0;
     final label    = _selectedRoundIdx == 0
-        ? t('Last week','الأسبوع اللي فات')
+        ? AppLang.tr('fantasy.leaderboard_tab.last_week', 'Last week', 'الأسبوع اللي فات')
         : (widget.isArabic ? r.nameAr : r.nameEn);
     return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
       _arrowBtn(Icons.chevron_left, canOlder ? () => _selectRound(_selectedRoundIdx + 1) : null),
@@ -3308,7 +3298,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
 
   Widget _govDropdown() {
     return _dropdown(
-      hint: t('All Egypt','كل مصر'),
+      hint: AppLang.tr('fantasy.leaderboard_tab.all_egypt', 'All Egypt', 'كل مصر'),
       value: _selGov,
       items: [
         if (_myGov != null) DropdownMenuItem(value: _myGov, child: Text('⭐ ${_myGov!}', overflow: TextOverflow.ellipsis)),
@@ -3323,7 +3313,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
         ? _cityList.where((c) => true).toList() // in future filter by gov
         : _cityList;
     return _dropdown(
-      hint: t('All Cities','كل الأحياء'),
+      hint: AppLang.tr('fantasy.leaderboard_tab.all_cities', 'All Cities', 'كل الأحياء'),
       value: _selCity,
       items: [
         if (_myCity != null) DropdownMenuItem(value: _myCity, child: Text('⭐ ${_myCity!}', overflow: TextOverflow.ellipsis)),
@@ -3352,7 +3342,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
 
   // ─── Podium (shared widget, see _podiumView) ─────────────────────────────
   Widget _buildPodium(List<Map<String, dynamic>> top3) => _podiumView(top3,
-    youLabel: t('You','أنت'),
+    youLabel: AppLang.tr('fantasy.leaderboard_tab.you', 'You', 'أنت'),
     onTap: (e) {
       final userId = e['user_id'] as String?;
       if (userId == null) return;
@@ -3446,7 +3436,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
     // جيب بياناتي من الـ entries
     final _meList = _entries.where((e) => e['is_me'] == true);
     final myEntry = _meList.isEmpty ? null : _meList.first;
-    final myName  = (myEntry?['display_name'] as String?) ?? t('You','أنت');
+    final myName  = (myEntry?['display_name'] as String?) ?? AppLang.tr('fantasy.leaderboard_tab.you', 'You', 'أنت');
     final myAvatar = myEntry?['avatar_url'] as String?;
 
     // أول 3؟
@@ -3465,10 +3455,10 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
                 rank == 1
-                  ? t('You\'re #1! 🏆 Hero of the week!','أنت الأول! 🏆 بطل الجولة!')
-                  : t('You\'re in the top 3! 🎉','أنت من الثلاثة الأوائل! 🎉'),
+                  ? AppLang.tr('fantasy.leaderboard_tab.you_re_1_hero', 'You\'re #1! 🏆 Hero of the week!', 'أنت الأول! 🏆 بطل الجولة!')
+                  : AppLang.tr('fantasy.leaderboard_tab.you_re_in_the', 'You\'re in the top 3! 🎉', 'أنت من الثلاثة الأوائل! 🎉'),
                 style: TextStyle(color: captainColor, fontWeight: FontWeight.w900, fontSize: 13)),
-              Text('$pts ${t("pts","نقطة")} • ${t("of","من")} $total',
+              Text('$pts ${AppLang.tr('fantasy.leaderboard_tab.pts', 'pts', 'نقطة')} • ${AppLang.tr('fantasy.leaderboard_tab.of', 'of', 'من')} $total',
                 style: const TextStyle(color: muted, fontSize: 11)),
             ])),
           ])
@@ -3484,7 +3474,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
             // name
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(myName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
-              Text('$pts ${t("pts","نقطة")}', style: const TextStyle(color: muted, fontSize: 11)),
+              Text('$pts ${AppLang.tr('fantasy.leaderboard_tab.pts', 'pts', 'نقطة')}', style: const TextStyle(color: muted, fontSize: 11)),
             ])),
             // rank badge
             Container(
@@ -3493,7 +3483,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
                 borderRadius: BorderRadius.circular(10), border: Border.all(color: brandRed.withOpacity(0.4))),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text('#$rank', style: const TextStyle(color: brandRed, fontWeight: FontWeight.w900, fontSize: 16)),
-                Text(total != null ? t('of $total','من $total') : '',
+                Text(total != null ? AppLang.tr('fantasy.leaderboard_tab.of_2', 'of {total}', 'من {total}', {'total': total}) : '',
                   style: const TextStyle(color: muted, fontSize: 10)),
               ])),
           ]),
@@ -3544,8 +3534,8 @@ class _UserSquadPageState extends State<_UserSquadPage> {
       setState(() {
         _loading = false;
         _error = (e.toString().contains('deadline_not_passed') || e.toString().contains('not_yet'))
-            ? t('Squad visible after deadline.', 'التشكيلة بتظهر بعد الديدلاين.')
-            : t('Failed to load squad.', 'فشل تحميل التشكيلة.');
+            ? AppLang.tr('fantasy.user_squad_page.squad_visible_after_deadline', 'Squad visible after deadline.', 'التشكيلة بتظهر بعد الديدلاين.')
+            : AppLang.tr('fantasy.user_squad_page.failed_to_load_squad', 'Failed to load squad.', 'فشل تحميل التشكيلة.');
       });
     }
   }
@@ -3605,10 +3595,10 @@ class _UserSquadPageState extends State<_UserSquadPage> {
                     child: Text(_error!, style: const TextStyle(color: muted), textAlign: TextAlign.center)),
                   const SizedBox(height: 12),
                   ElevatedButton(onPressed: _load, style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white),
-                    child: Text(t('Retry','إعادة'))),
+                    child: Text(AppLang.tr('fantasy.user_squad_page.retry', 'Retry', 'إعادة'))),
                 ]))
               : _squad == null
-                ? Center(child: Text(t('No squad saved.','مفيش تشكيلة.'), style: const TextStyle(color: muted)))
+                ? Center(child: Text(AppLang.tr('fantasy.user_squad_page.no_squad_saved', 'No squad saved.', 'مفيش تشكيلة.'), style: const TextStyle(color: muted)))
                 : _buildPitch())),
         if (widget.draft && ((_squad?['subs'] as List?)?.isNotEmpty ?? false)) _benchLine(),
         if (_squad != null)
@@ -3621,7 +3611,7 @@ class _UserSquadPageState extends State<_UserSquadPage> {
             style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white, elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             icon: const Icon(Icons.person_outline, size: 19),
-            label: Text(t('GO TO PROFILE','روح للبروفايل'), style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.8))))),
+            label: Text(AppLang.tr('fantasy.user_squad_page.go_to_profile', 'GO TO PROFILE', 'روح للبروفايل'), style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.8))))),
       ])),
     );
   }
@@ -3675,7 +3665,7 @@ class _UserSquadPageState extends State<_UserSquadPage> {
               // الترتيب هو الرقم الكبير (أول حاجة العين بتشوفها)
               Text(widget.rank != null ? '#${widget.rank}' : '—', style: TextStyle(fontSize: 32, height: 1.1, fontWeight: FontWeight.w900,
                 color: Colors.white, shadows: [Shadow(color: Colors.black.withOpacity(0.35), blurRadius: 8)])),
-              Text(t('RANK','المركز'), style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+              Text(AppLang.tr('fantasy.user_squad_page.rank', 'RANK', 'المركز'), style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
             ])),
         ])),
         if (widget.points != null) Positioned(top: -10, right: -18, child: Container(
@@ -3683,7 +3673,7 @@ class _UserSquadPageState extends State<_UserSquadPage> {
           decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: color)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('${widget.points}', style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.w900, height: 1.1)),
-            Text(t('POINTS','نقطة'), style: const TextStyle(color: muted, fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: 1)),
+            Text(AppLang.tr('fantasy.user_squad_page.points', 'POINTS', 'نقطة'), style: const TextStyle(color: muted, fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: 1)),
           ]))),
       ]),
     ]);
@@ -3701,10 +3691,10 @@ class _UserSquadPageState extends State<_UserSquadPage> {
     final ins = [for (final x in (_squad!['subs_in'] as List? ?? const [])) Map<String, dynamic>.from(x as Map)];
     String label(Map<String, dynamic> b) => b['kind'] == 'GK' ? 'GK' : '${b['order']}';
     return Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('${t('Bench', 'الاحتياطي')}: ${subs.map((b) => '${label(b)} ${names['${b['player_id']}'] ?? ''}').join(' · ')}',
+      Text('${AppLang.tr('fantasy.user_squad_page.bench', 'Bench', 'الاحتياطي')}: ${subs.map((b) => '${label(b)} ${names['${b['player_id']}'] ?? ''}').join(' · ')}',
         maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
       for (final s in ins)
-        Text('⇄ ${names['${s['in']}'] ?? ''} ${t('in for', 'دخل مكان')} ${names['${s['out']}'] ?? ''}',
+        Text('⇄ ${names['${s['in']}'] ?? ''} ${AppLang.tr('fantasy.user_squad_page.in_for', 'in for', 'دخل مكان')} ${names['${s['out']}'] ?? ''}',
           style: const TextStyle(color: Brand.green, fontSize: 12, fontWeight: FontWeight.w700)),
     ]));
   }
@@ -3809,7 +3799,7 @@ class _UserSquadPageState extends State<_UserSquadPage> {
         SizedBox(height: 15, child: p == null ? null : Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
           decoration: BoxDecoration(color: (isCap || doubled) ? captainColor : Colors.white, borderRadius: BorderRadius.circular(4)),
-          child: Text('${pts ?? '—'} ${t('pts','ن')}',
+          child: Text('${pts ?? '—'} ${AppLang.tr('fantasy.user_squad_page.pts', 'pts', 'ن')}',
             style: const TextStyle(color: Colors.black, fontSize: 9, fontWeight: FontWeight.w900, height: 1.4)))),
       ]))));
     }));
@@ -4071,7 +4061,7 @@ class _UserSquadSheetState extends State<_UserSquadSheet> {
       setState(() {
         _loading = false;
         _error = e.toString().contains('deadline_not_passed')
-            ? t('Squad visible after deadline.', 'التشكيلة بتظهر بعد الديدلاين.')
+            ? AppLang.tr('fantasy.user_squad_sheet.squad_visible_after_deadline', 'Squad visible after deadline.', 'التشكيلة بتظهر بعد الديدلاين.')
             : e.toString();
       });
     }
@@ -4099,7 +4089,7 @@ class _UserSquadSheetState extends State<_UserSquadSheet> {
         if (_loading) const Expanded(child: Center(child: CircularProgressIndicator(color: brandRed)))
         else if (_error != null) Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(20),
           child: Text(_error!, style: const TextStyle(color: muted), textAlign: TextAlign.center))))
-        else if (_squad == null) Expanded(child: Center(child: Text(t('No squad saved.','مفيش تشكيلة.'), style: const TextStyle(color: muted))))
+        else if (_squad == null) Expanded(child: Center(child: Text(AppLang.tr('fantasy.user_squad_sheet.no_squad_saved', 'No squad saved.', 'مفيش تشكيلة.'), style: const TextStyle(color: muted))))
         else Expanded(child: _buildPitch()),
       ]),
     );
@@ -4235,7 +4225,7 @@ class _LeaguesTabState extends State<_LeaguesTab> {
       return true;
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${t("Failed","فشل")}: $e'), backgroundColor: surface2));
+        content: Text('${AppLang.tr('fantasy.leagues_tab.failed', 'Failed', 'فشل')}: $e'), backgroundColor: surface2));
       return false;
     } finally {
       _creating = false;
@@ -4253,7 +4243,7 @@ class _LeaguesTabState extends State<_LeaguesTab> {
       return true;
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${t("Failed","فشل")}: $e'), backgroundColor: surface2));
+        content: Text('${AppLang.tr('fantasy.leagues_tab.failed', 'Failed', 'فشل')}: $e'), backgroundColor: surface2));
       return false;
     } finally {
       _joining = false;
@@ -4350,7 +4340,7 @@ class _LeaguesTabState extends State<_LeaguesTab> {
 
   Widget _buildMembersTab() {
     if (_loadingMembers) return const Center(child: CircularProgressIndicator(color: brandRed));
-    if (_members.isEmpty) return Center(child: Text(t('No members yet.','مفيش أعضاء.'), style: const TextStyle(color: muted)));
+    if (_members.isEmpty) return Center(child: Text(AppLang.tr('fantasy.leagues_tab.no_members_yet', 'No members yet.', 'مفيش أعضاء.'), style: const TextStyle(color: muted)));
     final myId = _sb.auth.currentUser?.id;
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16,8,16,24),
@@ -4388,7 +4378,7 @@ class _LeaguesTabState extends State<_LeaguesTab> {
                 Row(children: [
                   Text(name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                   if (isMe) ...[const SizedBox(width: 6),
-                    Text(t('(You)','(أنت)'), style: const TextStyle(color: brandRed, fontSize: 11))],
+                    Text(AppLang.tr('fantasy.leagues_tab.you', '(You)', '(أنت)'), style: const TextStyle(color: brandRed, fontSize: 11))],
                 ]),
                 if (m['username'] != null)
                   Text('@${m['username']}', style: const TextStyle(color: muted, fontSize: 11)),
@@ -4402,13 +4392,13 @@ class _LeaguesTabState extends State<_LeaguesTab> {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.star, color: captainColor, size: 10),
                     const SizedBox(width: 3),
-                    Text(t('Owner','مؤسس'), style: const TextStyle(color: captainColor, fontSize: 10, fontWeight: FontWeight.w900)),
+                    Text(AppLang.tr('fantasy.leagues_tab.owner', 'Owner', 'مؤسس'), style: const TextStyle(color: captainColor, fontSize: 10, fontWeight: FontWeight.w900)),
                   ]))
               else
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: surface2, borderRadius: BorderRadius.circular(10), border: Border.all(color: line)),
-                  child: Text(t('Member','عضو'), style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
+                  child: Text(AppLang.tr('fantasy.leagues_tab.member', 'Member', 'عضو'), style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
             ]),
           ),
         );
@@ -4440,10 +4430,10 @@ class _LeaguesTabState extends State<_LeaguesTab> {
         .firstWhere((l) => l!['is_owner'] == true, orElse: () => null);
     return Column(children: [
       Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 12), child: Row(children: [
-        Expanded(child: Text(t('LEAGUES','الليجات'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
-        ElevatedButton(onPressed: _showCreateSheet, style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white, elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 12)), child: Text(t('+ Create','+ إنشاء'))),
+        Expanded(child: Text(AppLang.tr('fantasy.leagues_tab.leagues', 'LEAGUES', 'الليجات'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
+        ElevatedButton(onPressed: _showCreateSheet, style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white, elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 12)), child: Text(AppLang.tr('fantasy.leagues_tab.create', '+ Create', '+ إنشاء'))),
         const SizedBox(width: 8),
-        OutlinedButton(onPressed: _showJoinSheet, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: line), padding: const EdgeInsets.symmetric(horizontal: 12)), child: Text(t('Join','انضمام'))),
+        OutlinedButton(onPressed: _showJoinSheet, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: line), padding: const EdgeInsets.symmetric(horizontal: 12)), child: Text(AppLang.tr('fantasy.leagues_tab.join', 'Join', 'انضمام'))),
       ])),
       if (myLeague != null) Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -4456,7 +4446,7 @@ class _LeaguesTabState extends State<_LeaguesTab> {
             child: Row(children: [
               const Icon(Icons.shield, color: brandRed, size: 18),
               const SizedBox(width: 10),
-              Text(t('Go to my league','روح لليجي'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
+              Text(AppLang.tr('fantasy.leagues_tab.go_to_my_league', 'Go to my league', 'روح لليجي'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
               const SizedBox(width: 8),
               Expanded(child: Text(myLeague['name']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: muted, fontSize: 13))),
@@ -4469,7 +4459,7 @@ class _LeaguesTabState extends State<_LeaguesTab> {
       else if (_leagues.isEmpty) Expanded(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         const Icon(Icons.shield_outlined, color: muted, size: 48),
         const SizedBox(height: 10),
-        Text(t('No leagues yet.','مفيش ليجات لحد دلوقتي.'), style: const TextStyle(color: muted)),
+        Text(AppLang.tr('fantasy.leagues_tab.no_leagues_yet', 'No leagues yet.', 'مفيش ليجات لحد دلوقتي.'), style: const TextStyle(color: muted)),
       ])))
       else Expanded(child: ListView.builder(padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: _leagues.length, itemBuilder: (_, i) {
@@ -4487,7 +4477,7 @@ class _LeaguesTabState extends State<_LeaguesTab> {
                     decoration: BoxDecoration(color: surface2, borderRadius: BorderRadius.circular(6)),
                     child: Text(l['invite_code'] as String, style: const TextStyle(fontFamily: 'monospace', fontSize: 13, fontWeight: FontWeight.w900, color: captainColor, letterSpacing: 2))),
                   const SizedBox(width: 8),
-                  Text('${l['member_count']} ${t("members","عضو")}', style: const TextStyle(color: muted, fontSize: 12)),
+                  Text('${l['member_count']} ${AppLang.tr('fantasy.leagues_tab.members', 'members', 'عضو')}', style: const TextStyle(color: muted, fontSize: 12)),
                 ]),
               ])),
               const Icon(Icons.chevron_right, color: muted),
@@ -4508,11 +4498,11 @@ class _LeaguesTabState extends State<_LeaguesTab> {
     if (_loadingBoard) {
       board = const SizedBox(height: 300, child: Center(child: CircularProgressIndicator(color: brandRed)));
     } else if (_leagueBoard.isEmpty) {
-      board = SizedBox(height: 300, child: Center(child: Text(t('No results yet.','مفيش نتائج لحد دلوقتي.'),
+      board = SizedBox(height: 300, child: Center(child: Text(AppLang.tr('fantasy.leagues_tab.no_results_yet', 'No results yet.', 'مفيش نتائج لحد دلوقتي.'),
         style: const TextStyle(color: muted))));
     } else {
       board = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _podiumView(top3, youLabel: t('You','أنت'), onTap: (e) => _openMemberSquad(e, round!)),
+        _podiumView(top3, youLabel: AppLang.tr('fantasy.leagues_tab.you_2', 'You', 'أنت'), onTap: (e) => _openMemberSquad(e, round!)),
         const SizedBox(height: 18),
         ...rest.map((e) => _leaderRowW(e, onTap: () => _openMemberSquad(e, round!))),
         if (_hasMore) Padding(
@@ -4524,7 +4514,7 @@ class _LeaguesTabState extends State<_LeaguesTab> {
             },
             style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: line),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            child: Text(t('Show more','عرض المزيد'), style: const TextStyle(fontWeight: FontWeight.w800)))),
+            child: Text(AppLang.tr('fantasy.leagues_tab.show_more', 'Show more', 'عرض المزيد'), style: const TextStyle(fontWeight: FontWeight.w800)))),
         ),
       ]);
     }
@@ -4544,25 +4534,25 @@ class _LeaguesTabState extends State<_LeaguesTab> {
               fontWeight: FontWeight.w900, color: captainColor, letterSpacing: 2))),
       ])),
       Padding(padding: const EdgeInsets.fromLTRB(16,0,16,8),
-        child: Text('${_selectedLeague?['member_count'] ?? '—'} ${t("members","عضو")}',
+        child: Text('${_selectedLeague?['member_count'] ?? '—'} ${AppLang.tr('fantasy.leagues_tab.members', 'members', 'عضو')}',
           style: const TextStyle(color: muted, fontSize: 12))),
       // inner tabs
       Padding(padding: const EdgeInsets.fromLTRB(16,0,16,10), child:
         Row(children: [
-          _leagueTabBtn(0, t('Leaderboard','الترتيب'), Icons.emoji_events_outlined),
+          _leagueTabBtn(0, AppLang.tr('fantasy.leagues_tab.leaderboard', 'Leaderboard', 'الترتيب'), Icons.emoji_events_outlined),
           const SizedBox(width: 8),
-          _leagueTabBtn(1, t('Members','الأعضاء'), Icons.people_outline),
+          _leagueTabBtn(1, AppLang.tr('fantasy.leagues_tab.members_2', 'Members', 'الأعضاء'), Icons.people_outline),
         ])),
       if (_loadingStats) const Expanded(child: Center(child: CircularProgressIndicator(color: brandRed)))
       else if (_leagueInnerTab == 1) Expanded(child: _buildMembersTab())
-      else if (rounds.isEmpty) Expanded(child: Center(child: Text(t('No finished rounds yet.','مفيش جولات خلصت.'), style: const TextStyle(color: muted))))
+      else if (rounds.isEmpty) Expanded(child: Center(child: Text(AppLang.tr('fantasy.leagues_tab.no_finished_rounds_yet', 'No finished rounds yet.', 'مفيش جولات خلصت.'), style: const TextStyle(color: muted))))
       else Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        Text(t('LEADERBOARD','الترتيب'), textAlign: TextAlign.center,
+        Text(AppLang.tr('fantasy.leagues_tab.leaderboard_2', 'LEADERBOARD', 'الترتيب'), textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 0.5)),
         const SizedBox(height: 8),
         _roundSwitcherView(
           label: _leagueRoundIdx == 0
-              ? t('Last week','الأسبوع اللي فات')
+              ? AppLang.tr('fantasy.leagues_tab.last_week', 'Last week', 'الأسبوع اللي فات')
               : (widget.isArabic ? (round!['name_ar'] ?? '').toString() : (round!['name_en'] ?? '').toString()),
           onOlder: _leagueRoundIdx < rounds.length - 1 ? () => _selectLeagueRound(_leagueRoundIdx + 1) : null,
           onNewer: _leagueRoundIdx > 0 ? () => _selectLeagueRound(_leagueRoundIdx - 1) : null,
@@ -4585,7 +4575,7 @@ class _LeaguesTabState extends State<_LeaguesTab> {
                 });
                 setState(() {}); // rebuild to show/hide clear button
               },
-              decoration: InputDecoration.collapsed(hintText: t('Search by username','دوّر باليوزرنيم'),
+              decoration: InputDecoration.collapsed(hintText: AppLang.tr('fantasy.leagues_tab.search_by_username', 'Search by username', 'دوّر باليوزرنيم'),
                 hintStyle: const TextStyle(color: muted, fontSize: 13)))),
             if (_searchCtrl.text.isNotEmpty)
               GestureDetector(onTap: () {
@@ -4607,9 +4597,9 @@ class _LeaguesTabState extends State<_LeaguesTab> {
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
       child: Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(t('Create League','إنشاء ليج'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        Text(AppLang.tr('fantasy.leagues_tab.create_league', 'Create League', 'إنشاء ليج'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 14),
-        TextField(controller: _nameCtrl, enabled: !_creating, decoration: InputDecoration(hintText: t('League name','اسم الليج'),
+        TextField(controller: _nameCtrl, enabled: !_creating, decoration: InputDecoration(hintText: AppLang.tr('fantasy.leagues_tab.league_name', 'League name', 'اسم الليج'),
           filled: true, fillColor: surface2, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none))),
         const SizedBox(height: 12),
         SizedBox(width: double.infinity, height: 46, child: ElevatedButton(
@@ -4624,17 +4614,17 @@ class _LeaguesTabState extends State<_LeaguesTab> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
           child: _creating
             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-            : Text(t('Create','إنشاء'), style: const TextStyle(fontWeight: FontWeight.w900)))),
+            : Text(AppLang.tr('fantasy.leagues_tab.create_2', 'Create', 'إنشاء'), style: const TextStyle(fontWeight: FontWeight.w900)))),
       ])))));
 
   void _showJoinSheet() => showModalBottomSheet(context: context, backgroundColor: bg,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
       child: Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(t('Join League','انضم لليج'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        Text(AppLang.tr('fantasy.leagues_tab.join_league', 'Join League', 'انضم لليج'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
         const SizedBox(height: 14),
         TextField(controller: _codeCtrl, enabled: !_joining, textCapitalization: TextCapitalization.characters,
-          decoration: InputDecoration(hintText: t('Enter 6-letter code','ادخل الكود من 6 أحرف'),
+          decoration: InputDecoration(hintText: AppLang.tr('fantasy.leagues_tab.enter_6_letter_code', 'Enter 6-letter code', 'ادخل الكود من 6 أحرف'),
             filled: true, fillColor: surface2, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none))),
         const SizedBox(height: 12),
         SizedBox(width: double.infinity, height: 46, child: ElevatedButton(
@@ -4649,7 +4639,7 @@ class _LeaguesTabState extends State<_LeaguesTab> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
           child: _joining
             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-            : Text(t('Join','انضم'), style: const TextStyle(fontWeight: FontWeight.w900)))),
+            : Text(AppLang.tr('fantasy.leagues_tab.join_2', 'Join', 'انضم'), style: const TextStyle(fontWeight: FontWeight.w900)))),
       ])))));
 }
 
@@ -4803,7 +4793,7 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
               Expanded(child: Text(hint, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
               if (value != null) GestureDetector(
                 onTap: () { onChanged(null); Navigator.pop(context); },
-                child: Text(t('Clear','مسح'), style: const TextStyle(color: brandRed, fontWeight: FontWeight.w700))),
+                child: Text(AppLang.tr('fantasy.player_stats_tab.clear', 'Clear', 'مسح'), style: const TextStyle(color: brandRed, fontWeight: FontWeight.w700))),
             ])),
           Expanded(child: ListView.builder(
             itemCount: items.length,
@@ -4839,11 +4829,11 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(padding: const EdgeInsets.fromLTRB(16,14,16,10), child:
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          _statsTabBtn(_StatsTab.players, t('Players','لاعبين'), Icons.format_list_bulleted),
+          _statsTabBtn(_StatsTab.players, AppLang.tr('fantasy.player_stats_tab.players', 'Players', 'لاعبين'), Icons.format_list_bulleted),
           const SizedBox(width: 8),
-          _statsTabBtn(_StatsTab.charts, t('Charts','تشارتس'), Icons.bar_chart),
+          _statsTabBtn(_StatsTab.charts, AppLang.tr('fantasy.player_stats_tab.charts', 'Charts', 'تشارتس'), Icons.bar_chart),
           const SizedBox(width: 8),
-          _statsTabBtn(_StatsTab.community, t('Community','مجتمع'), Icons.people_outline),
+          _statsTabBtn(_StatsTab.community, AppLang.tr('fantasy.player_stats_tab.community', 'Community', 'مجتمع'), Icons.people_outline),
         ])),
       if (_innerTab == _StatsTab.charts)
         Expanded(child: _buildChartsTab())
@@ -4864,7 +4854,7 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
                 _searchDebounce = Timer(const Duration(milliseconds: 300), () { if (mounted) setState(() {}); });
               },
               decoration: InputDecoration.collapsed(
-                hintText: t('Search by name','دوّر باسم اللاعب'),
+                hintText: AppLang.tr('fantasy.player_stats_tab.search_by_name', 'Search by name', 'دوّر باسم اللاعب'),
                 hintStyle: const TextStyle(color: muted, fontSize: 13)))),
             if (_searchCtrl.text.isNotEmpty)
               GestureDetector(onTap: () { _searchCtrl.clear(); setState(() {}); },
@@ -4876,7 +4866,7 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
         Row(children: [
           // round
           Expanded(child: _dropdown(
-            value: _selectedEventId, hint: t('Round','الجولة'),
+            value: _selectedEventId, hint: AppLang.tr('fantasy.player_stats_tab.round', 'Round', 'الجولة'),
             items: roundIds, labels: roundLabels,
             active: true,
             onChanged: (v) {
@@ -4886,15 +4876,15 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
           const SizedBox(width: 6),
           // position
           Expanded(child: _dropdown(
-            value: _posFilter, hint: t('Position','المركز'),
-            items: [null, ..._positions], labels: [t('All','الكل'), ..._positions],
+            value: _posFilter, hint: AppLang.tr('fantasy.player_stats_tab.position', 'Position', 'المركز'),
+            items: [null, ..._positions], labels: [AppLang.tr('fantasy.player_stats_tab.all', 'All', 'الكل'), ..._positions],
             active: _posFilter != null,
             onChanged: (v) => setState(() => _posFilter = v))),
           const SizedBox(width: 6),
           // club
           Expanded(child: _dropdown(
-            value: _clubFilter, hint: t('Club','نادي'),
-            items: [null, ...clubs], labels: [t('All','الكل'), ...clubs],
+            value: _clubFilter, hint: AppLang.tr('fantasy.player_stats_tab.club', 'Club', 'نادي'),
+            items: [null, ...clubs], labels: [AppLang.tr('fantasy.player_stats_tab.all', 'All', 'الكل'), ...clubs],
             active: _clubFilter != null,
             onChanged: (v) => setState(() => _clubFilter = v))),
         ])),
@@ -4905,12 +4895,12 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
           decoration: BoxDecoration(color: surface2, borderRadius: BorderRadius.circular(10)),
           child: Row(children: [
             const SizedBox(width: 46),
-            Expanded(child: Text(t('Player','لاعب'), style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
+            Expanded(child: Text(AppLang.tr('fantasy.player_stats_tab.player', 'Player', 'لاعب'), style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
             SizedBox(width: 36, child: Text('MV€', textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
             SizedBox(width: 32, child: Text('Sel%', textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
             SizedBox(width: 32, child: Text('LGW', textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
-            SizedBox(width: 36, child: Text(t('Total','إجمالي'), textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
-            SizedBox(width: 32, child: Text(t('Avg','متوسط'), textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
+            SizedBox(width: 36, child: Text(AppLang.tr('fantasy.player_stats_tab.total', 'Total', 'إجمالي'), textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
+            SizedBox(width: 32, child: Text(AppLang.tr('fantasy.player_stats_tab.avg', 'Avg', 'متوسط'), textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700))),
           ]))),
       const SizedBox(height: 4),
       // list
@@ -4921,10 +4911,10 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
               Text(_error!, style: const TextStyle(color: muted), textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ElevatedButton(onPressed: _init, style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white),
-                child: Text(t('Retry','إعادة'))),
+                child: Text(AppLang.tr('fantasy.player_stats_tab.retry', 'Retry', 'إعادة'))),
             ]))
           : players.isEmpty
-            ? Center(child: Text(t('No players.','مفيش لاعبين.'), style: const TextStyle(color: muted)))
+            ? Center(child: Text(AppLang.tr('fantasy.player_stats_tab.no_players', 'No players.', 'مفيش لاعبين.'), style: const TextStyle(color: muted)))
             : ListView.builder(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 itemCount: players.length,
@@ -4954,12 +4944,12 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
   // ── Charts Tab ────────────────────────────────────────────────────────────
   Widget _buildChartsTab() {
     if (_loadingCharts) return const Center(child: CircularProgressIndicator(color: brandRed));
-    if (_playerCharts == null) return Center(child: Text(t('No data.','مفيش بيانات.'), style: const TextStyle(color: muted)));
+    if (_playerCharts == null) return Center(child: Text(AppLang.tr('fantasy.player_stats_tab.no_data', 'No data.', 'مفيش بيانات.'), style: const TextStyle(color: muted)));
     final mostSelected = (_playerCharts!['most_selected'] as List?) ?? [];
     final topScorers   = (_playerCharts!['top_scorers']   as List?) ?? [];
     return ListView(padding: const EdgeInsets.fromLTRB(16,8,16,24), children: [
       // Most Selected
-      Text(t('Most Selected Players','أكثر اللاعبين اختياراً'),
+      Text(AppLang.tr('fantasy.player_stats_tab.most_selected_players', 'Most Selected Players', 'أكثر اللاعبين اختياراً'),
         style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
       const SizedBox(height: 10),
       ...mostSelected.map((p) => _hBar(
@@ -4972,7 +4962,7 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
       )),
       const SizedBox(height: 20),
       // Top Scorers
-      Text(t('Top Scorers','أعلى سكورات'),
+      Text(AppLang.tr('fantasy.player_stats_tab.top_scorers', 'Top Scorers', 'أعلى سكورات'),
         style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
       const SizedBox(height: 10),
       ...(() {
@@ -4981,7 +4971,7 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
         return topScorers.map((u) => _hBar(
           label: u['display_name']?.toString() ?? '—',
           pct: ((u['total_points'] as num?)?.toDouble() ?? 0) / maxPts,
-          value: '${u['total_points']} ${t("pts","نقطة")}',
+          value: '${u['total_points']} ${AppLang.tr('fantasy.player_stats_tab.pts', 'pts', 'نقطة')}',
           color: captainColor,
           rank: (u['rank'] as num?)?.toInt(),
           photo: u['avatar_url'] as String?,
@@ -5023,7 +5013,7 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
   // ── Community Tab ─────────────────────────────────────────────────────────
   Widget _buildCommunityTab() {
     if (_loadingCommunity) return const Center(child: CircularProgressIndicator(color: brandRed));
-    if (_community == null) return Center(child: Text(t('No data.','مفيش بيانات.'), style: const TextStyle(color: muted)));
+    if (_community == null) return Center(child: Text(AppLang.tr('fantasy.player_stats_tab.no_data', 'No data.', 'مفيش بيانات.'), style: const TextStyle(color: muted)));
     final total    = (_community!['total_players'] as num?)?.toInt() ?? 0;
     final myGov    = _community!['my_governorate']?.toString();
     final myCity   = _community!['my_city']?.toString();
@@ -5036,19 +5026,19 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
     return ListView(padding: const EdgeInsets.fromLTRB(16,8,16,24), children: [
       // summary cards
       Row(children: [
-        _commCard(t('Total Players','إجمالي اللاعبين'), '$total', Icons.people, brandRed),
+        _commCard(AppLang.tr('fantasy.player_stats_tab.total_players', 'Total Players', 'إجمالي اللاعبين'), '$total', Icons.people, brandRed),
         const SizedBox(width: 10),
-        _commCard(t('From Your Gov.','من محافظتك'), '$govCount', Icons.location_on, const Color(0xFF4CAF50)),
+        _commCard(AppLang.tr('fantasy.player_stats_tab.from_your_gov', 'From Your Gov.', 'من محافظتك'), '$govCount', Icons.location_on, const Color(0xFF4CAF50)),
       ]),
       const SizedBox(height: 10),
       Row(children: [
-        _commCard(myCity != null ? t('From $myCity','من $myCity') : t('From Your City','من حيّك'), '$cityCount', Icons.location_city, captainColor),
+        _commCard(myCity != null ? AppLang.tr('fantasy.player_stats_tab.from', 'From {my_city}', 'من {my_city}', {'my_city': myCity}) : AppLang.tr('fantasy.player_stats_tab.from_your_city', 'From Your City', 'من حيّك'), '$cityCount', Icons.location_city, captainColor),
         const SizedBox(width: 10),
-        _commCard(t('Gov. in Top 10%','محافظتك في Top 10%'), '$top10Gov', Icons.emoji_events, const Color(0xFFFF9800)),
+        _commCard(AppLang.tr('fantasy.player_stats_tab.gov_in_top_10', 'Gov. in Top 10%', 'محافظتك في Top 10%'), '$top10Gov', Icons.emoji_events, const Color(0xFFFF9800)),
       ]),
       const SizedBox(height: 20),
       // by governorate bars
-      Text(t('Players by Governorate','اللاعبين بالمحافظة'),
+      Text(AppLang.tr('fantasy.player_stats_tab.players_by_governorate', 'Players by Governorate', 'اللاعبين بالمحافظة'),
         style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
       const SizedBox(height: 10),
       ...byGov.map((g) {
@@ -5066,7 +5056,7 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
                 if (isMe) ...[const SizedBox(width: 4),
                   Container(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(color: brandRed, borderRadius: BorderRadius.circular(6)),
-                    child: Text(t('You','أنت'), style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900)))],
+                    child: Text(AppLang.tr('fantasy.player_stats_tab.you', 'You', 'أنت'), style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900)))],
               ])),
               Text('$count (${g['pct']}%)', style: const TextStyle(color: muted, fontSize: 11)),
             ]),
@@ -5139,11 +5129,11 @@ class _PlayerStatsTabState extends State<_PlayerStatsTab> {
                   const SizedBox(height: 14),
                   // stats grid
                   Row(children: [
-                    _statCell(t('MV€','القيمة'), mval != null ? _fmtVal((mval as num).toDouble()) : '—', captainColor),
+                    _statCell(AppLang.tr('fantasy.player_stats_tab.mv', 'MV€', 'القيمة'), mval != null ? _fmtVal((mval as num).toDouble()) : '—', captainColor),
                     _statCell('Sel%', sel != null ? '$sel%' : '—', Colors.white),
                     _statCell('LGW', lgw != null ? '$lgw' : '—', Colors.white),
-                    _statCell(t('Total','إجمالي'), total != null ? '$total' : '—', brandRed),
-                    _statCell(t('Avg','متوسط'), avg != null ? '$avg' : '—', muted),
+                    _statCell(AppLang.tr('fantasy.player_stats_tab.total', 'Total', 'إجمالي'), total != null ? '$total' : '—', brandRed),
+                    _statCell(AppLang.tr('fantasy.player_stats_tab.avg', 'Avg', 'متوسط'), avg != null ? '$avg' : '—', muted),
                   ]),
                 ])),
             ])),
@@ -5273,13 +5263,13 @@ class FantasyHelpSheet extends StatefulWidget {
 }
 
 class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
-  late bool _ar = widget.isArabic;
+  bool get _ar => AppLang.isArabic;   // LANGUAGE: من AppLang مش نسخة وقت الفتح
   int _section = 0;   // 0 الطريقة · 1 النقط · 2 مثال
   String t(String en, String ar) => _ar ? ar : en;
 
   void _toggle() {
-    setState(() => _ar = !_ar);
     widget.onToggleLanguage();
+    if (mounted) setState(() {});
   }
 
   @override
@@ -5300,7 +5290,7 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 12, 6),
             child: Row(children: [
-              Expanded(child: Text(t('How do you play?', 'إزاي بتلعب؟'),
+              Expanded(child: Text(AppLang.tr('fantasy.fantasy_help_sheet.how_do_you_play', 'How do you play?', 'إزاي بتلعب؟'),
                   style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900))),
               FantasyLangToggle(isArabic: _ar, onTap: _toggle),
               IconButton(onPressed: () => Navigator.pop(context),
@@ -5315,9 +5305,9 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
               decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: line)),
               child: Row(children: [
-                _tabBtn(0, t('How it works', 'الطريقة')),
-                _tabBtn(1, t('Points', 'النقط')),
-                _tabBtn(2, t('Ties', 'التعادل')),
+                _tabBtn(0, AppLang.tr('fantasy.fantasy_help_sheet.how_it_works', 'How it works', 'الطريقة')),
+                _tabBtn(1, AppLang.tr('fantasy.fantasy_help_sheet.points', 'Points', 'النقط')),
+                _tabBtn(2, AppLang.tr('fantasy.fantasy_help_sheet.ties', 'Ties', 'التعادل')),
               ]),
             ),
           ),
@@ -5353,28 +5343,24 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
   // ── الطريقة: خطوات مترقّمة ────────────────────────────────────────────────
   Widget _howItWorks() {
     final steps = [
-      (Icons.stadium_outlined,      t('Pick your arena', 'اختار الأرينا'),
-                                    t('Egypt (Ahly & Zamalek) or World.', 'مصر (الأهلي والزمالك) أو عالمي.')),
-      (Icons.groups_2_outlined,     t('Pick your players', 'اختار لاعيبتك'),
-                                    t('Every round says how many (4 to 7): a goalkeeper, then defence, midfield and attack.',
-                                      'كل جولة بتقولك العدد (من 4 لـ 7): حارس، وبعدين دفاع، ووسط، وهجوم.')),
-      (Icons.compare_arrows_rounded, t('How you pick', 'إزاي بتختار'),
-                                    t('Egypt: two players at a time — tap the one you want, he stays on his side, or open "All players". World: swipe the cards or open the list with club and position filters.',
-                                      'مصر: لاعبين قدامك — دوس على اللي عايزه ويفضل مكانه، أو افتح "كل اللعيبة". العالمي: اسحب الكروت، أو افتح الليستة بفلتر النادي والمركز.')),
-      (Icons.event_seat_outlined,   t('Bench', 'الاحتياطي'),
-                                    t('Optional: a goalkeeper + up to 3 players (defender, midfielder, attacker) in order. If one of your 7 does not play at all, sub 1 comes in, then 2, then 3; the bench goalkeeper only replaces your goalkeeper. Max ${_FancyPageState._subsMax} subs from one club.',
-                                      'اختياري: حارس + لحد 3 لاعيبة (مدافع ووسط ومهاجم) بالترتيب. لو حد من الـ7 مالعبش خالص يدخل احتياطي 1، بعده 2، بعده 3، والحارس الاحتياطي بيدخل مكان الحارس بس. أقصى ${_FancyPageState._subsMax} احتياطي من نفس النادي.')),
-      (Icons.shield_outlined,       t('Max ${4} from one club', 'أقصى 4 من نفس النادي'),
-                                    t('In your main team. Mix it from different clubs.', 'في الأساسيين. نوّع فريقك من أكتر من نادي.')),
-      (Icons.scoreboard_outlined,   t('Predict the score', 'توقّع النتيجة'),
-                                    t('Right after you save. If you tie on points, the better predictions win.', 'بعد ما تحفظ على طول. لو اتعادلت في النقط، اللي توقعاته أصح يكسب.')),
-      (Icons.lock_clock,            t('Save before the deadline', 'احفظ قبل الديدلاين'),
-                                    t('Teams lock before the round starts.', 'التشكيلات بتتقفل قبل ما الجولة تبدأ.')),
-      (Icons.sports_soccer,         t('Players play — you score', 'اللاعيبة بتلعب وإنت بتجمع نقط'),
-                                    t('Goals, assists, clean sheets … from the real matches.', 'جول، أسيست، شباك نظيفة … من الماتشات الحقيقية.')),
-      (Icons.emoji_events_outlined, t('Climb the ranking', 'اطلع في الترتيب'),
-                                    t('Overall, in your leagues, and with your friends in the Badger League.',
-                                      'على الكل، وفي الليجز بتاعتك، ومع صحابك في دوري بادجر.')),
+      (Icons.stadium_outlined,      AppLang.tr('fantasy.fantasy_help_sheet.pick_your_arena', 'Pick your arena', 'اختار الأرينا'),
+                                    AppLang.tr('fantasy.fantasy_help_sheet.egypt_ahly_zamalek_or', 'Egypt (Ahly & Zamalek) or World.', 'مصر (الأهلي والزمالك) أو عالمي.')),
+      (Icons.groups_2_outlined,     AppLang.tr('fantasy.fantasy_help_sheet.pick_your_players', 'Pick your players', 'اختار لاعيبتك'),
+                                    AppLang.tr('fantasy.fantasy_help_sheet.every_round_says_how', 'Every round says how many (4 to 7): a goalkeeper, then defence, midfield and attack.', 'كل جولة بتقولك العدد (من 4 لـ 7): حارس، وبعدين دفاع، ووسط، وهجوم.')),
+      (Icons.compare_arrows_rounded, AppLang.tr('fantasy.fantasy_help_sheet.how_you_pick', 'How you pick', 'إزاي بتختار'),
+                                    AppLang.tr('fantasy.fantasy_help_sheet.egypt_two_players_at', 'Egypt: two players at a time — tap the one you want, he stays on his side, or open "All players". World: swipe the cards or open the list with club and position filters.', 'مصر: لاعبين قدامك — دوس على اللي عايزه ويفضل مكانه، أو افتح "كل اللعيبة". العالمي: اسحب الكروت، أو افتح الليستة بفلتر النادي والمركز.')),
+      (Icons.event_seat_outlined,   AppLang.tr('fantasy.fantasy_help_sheet.bench', 'Bench', 'الاحتياطي'),
+                                    AppLang.tr('fantasy.fantasy_help_sheet.optional_a_goalkeeper_up', 'Optional: a goalkeeper + up to 3 players (defender, midfielder, attacker) in order. If one of your 7 does not play at all, sub 1 comes in, then 2, then 3; the bench goalkeeper only replaces your goalkeeper. Max {subs_max} subs from one club.', 'اختياري: حارس + لحد 3 لاعيبة (مدافع ووسط ومهاجم) بالترتيب. لو حد من الـ7 مالعبش خالص يدخل احتياطي 1، بعده 2، بعده 3، والحارس الاحتياطي بيدخل مكان الحارس بس. أقصى {subs_max} احتياطي من نفس النادي.', {'subs_max': _FancyPageState._subsMax})),
+      (Icons.shield_outlined,       AppLang.tr('fantasy.fantasy_help_sheet.max_from_one_club', 'Max {a1} from one club', 'أقصى 4 من نفس النادي', {'a1': 4}),
+                                    AppLang.tr('fantasy.fantasy_help_sheet.in_your_main_team', 'In your main team. Mix it from different clubs.', 'في الأساسيين. نوّع فريقك من أكتر من نادي.')),
+      (Icons.scoreboard_outlined,   AppLang.tr('fantasy.fantasy_help_sheet.predict_the_score', 'Predict the score', 'توقّع النتيجة'),
+                                    AppLang.tr('fantasy.fantasy_help_sheet.right_after_you_save', 'Right after you save. If you tie on points, the better predictions win.', 'بعد ما تحفظ على طول. لو اتعادلت في النقط، اللي توقعاته أصح يكسب.')),
+      (Icons.lock_clock,            AppLang.tr('fantasy.fantasy_help_sheet.save_before_the_deadline', 'Save before the deadline', 'احفظ قبل الديدلاين'),
+                                    AppLang.tr('fantasy.fantasy_help_sheet.teams_lock_before_the', 'Teams lock before the round starts.', 'التشكيلات بتتقفل قبل ما الجولة تبدأ.')),
+      (Icons.sports_soccer,         AppLang.tr('fantasy.fantasy_help_sheet.players_play_you_score', 'Players play — you score', 'اللاعيبة بتلعب وإنت بتجمع نقط'),
+                                    AppLang.tr('fantasy.fantasy_help_sheet.goals_assists_clean_sheets', 'Goals, assists, clean sheets … from the real matches.', 'جول، أسيست، شباك نظيفة … من الماتشات الحقيقية.')),
+      (Icons.emoji_events_outlined, AppLang.tr('fantasy.fantasy_help_sheet.climb_the_ranking', 'Climb the ranking', 'اطلع في الترتيب'),
+                                    AppLang.tr('fantasy.fantasy_help_sheet.overall_in_your_leagues', 'Overall, in your leagues, and with your friends in the Badger League.', 'على الكل، وفي الليجز بتاعتك، ومع صحابك في دوري بادجر.')),
     ];
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -5421,30 +5407,30 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
     num g(String k, String grp) => v(k, grp, 0);
     const grps = ['GK', 'DEF', 'MID', 'ATT'];
     final cols = dp != null
-        ? [t('GK','حارس'), t('DEF','دفاع'), t('MID','وسط'), t('ATT','هجوم')]
-        : [t('GK','حارس'), t('DEF','دفاع'), t('MID','وسط'), t('FWD','هجوم')];
+        ? [AppLang.tr('fantasy.fantasy_help_sheet.gk', 'GK', 'حارس'), AppLang.tr('fantasy.fantasy_help_sheet.def', 'DEF', 'دفاع'), AppLang.tr('fantasy.fantasy_help_sheet.mid', 'MID', 'وسط'), AppLang.tr('fantasy.fantasy_help_sheet.att', 'ATT', 'هجوم')]
+        : [AppLang.tr('fantasy.fantasy_help_sheet.gk', 'GK', 'حارس'), AppLang.tr('fantasy.fantasy_help_sheet.def', 'DEF', 'دفاع'), AppLang.tr('fantasy.fantasy_help_sheet.mid', 'MID', 'وسط'), AppLang.tr('fantasy.fantasy_help_sheet.fwd', 'FWD', 'هجوم')];
     final rows = dp != null ? <(String, List<String>)>[
-      (t('Full match','لعب الماتش كله'),    [for (final x in grps) sg(v('full', x, 2))]),
-      (t('Played part','لعب جزء من الماتش'), [for (final x in grps) sg(v('part', x, 1))]),
-      (t('Goal','جون'),                     [for (final x in grps) sg(g('goal', x))]),
-      (t('Assist','أسيست'),                 [for (final x in grps) sg(g('assist', x))]),
-      (t('Clean sheet','كلين شيت'),          [for (final x in grps) sg(g('cs', x))]),
-      (t('Penalty saved','صد ضربة جزاء'),    [for (final x in grps) x == 'GK' ? sg(v('pen_saved', x, 6)) : '–']),
-      (t('Yellow card','كارت أصفر'),         [for (final x in grps) sg(v('yellow', x, -1))]),
-      (t('Red card','كارت أحمر'),            [for (final x in grps) sg(v('red', x, -3))]),
-      (t('Own goal','جون في نفسه'),          [for (final x in grps) sg(v('own_goal', x, -2))]),
-      (t('Penalty missed','ضيّع ضربة جزاء'), [for (final x in grps) sg(v('pen_miss', x, -5))]),
+      (AppLang.tr('fantasy.fantasy_help_sheet.full_match', 'Full match', 'لعب الماتش كله'),    [for (final x in grps) sg(v('full', x, 2))]),
+      (AppLang.tr('fantasy.fantasy_help_sheet.played_part', 'Played part', 'لعب جزء من الماتش'), [for (final x in grps) sg(v('part', x, 1))]),
+      (AppLang.tr('fantasy.fantasy_help_sheet.goal', 'Goal', 'جون'),                     [for (final x in grps) sg(g('goal', x))]),
+      (AppLang.tr('fantasy.fantasy_help_sheet.assist', 'Assist', 'أسيست'),                 [for (final x in grps) sg(g('assist', x))]),
+      (AppLang.tr('fantasy.fantasy_help_sheet.clean_sheet', 'Clean sheet', 'كلين شيت'),          [for (final x in grps) sg(g('cs', x))]),
+      (AppLang.tr('fantasy.fantasy_help_sheet.penalty_saved', 'Penalty saved', 'صد ضربة جزاء'),    [for (final x in grps) x == 'GK' ? sg(v('pen_saved', x, 6)) : '–']),
+      (AppLang.tr('fantasy.fantasy_help_sheet.yellow_card', 'Yellow card', 'كارت أصفر'),         [for (final x in grps) sg(v('yellow', x, -1))]),
+      (AppLang.tr('fantasy.fantasy_help_sheet.red_card', 'Red card', 'كارت أحمر'),            [for (final x in grps) sg(v('red', x, -3))]),
+      (AppLang.tr('fantasy.fantasy_help_sheet.own_goal', 'Own goal', 'جون في نفسه'),          [for (final x in grps) sg(v('own_goal', x, -2))]),
+      (AppLang.tr('fantasy.fantasy_help_sheet.penalty_missed', 'Penalty missed', 'ضيّع ضربة جزاء'), [for (final x in grps) sg(v('pen_miss', x, -5))]),
       if (dp.containsKey('captain'))
-        (t('Captain (vice if he doesn\'t play)','الكابتن (النائب لو ملعبش)'), [for (final x in grps) '×${v('captain', x, 2)}']),
+        (AppLang.tr('fantasy.fantasy_help_sheet.captain_vice_if_he', 'Captain (vice if he doesn\'t play)', 'الكابتن (النائب لو ملعبش)'), [for (final x in grps) '×${v('captain', x, 2)}']),
     ] : <(String, List<String>)>[
-      (t('Goal','جول'),                    ['+10', '+6', '+5', '+4']),
-      (t('Assist','أسيست'),                ['+8',  '+3', '+3', '+3']),
-      (t('Clean sheet','شباك نظيفة'),       ['+4',  '+4', '+1', '–']),
-      (t('Penalty saved','صد ضربة جزاء'),   ['+6',  '–',  '–',  '–']),
-      (t('Yellow card','كارت أصفر'),        ['−1',  '−1', '−1', '−1']),
-      (t('Red card','كارت أحمر'),           ['−3',  '−3', '−3', '−3']),
-      (t('Own goal','جول في نفسه'),          ['−2',  '−2', '−2', '−2']),
-      (t('Penalty missed','ضيّع ضربة جزاء'), ['−5',  '−5', '−5', '−5']),
+      (AppLang.tr('fantasy.fantasy_help_sheet.goal_2', 'Goal', 'جول'),                    ['+10', '+6', '+5', '+4']),
+      (AppLang.tr('fantasy.fantasy_help_sheet.assist', 'Assist', 'أسيست'),                ['+8',  '+3', '+3', '+3']),
+      (AppLang.tr('fantasy.fantasy_help_sheet.clean_sheet_2', 'Clean sheet', 'شباك نظيفة'),       ['+4',  '+4', '+1', '–']),
+      (AppLang.tr('fantasy.fantasy_help_sheet.penalty_saved', 'Penalty saved', 'صد ضربة جزاء'),   ['+6',  '–',  '–',  '–']),
+      (AppLang.tr('fantasy.fantasy_help_sheet.yellow_card', 'Yellow card', 'كارت أصفر'),        ['−1',  '−1', '−1', '−1']),
+      (AppLang.tr('fantasy.fantasy_help_sheet.red_card', 'Red card', 'كارت أحمر'),           ['−3',  '−3', '−3', '−3']),
+      (AppLang.tr('fantasy.fantasy_help_sheet.own_goal_2', 'Own goal', 'جول في نفسه'),          ['−2',  '−2', '−2', '−2']),
+      (AppLang.tr('fantasy.fantasy_help_sheet.penalty_missed', 'Penalty missed', 'ضيّع ضربة جزاء'), ['−5',  '−5', '−5', '−5']),
     ];
     Color c(String v) => v.startsWith('+') ? Brand.green
         : v.startsWith('−') ? const Color(0xFFFF6B6B) : Colors.white24;
@@ -5489,10 +5475,8 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
           const SizedBox(width: 10),
           Expanded(child: Text(
             dp != null
-              ? t('Points follow the spot on the pitch. Attack = the 2 wingers + the striker. Full match = started and never subbed off or sent off.',
-                  'النقط على حسب مكان اللاعب في الملعب. الهجوم = الجناحين والمهاجم. الماتش كله = بدأ أساسي ومتغيرش ولا اتطرد.')
-              : t('Captain: all his points are doubled (×2) — including minus points.',
-                  'الكابتن: كل نقطه بتتضرب في 2 — حتى النقط بالسالب.'),
+              ? AppLang.tr('fantasy.fantasy_help_sheet.points_follow_the_spot', 'Points follow the spot on the pitch. Attack = the 2 wingers + the striker. Full match = started and never subbed off or sent off.', 'النقط على حسب مكان اللاعب في الملعب. الهجوم = الجناحين والمهاجم. الماتش كله = بدأ أساسي ومتغيرش ولا اتطرد.')
+              : AppLang.tr('fantasy.fantasy_help_sheet.captain_all_his_points', 'Captain: all his points are doubled (×2) — including minus points.', 'الكابتن: كل نقطه بتتضرب في 2 — حتى النقط بالسالب.'),
             style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4))),
         ]),
       ),
@@ -5520,13 +5504,13 @@ Widget captainRulesBody(String Function(String, String) t, num m) {
       ])),
     ]));
   return Column(mainAxisSize: MainAxisSize.min, children: [
-    row(letter('C', captainColor), t('Captain plays', 'الكابتن لعب'),
-      t('All his points ×$m, minus points too.', 'كل نقطه ×$m، حتى السالب.')),
-    row(letter('V', Colors.white), t('Captain doesn\'t play at all', 'الكابتن ملعبش خالص'),
-      t('Your vice takes the ×$m instead.', 'النائب ياخد الـ ×$m مكانه.')),
+    row(letter('C', captainColor), AppLang.tr('fantasy.fantasy_help_sheet.captain_plays', 'Captain plays', 'الكابتن لعب'),
+      AppLang.tr('fantasy.fantasy_help_sheet.all_his_points_minus', 'All his points ×{m}, minus points too.', 'كل نقطه ×{m}، حتى السالب.', {'m': m})),
+    row(letter('V', Colors.white), AppLang.tr('fantasy.fantasy_help_sheet.captain_doesn_t_play', 'Captain doesn\'t play at all', 'الكابتن ملعبش خالص'),
+      AppLang.tr('fantasy.fantasy_help_sheet.your_vice_takes_the', 'Your vice takes the ×{m} instead.', 'النائب ياخد الـ ×{m} مكانه.', {'m': m})),
     row(dot(const Icon(Icons.event_seat_outlined, size: 15, color: Colors.white70), surface2),
-      t('Neither of them plays', 'الاتنين ملعبوش'),
-      t('No ×$m this round. A bench player comes in with his normal points.', 'مفيش ×$m الجولة دي. البديل بينزل مكانهم بنقطه العادية.')),
+      AppLang.tr('fantasy.fantasy_help_sheet.neither_of_them_plays', 'Neither of them plays', 'الاتنين ملعبوش'),
+      AppLang.tr('fantasy.fantasy_help_sheet.no_this_round_a', 'No ×{m} this round. A bench player comes in with his normal points.', 'مفيش ×{m} الجولة دي. البديل بينزل مكانهم بنقطه العادية.', {'m': m})),
   ]);
 }
 
@@ -5536,17 +5520,17 @@ void showCaptainRules(BuildContext context, String Function(String, String) t, n
     builder: (sctx) => Padding(padding: const EdgeInsets.fromLTRB(20, 14, 20, 20), child: Column(mainAxisSize: MainAxisSize.min, children: [
       Container(width: 38, height: 4, decoration: BoxDecoration(color: line, borderRadius: BorderRadius.circular(4))),
       const SizedBox(height: 14),
-      Text(t('Captain & vice', 'الكابتن والنائب'), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+      Text(AppLang.tr('fantasy.fantasy_help_sheet.captain_vice', 'Captain & vice', 'الكابتن والنائب'), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
       const SizedBox(height: 10),
       captainRulesBody(t, m),
       const SizedBox(height: 6),
-      Text(t('Pick a new captain and the old one becomes your vice.', 'لو غيّرت الكابتن، القديم بيبقى النائب.'),
+      Text(AppLang.tr('fantasy.fantasy_help_sheet.pick_a_new_captain', 'Pick a new captain and the old one becomes your vice.', 'لو غيّرت الكابتن، القديم بيبقى النائب.'),
         textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 12)),
       const SizedBox(height: 16),
       SizedBox(width: double.infinity, height: 46, child: ElevatedButton(onPressed: () => Navigator.pop(sctx),
         style: ElevatedButton.styleFrom(backgroundColor: brandRed, foregroundColor: Colors.white, elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-        child: Text(t('Got it', 'فهمت'), style: const TextStyle(fontWeight: FontWeight.w800)))),
+        child: Text(AppLang.tr('fantasy.fantasy_help_sheet.got_it', 'Got it', 'فهمت'), style: const TextStyle(fontWeight: FontWeight.w800)))),
     ])));
 }
 
@@ -5568,27 +5552,27 @@ class _FantasyExampleState extends State<_FantasyExample> {
   // تشكيلة مثال 4-4-2 — أسماء وأسعار تخيّلية
   static const _budget = 30.0;
   List<(String, String, String, double)> get _team => [
-    ('GK',  t('Karim', 'كريم'),   'K', 2.5),
-    ('DEF', t('Youssef', 'يوسف'), 'Y', 2.0),
-    ('DEF', t('Mazen', 'مازن'),   'M', 2.5),
-    ('DEF', t('Ali', 'علي'),      'A', 2.0),
-    ('DEF', t('Hassan', 'حسن'),   'H', 1.5),
-    ('MID', t('Ziad', 'زياد'),    'Z', 3.0),
-    ('MID', t('Adam', 'آدم'),     'A', 2.5),
-    ('MID', t('Seif', 'سيف'),     'S', 2.5),
-    ('MID', t('Marwan', 'مروان'), 'M', 2.0),
-    ('FWD', t('Omar', 'عمر'),     'O', 4.5),
-    ('FWD', t('Nour', 'نور'),     'N', 3.0),
+    ('GK',  AppLang.tr('fantasy.fantasy_example.karim', 'Karim', 'كريم'),   'K', 2.5),
+    ('DEF', AppLang.tr('fantasy.fantasy_example.youssef', 'Youssef', 'يوسف'), 'Y', 2.0),
+    ('DEF', AppLang.tr('fantasy.fantasy_example.mazen', 'Mazen', 'مازن'),   'M', 2.5),
+    ('DEF', AppLang.tr('fantasy.fantasy_example.ali', 'Ali', 'علي'),      'A', 2.0),
+    ('DEF', AppLang.tr('fantasy.fantasy_example.hassan', 'Hassan', 'حسن'),   'H', 1.5),
+    ('MID', AppLang.tr('fantasy.fantasy_example.ziad', 'Ziad', 'زياد'),    'Z', 3.0),
+    ('MID', AppLang.tr('fantasy.fantasy_example.adam', 'Adam', 'آدم'),     'A', 2.5),
+    ('MID', AppLang.tr('fantasy.fantasy_example.seif', 'Seif', 'سيف'),     'S', 2.5),
+    ('MID', AppLang.tr('fantasy.fantasy_example.marwan', 'Marwan', 'مروان'), 'M', 2.0),
+    ('FWD', AppLang.tr('fantasy.fantasy_example.omar', 'Omar', 'عمر'),     'O', 4.5),
+    ('FWD', AppLang.tr('fantasy.fantasy_example.nour', 'Nour', 'نور'),     'N', 3.0),
   ];
   double get _spent => _team.fold(0.0, (s, p) => s + p.$4);
 
   // اللي حصل في الماتشات (تخيّلي) والنقط حسب جدولنا
   List<(String, String, int)> get _events => [
-    (t('Omar', 'عمر'),     t('2 goals (FWD 4 × 2)', 'جونين (هجوم 4 × 2)'), 8),
-    (t('Mazen', 'مازن'),   t('1 goal (DEF)', 'جول (دفاع)'),                6),
-    (t('Ziad', 'زياد'),    t('1 assist', 'أسيست'),                          3),
-    (t('Karim', 'كريم'),   t('Clean sheet (GK)', 'شباك نظيفة (حارس)'),      4),
-    (t('Youssef', 'يوسف'), t('Yellow card', 'كارت أصفر'),                   -1),
+    (AppLang.tr('fantasy.fantasy_example.omar', 'Omar', 'عمر'),     AppLang.tr('fantasy.fantasy_example.2_goals_fwd_4', '2 goals (FWD 4 × 2)', 'جونين (هجوم 4 × 2)'), 8),
+    (AppLang.tr('fantasy.fantasy_example.mazen', 'Mazen', 'مازن'),   AppLang.tr('fantasy.fantasy_example.1_goal_def', '1 goal (DEF)', 'جول (دفاع)'),                6),
+    (AppLang.tr('fantasy.fantasy_example.ziad', 'Ziad', 'زياد'),    AppLang.tr('fantasy.fantasy_example.1_assist', '1 assist', 'أسيست'),                          3),
+    (AppLang.tr('fantasy.fantasy_example.karim', 'Karim', 'كريم'),   AppLang.tr('fantasy.fantasy_example.clean_sheet_gk', 'Clean sheet (GK)', 'شباك نظيفة (حارس)'),      4),
+    (AppLang.tr('fantasy.fantasy_example.youssef', 'Youssef', 'يوسف'), AppLang.tr('fantasy.fantasy_example.yellow_card', 'Yellow card', 'كارت أصفر'),                   -1),
   ];
   // عمر كابتن: 8 × 2 = 16 → المجموع 16 + 6 + 3 + 4 − 1 = 28
   int get _total => 16 + 6 + 3 + 4 - 1;
@@ -5596,12 +5580,12 @@ class _FantasyExampleState extends State<_FantasyExample> {
   @override
   Widget build(BuildContext context) {
     final titles = [
-      t('1. Build your team', '1. كوّن فريقك'),
-      t('2. Pick a captain', '2. اختار الكابتن'),
-      t('3. Deadline — teams lock', '3. الديدلاين — التشكيلة بتتقفل'),
-      t('4. The matches are played', '4. الماتشات بتتلعب'),
-      t('5. Your points', '5. نقطك'),
-      t('6. The ranking', '6. الترتيب'),
+      AppLang.tr('fantasy.fantasy_example.1_build_your_team', '1. Build your team', '1. كوّن فريقك'),
+      AppLang.tr('fantasy.fantasy_example.2_pick_a_captain', '2. Pick a captain', '2. اختار الكابتن'),
+      AppLang.tr('fantasy.fantasy_example.3_deadline_teams_lock', '3. Deadline — teams lock', '3. الديدلاين — التشكيلة بتتقفل'),
+      AppLang.tr('fantasy.fantasy_example.4_the_matches_are', '4. The matches are played', '4. الماتشات بتتلعب'),
+      AppLang.tr('fantasy.fantasy_example.5_your_points', '5. Your points', '5. نقطك'),
+      AppLang.tr('fantasy.fantasy_example.6_the_ranking', '6. The ranking', '6. الترتيب'),
     ];
     return Column(children: [
       // مؤشر الخطوات
@@ -5638,7 +5622,7 @@ class _FantasyExampleState extends State<_FantasyExample> {
               style: OutlinedButton.styleFrom(foregroundColor: Colors.white,
                 side: BorderSide(color: line), padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: Text(t('Back', 'رجوع')),
+              child: Text(AppLang.tr('fantasy.fantasy_example.back', 'Back', 'رجوع')),
             )),
           if (_step > 0) const SizedBox(width: 10),
           Expanded(flex: 2, child: ElevatedButton(
@@ -5646,7 +5630,7 @@ class _FantasyExampleState extends State<_FantasyExample> {
             style: ElevatedButton.styleFrom(backgroundColor: Brand.green, foregroundColor: Colors.black,
               padding: const EdgeInsets.symmetric(vertical: 13), elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            child: Text(_step < _steps - 1 ? t('Next', 'التالي') : t('Start again', 'من الأول'),
+            child: Text(_step < _steps - 1 ? AppLang.tr('fantasy.fantasy_example.next', 'Next', 'التالي') : AppLang.tr('fantasy.fantasy_example.start_again', 'Start again', 'من الأول'),
                 style: const TextStyle(fontWeight: FontWeight.w900)),
           )),
         ]),
@@ -5657,49 +5641,46 @@ class _FantasyExampleState extends State<_FantasyExample> {
   Widget _stepBody() {
     switch (_step) {
       case 0: return Column(children: [
-        _note(t('Formation 4-4-2. Every player has his price. Budget ${_budget.toStringAsFixed(0)}M.',
-                'تشكيل 4-4-2. كل لاعب ليه سعره. الميزانية ${_budget.toStringAsFixed(0)} مليون.')),
+        _note(AppLang.tr('fantasy.fantasy_example.formation_4_4_2', 'Formation 4-4-2. Every player has his price. Budget {a1}M.', 'تشكيل 4-4-2. كل لاعب ليه سعره. الميزانية {a1} مليون.', {'a1': _budget.toStringAsFixed(0)})),
         const SizedBox(height: 10),
         _pitch(),
         const SizedBox(height: 10),
         _budgetBar(),
       ]);
       case 1: return Column(children: [
-        _note(t('You picked Omar as captain — his points will be doubled.',
-                'اخترت عمر كابتن — نقطه هتتحسب مرتين.')),
+        _note(AppLang.tr('fantasy.fantasy_example.you_picked_omar_as', 'You picked Omar as captain — his points will be doubled.', 'اخترت عمر كابتن — نقطه هتتحسب مرتين.')),
         const SizedBox(height: 10),
         _pitch(captain: true),
       ]);
       case 2: return Column(children: [
         _bigIcon(Icons.lock_rounded),
-        _note(t('The deadline came before the first match. Your team is saved and locked — nobody can change his team now.',
-                'الديدلاين جه قبل أول ماتش. فريقك اتحفظ واتقفل — محدش يقدر يغيّر فريقه دلوقتي.')),
+        _note(AppLang.tr('fantasy.fantasy_example.the_deadline_came_before', 'The deadline came before the first match. Your team is saved and locked — nobody can change his team now.', 'الديدلاين جه قبل أول ماتش. فريقك اتحفظ واتقفل — محدش يقدر يغيّر فريقه دلوقتي.')),
       ]);
       case 3: return Column(children: [
-        _note(t('Here is what your players did in the real matches:', 'ده اللي لاعيبتك عملوه في الماتشات الحقيقية:')),
+        _note(AppLang.tr('fantasy.fantasy_example.here_is_what_your', 'Here is what your players did in the real matches:', 'ده اللي لاعيبتك عملوه في الماتشات الحقيقية:')),
         const SizedBox(height: 10),
         for (final (name, what, pts) in _events) _eventRow(name, what, pts),
       ]);
       case 4: return Column(children: [
-        _eventRow(t('Omar (C)', 'عمر (كابتن)'), t('8 × 2 captain', '8 × 2 كابتن'), 16),
-        _eventRow(t('Mazen', 'مازن'), t('goal', 'جول'), 6),
-        _eventRow(t('Ziad', 'زياد'), t('assist', 'أسيست'), 3),
-        _eventRow(t('Karim', 'كريم'), t('clean sheet', 'شباك نظيفة'), 4),
-        _eventRow(t('Youssef', 'يوسف'), t('yellow card', 'كارت أصفر'), -1),
+        _eventRow(AppLang.tr('fantasy.fantasy_example.omar_c', 'Omar (C)', 'عمر (كابتن)'), AppLang.tr('fantasy.fantasy_example.8_2_captain', '8 × 2 captain', '8 × 2 كابتن'), 16),
+        _eventRow(AppLang.tr('fantasy.fantasy_example.mazen', 'Mazen', 'مازن'), AppLang.tr('fantasy.fantasy_example.goal', 'goal', 'جول'), 6),
+        _eventRow(AppLang.tr('fantasy.fantasy_example.ziad', 'Ziad', 'زياد'), AppLang.tr('fantasy.fantasy_example.assist', 'assist', 'أسيست'), 3),
+        _eventRow(AppLang.tr('fantasy.fantasy_example.karim', 'Karim', 'كريم'), AppLang.tr('fantasy.fantasy_example.clean_sheet', 'clean sheet', 'شباك نظيفة'), 4),
+        _eventRow(AppLang.tr('fantasy.fantasy_example.youssef', 'Youssef', 'يوسف'), AppLang.tr('fantasy.fantasy_example.yellow_card_2', 'yellow card', 'كارت أصفر'), -1),
         const SizedBox(height: 10),
         Container(
           width: double.infinity, padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: const Color(0x1A00FF87), borderRadius: BorderRadius.circular(14),
               border: Border.all(color: Brand.green)),
           child: Column(children: [
-            Text(t('Your total', 'مجموعك'), style: const TextStyle(color: Colors.white70)),
-            Text('$_total ${t('pts', 'نقطة')}', style: const TextStyle(color: Brand.green,
+            Text(AppLang.tr('fantasy.fantasy_example.your_total', 'Your total', 'مجموعك'), style: const TextStyle(color: Colors.white70)),
+            Text('$_total ${AppLang.tr('fantasy.fantasy_example.pts', 'pts', 'نقطة')}', style: const TextStyle(color: Brand.green,
                 fontSize: 30, fontWeight: FontWeight.w900)),
           ]),
         ),
       ]);
       default: return Column(children: [
-        _note(t('Everyone is ranked by points. You finished 3rd! 🎉', 'الكل بيترتب بالنقط. إنت طلعت التالت! 🎉')),
+        _note(AppLang.tr('fantasy.fantasy_example.everyone_is_ranked_by', 'Everyone is ranked by points. You finished 3rd! 🎉', 'الكل بيترتب بالنقط. إنت طلعت التالت! 🎉')),
         const SizedBox(height: 16),
         _podium(),
       ]);
@@ -5738,7 +5719,7 @@ class _FantasyExampleState extends State<_FantasyExample> {
       decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(12), border: Border.all(color: line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text(t('Spent', 'صرفت'), style: const TextStyle(color: Colors.white70)),
+          Text(AppLang.tr('fantasy.fantasy_example.spent', 'Spent', 'صرفت'), style: const TextStyle(color: Colors.white70)),
           const Spacer(),
           Text('${_spent.toStringAsFixed(1)}M / ${_budget.toStringAsFixed(0)}M',
               style: TextStyle(color: ok ? Brand.green : const Color(0xFFFF6B6B), fontWeight: FontWeight.w900)),
@@ -5764,7 +5745,7 @@ class _FantasyExampleState extends State<_FantasyExample> {
                 decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle,
                     border: Border.all(color: Colors.black26)),
                 child: Text(p.$3, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900))),
-              if (captain && p.$2 == t('Omar', 'عمر'))
+              if (captain && p.$2 == AppLang.tr('fantasy.fantasy_example.omar', 'Omar', 'عمر'))
                 Positioned(right: -4, top: -4, child: Container(width: 16, height: 16, alignment: Alignment.center,
                   decoration: const BoxDecoration(color: captainColor, shape: BoxShape.circle),
                   child: const Text('C', style: TextStyle(color: Colors.black, fontSize: 9, fontWeight: FontWeight.w900)))),
@@ -5792,7 +5773,7 @@ class _FantasyExampleState extends State<_FantasyExample> {
       child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
         Text(name, style: TextStyle(color: me ? Brand.green : Colors.white,
             fontWeight: FontWeight.w900, fontSize: me ? 14 : 13)),
-        Text('$pts ${t('pts', 'نقطة')}', style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+        Text('$pts ${AppLang.tr('fantasy.fantasy_example.pts', 'pts', 'نقطة')}', style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
         const SizedBox(height: 6),
         Container(height: h, margin: const EdgeInsets.symmetric(horizontal: 4),
           alignment: Alignment.center,
@@ -5805,9 +5786,9 @@ class _FantasyExampleState extends State<_FantasyExample> {
       ]),
     );
     return SizedBox(height: 230, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-      step('2', t('Sara', 'سارة'), 31, 120, const Color(0xFF9E9E9E)),
-      step('1', t('Ahmed', 'أحمد'), 34, 160, const Color(0xFFFFB300)),
-      step('3', t('You', 'إنت'), _total, 95, const Color(0xFFCD7F32), me: true),
+      step('2', AppLang.tr('fantasy.fantasy_example.sara', 'Sara', 'سارة'), 31, 120, const Color(0xFF9E9E9E)),
+      step('1', AppLang.tr('fantasy.fantasy_example.ahmed', 'Ahmed', 'أحمد'), 34, 160, const Color(0xFFFFB300)),
+      step('3', AppLang.tr('fantasy.fantasy_example.you', 'You', 'إنت'), _total, 95, const Color(0xFFCD7F32), me: true),
     ]));
   }
 }

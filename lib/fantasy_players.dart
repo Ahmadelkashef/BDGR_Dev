@@ -35,16 +35,16 @@ class _PlayersPageState extends State<_PlayersPage> {
   void dispose() { _searchCtrl.dispose(); super.dispose(); }
 
   String _posLabel(String p) => switch (p) {
-    'GK' => t('GK', 'حارس'), 'DEF' => t('DEF', 'دفاع'), 'MID' => t('MID', 'وسط'), _ => t('FWD', 'هجوم'),
+    'GK' => AppLang.tr('fantasy.players_page.gk', 'GK', 'حارس'), 'DEF' => AppLang.tr('fantasy.players_page.def', 'DEF', 'دفاع'), 'MID' => AppLang.tr('fantasy.players_page.mid', 'MID', 'وسط'), _ => AppLang.tr('fantasy.players_page.fwd', 'FWD', 'هجوم'),
   };
 
   Map<String, String> get _sorts => {
-    'price':     t('Price: high → low', 'السعر: الأغلى الأول'),
-    'price_asc': t('Price: low → high', 'السعر: الأرخص الأول'),
-    'last':      t('Last round points', 'نقط آخر جولة'),
-    'total':     t('Total points', 'مجموع النقط'),
-    'owned':     t('Most selected', 'الأكتر اختيارًا'),
-    'value':     t('Best value (pts per 1M)', 'أحسن قيمة (نقط لكل مليون)'),
+    'price':     AppLang.tr('fantasy.players_page.price_high_low', 'Price: high → low', 'السعر: الأغلى الأول'),
+    'price_asc': AppLang.tr('fantasy.players_page.price_low_high', 'Price: low → high', 'السعر: الأرخص الأول'),
+    'last':      AppLang.tr('fantasy.players_page.last_round_points', 'Last round points', 'نقط آخر جولة'),
+    'total':     AppLang.tr('fantasy.players_page.total_points', 'Total points', 'مجموع النقط'),
+    'owned':     AppLang.tr('fantasy.players_page.most_selected', 'Most selected', 'الأكتر اختيارًا'),
+    'value':     AppLang.tr('fantasy.players_page.best_value_pts_per', 'Best value (pts per 1M)', 'أحسن قيمة (نقط لكل مليون)'),
   };
 
   List<FancyPlayer> _filtered() {
@@ -70,10 +70,10 @@ class _PlayersPageState extends State<_PlayersPage> {
   String? _blockReason(FancyPlayer p) {
     if (widget.browse || h.inSquad(p)) return null;
     final cur = _slotCurrent;
-    if (p.price > h.remaining + (cur?.price ?? 0) + 1e-9) return t('Not enough budget', 'الميزانية مش مكفية');
+    if (p.price > h.remaining + (cur?.price ?? 0) + 1e-9) return AppLang.tr('fantasy.players_page.not_enough_budget', 'Not enough budget', 'الميزانية مش مكفية');
     final lim = h.maxPerTeam;
     if (lim != null && p.teamId != null && h.teamCount(p.teamId) - (cur?.teamId == p.teamId ? 1 : 0) >= lim) {
-      return t('Max $lim from this team', 'أقصى $lim من الفريق ده');
+      return AppLang.tr('fantasy.players_page.max_from_this_team', 'Max {lim} from this team', 'أقصى {lim} من الفريق ده', {'lim': lim});
     }
     return null;
   }
@@ -108,9 +108,9 @@ class _PlayersPageState extends State<_PlayersPage> {
             if (h._playersLoading && h.players.isEmpty)
               const Expanded(child: Center(child: CircularProgressIndicator(color: brandRed)))
             else if (h.players.isEmpty)
-              Expanded(child: Center(child: Text(t('Failed to load players.', 'مقدرناش نحمّل اللاعيبة.'), style: const TextStyle(color: muted))))
+              Expanded(child: Center(child: Text(AppLang.tr('fantasy.players_page.failed_to_load_players', 'Failed to load players.', 'مقدرناش نحمّل اللاعيبة.'), style: const TextStyle(color: muted))))
             else if (list.isEmpty)
-              Expanded(child: Center(child: Text(t('No players match.', 'مفيش لاعيبة بالفلتر ده.'), style: const TextStyle(color: muted))))
+              Expanded(child: Center(child: Text(AppLang.tr('fantasy.players_page.no_players_match', 'No players match.', 'مفيش لاعيبة بالفلتر ده.'), style: const TextStyle(color: muted))))
             else
               Expanded(child: ListView.builder(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
@@ -124,9 +124,9 @@ class _PlayersPageState extends State<_PlayersPage> {
 
   Widget _header() {
     final title = _slotMode
-        ? (_slotCurrent == null ? t('Pick a ${widget.lockPos}', 'اختار ${_posLabel(widget.lockPos!)}')
-                                : t('Swap ${_slotCurrent!.nameEn}', 'بدّل ${_slotCurrent!.nameAr}'))
-        : t('All players', 'كل اللاعيبة');
+        ? (_slotCurrent == null ? AppLang.tr('fantasy.players_page.pick_a', 'Pick a {lock_pos}', 'اختار {a2}', {'lock_pos': widget.lockPos, 'a2': _posLabel(widget.lockPos!)})
+                                : AppLang.tr('fantasy.players_page.swap', 'Swap {name_en}', 'بدّل {name_ar}', {'name_en': _slotCurrent!.nameEn, 'name_ar': _slotCurrent!.nameAr}))
+        : AppLang.tr('fantasy.players_page.all_players', 'All players', 'كل اللاعيبة');
     final budget = h.remaining + (_slotCurrent?.price ?? 0);
     return Container(
       color: bg,
@@ -149,7 +149,7 @@ class _PlayersPageState extends State<_PlayersPage> {
           onChanged: (v) => setState(() => _q = v),
           style: const TextStyle(color: Colors.white, fontSize: 14),
           decoration: InputDecoration(
-            hintText: t('Search player or team', 'دوّر على لاعب أو فريق'),
+            hintText: AppLang.tr('fantasy.players_page.search_player_or_team', 'Search player or team', 'دوّر على لاعب أو فريق'),
             hintStyle: const TextStyle(color: muted, fontSize: 13.5),
             prefixIcon: const Icon(Icons.search_rounded, color: muted, size: 20),
             suffixIcon: _q.isEmpty ? null : IconButton(icon: const Icon(Icons.close_rounded, color: muted, size: 18),
@@ -166,12 +166,12 @@ class _PlayersPageState extends State<_PlayersPage> {
           Expanded(child: Builder(builder: (bc) => _dropBtn(
             leading: _team == null ? const Icon(Icons.shield_outlined, color: Colors.white70, size: 16)
                                    : SizedBox(width: 18, height: 18, child: _teamLogo(h.teamLogos[_team], _teamName(_team!), 18)),
-            label: _team == null ? t('All clubs', 'كل الأندية') : _teamName(_team!),
+            label: _team == null ? AppLang.tr('fantasy.players_page.all_clubs', 'All clubs', 'كل الأندية') : _teamName(_team!),
             on: _team != null, onTap: () => _clubMenu(bc)))),
           const SizedBox(width: 8),
           Expanded(child: Builder(builder: (bc) => _dropBtn(
             leading: Icon(_slotMode ? Icons.lock_outline_rounded : Icons.grid_view_rounded, color: Colors.white70, size: 15),
-            label: _pos == null ? t('All positions', 'كل المراكز') : _posLabel(_pos!),
+            label: _pos == null ? AppLang.tr('fantasy.players_page.all_positions', 'All positions', 'كل المراكز') : _posLabel(_pos!),
             on: _pos != null && !_slotMode, onTap: _slotMode ? null : () => _posMenu(bc)))),
           const SizedBox(width: 8),
           Expanded(child: Builder(builder: (bc) => _dropBtn(
@@ -230,7 +230,7 @@ class _PlayersPageState extends State<_PlayersPage> {
     final ids = <String>{for (final p in h.players) if (p.teamId != null) p.teamId!}.toList()
       ..sort((a, b) => _teamName(a).compareTo(_teamName(b)));
     final v = await _menu(bc, [
-      ('', t('All clubs', 'كل الأندية'), const Icon(Icons.shield_outlined, color: Colors.white54, size: 18)),
+      ('', AppLang.tr('fantasy.players_page.all_clubs', 'All clubs', 'كل الأندية'), const Icon(Icons.shield_outlined, color: Colors.white54, size: 18)),
       for (final id in ids) (id, _teamName(id), _teamLogo(logos[id], _teamName(id), 20)),
     ], _team ?? '');
     if (v != null && mounted) setState(() => _team = v.isEmpty ? null : v);
@@ -238,7 +238,7 @@ class _PlayersPageState extends State<_PlayersPage> {
 
   Future<void> _posMenu(BuildContext bc) async {
     final v = await _menu(bc, [
-      ('', t('All positions', 'كل المراكز'), null),
+      ('', AppLang.tr('fantasy.players_page.all_positions', 'All positions', 'كل المراكز'), null),
       for (final p in _posList) (p, _posLabel(p), null),
     ], _pos ?? '');
     if (v != null && mounted) setState(() => _pos = v.isEmpty ? null : v);
@@ -251,9 +251,9 @@ class _PlayersPageState extends State<_PlayersPage> {
 
 
   String _sortShort() => switch (_sort) {
-    'price_asc' => t('Cheapest', 'الأرخص'), 'last' => t('Last round', 'آخر جولة'),
-    'total' => t('Points', 'النقط'), 'owned' => t('Selected', 'الأكتر اختيارًا'),
-    'value' => t('Value', 'أحسن قيمة'), _ => t('Price', 'السعر'),
+    'price_asc' => AppLang.tr('fantasy.players_page.cheapest', 'Cheapest', 'الأرخص'), 'last' => AppLang.tr('fantasy.players_page.last_round', 'Last round', 'آخر جولة'),
+    'total' => AppLang.tr('fantasy.players_page.points', 'Points', 'النقط'), 'owned' => AppLang.tr('fantasy.players_page.selected', 'Selected', 'الأكتر اختيارًا'),
+    'value' => AppLang.tr('fantasy.players_page.value', 'Value', 'أحسن قيمة'), _ => AppLang.tr('fantasy.players_page.price', 'Price', 'السعر'),
   };
 
   Widget _pill(String s, Color c) => Container(
@@ -302,8 +302,7 @@ class _PlayersPageState extends State<_PlayersPage> {
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 11.5))),
             ]),
             const SizedBox(height: 4),
-            Text(dim ? block : t('Last ${_n(p.lastPts)} · Total ${_n(p.totalPts)} · ${_n(p.ownership ?? 0)}% picked',
-                                 'آخر جولة ${_n(p.lastPts)} · المجموع ${_n(p.totalPts)} · ${_n(p.ownership ?? 0)}% اختاروه'),
+            Text(dim ? block : AppLang.tr('fantasy.players_page.last_total_picked', 'Last {a1} · Total {a2} · {a3}% picked', 'آخر جولة {a1} · المجموع {a2} · {a3}% اختاروه', {'a1': _n(p.lastPts), 'a2': _n(p.totalPts), 'a3': _n(p.ownership ?? 0)}),
               maxLines: 1, overflow: TextOverflow.ellipsis,
               style: TextStyle(color: dim ? const Color(0xFFB0605A) : Colors.white60, fontSize: 11, fontWeight: FontWeight.w600)),
           ])),
@@ -396,20 +395,20 @@ class _PlayerCardState extends State<_PlayerCard> {
         ])),
         Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            _box(t('Price', 'السعر'), _fmtVal(p.price)),
-            _box(t('Picked', 'اختاروه'), '${_PlayersPageState._n(p.ownership ?? 0)}%'),
+            _box(AppLang.tr('fantasy.player_card.price', 'Price', 'السعر'), _fmtVal(p.price)),
+            _box(AppLang.tr('fantasy.player_card.picked', 'Picked', 'اختاروه'), '${_PlayersPageState._n(p.ownership ?? 0)}%'),
             _box(_lastLabel, _PlayersPageState._n(p.lastPts)),
-            _box(t('Season', 'الموسم'), _PlayersPageState._n(p.totalPts)),
+            _box(AppLang.tr('fantasy.player_card.season', 'Season', 'الموسم'), _PlayersPageState._n(p.totalPts)),
           ]),
           const SizedBox(height: 16),
-          Text(t('POINTS IN EACH ROUND', 'نقطه في كل جولة'),
+          Text(AppLang.tr('fantasy.player_card.points_in_each_round', 'POINTS IN EACH ROUND', 'نقطه في كل جولة'),
             style: const TextStyle(color: muted, fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           _chart(),
           const SizedBox(height: 14),
           if (_d != null) ...[
             Row(children: [
-              Text(t('SEASON STATS', 'إحصائيات الموسم'),
+              Text(AppLang.tr('fantasy.player_card.season_stats', 'SEASON STATS', 'إحصائيات الموسم'),
                 style: const TextStyle(color: muted, fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
               const SizedBox(width: 8),
               Text(_rangeLabel, style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700)),
@@ -429,7 +428,7 @@ class _PlayerCardState extends State<_PlayerCard> {
                 backgroundColor: picked ? surface2 : brandRed, foregroundColor: Colors.white, elevation: 0,
                 disabledBackgroundColor: surface2, disabledForegroundColor: muted,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: Text(picked ? t('Remove from my team', 'شيله من فريقي') : t('Add to my team', 'ضيفه لفريقي'),
+              child: Text(picked ? AppLang.tr('fantasy.player_card.remove_from_my_team', 'Remove from my team', 'شيله من فريقي') : AppLang.tr('fantasy.player_card.add_to_my_team', 'Add to my team', 'ضيفه لفريقي'),
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)))),
           ],
         ])),
@@ -439,35 +438,35 @@ class _PlayerCardState extends State<_PlayerCard> {
 
   String get _lastLabel {
     final r = _d?['last_round'];
-    return r == null ? t('Last round', 'آخر جولة') : t('Round $r', 'الجولة $r');
+    return r == null ? AppLang.tr('fantasy.player_card.last_round', 'Last round', 'آخر جولة') : AppLang.tr('fantasy.player_card.round', 'Round {r}', 'الجولة {r}', {'r': r});
   }
 
   /// "من الجولة 1 لـ 6" علشان يبقى واضح إن الأرقام دي للموسم كله لحد دلوقتي
   String get _rangeLabel {
     final a = _d?['first_round'], b = _d?['last_round'];
     if (a == null || b == null) return '';
-    return a == b ? t('Round $a', 'الجولة $a') : t('Rounds $a–$b', 'من الجولة $a لـ $b');
+    return a == b ? AppLang.tr('fantasy.player_card.round_2', 'Round {a}', 'الجولة {a}', {'a': a}) : AppLang.tr('fantasy.player_card.rounds', 'Rounds {a}–{b}', 'من الجولة {a} لـ {b}', {'a': a, 'b': b});
   }
 
   /// الإحصائيات اللي تهم كل مركز بس
   List<Widget> _statsFor(String pos) {
     final d = _d!;
     num v(String k) => (d[k] as num?) ?? 0;
-    final goals = _stat('⚽', t('Goals', 'أهداف'), v('goals'));
-    final ast = _stat('🅰️', t('Assists', 'أسيست'), v('assists'));
-    final cs = _stat('🧤', t('Clean sheets', 'شباك نضيفة'), v('clean_sheets'));
-    final ps = _stat('🥅', t('Penalties saved', 'جزاء صدّها'), v('pen_saved'));
-    final pm = _stat('❌', t('Penalties missed', 'جزاء ضيّعها'), v('pen_missed'));
-    final y = _stat('🟨', t('Yellow', 'صفرا'), v('yellow'));
-    final r = _stat('🟥', t('Red', 'حمرا'), v('red'));
-    final pl = _stat('🏟️', t('Matches', 'ماتشات'), v('played'));
+    final goals = _stat('⚽', AppLang.tr('fantasy.player_card.goals', 'Goals', 'أهداف'), v('goals'));
+    final ast = _stat('🅰️', AppLang.tr('fantasy.player_card.assists', 'Assists', 'أسيست'), v('assists'));
+    final cs = _stat('🧤', AppLang.tr('fantasy.player_card.clean_sheets', 'Clean sheets', 'شباك نضيفة'), v('clean_sheets'));
+    final ps = _stat('🥅', AppLang.tr('fantasy.player_card.penalties_saved', 'Penalties saved', 'جزاء صدّها'), v('pen_saved'));
+    final pm = _stat('❌', AppLang.tr('fantasy.player_card.penalties_missed', 'Penalties missed', 'جزاء ضيّعها'), v('pen_missed'));
+    final y = _stat('🟨', AppLang.tr('fantasy.player_card.yellow', 'Yellow', 'صفرا'), v('yellow'));
+    final r = _stat('🟥', AppLang.tr('fantasy.player_card.red', 'Red', 'حمرا'), v('red'));
+    final pl = _stat('🏟️', AppLang.tr('fantasy.player_card.matches', 'Matches', 'ماتشات'), v('played'));
     final out = switch (pos) {
       'GK'  => [cs, ps, pl, y, r, if (v('goals') > 0) goals, if (v('assists') > 0) ast],
       'DEF' => [cs, goals, ast, pl, y, r],
       'MID' => [goals, ast, cs, pl, y, r],
       _     => [goals, ast, pl, if (v('pen_missed') > 0) pm, y, r],
     };
-    if (v('own_goals') > 0) out.add(_stat('🙈', t('Own goals', 'في نفسه'), v('own_goals')));
+    if (v('own_goals') > 0) out.add(_stat('🙈', AppLang.tr('fantasy.player_card.own_goals', 'Own goals', 'في نفسه'), v('own_goals')));
     return out;
   }
 
@@ -489,7 +488,7 @@ class _PlayerCardState extends State<_PlayerCard> {
     if (_loading) return const SizedBox(height: 90, child: Center(child: CircularProgressIndicator(color: brandRed, strokeWidth: 2)));
     final hist = ((_d?['history'] as List?) ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
     if (hist.isEmpty) {
-      return SizedBox(height: 60, child: Center(child: Text(t('No finished rounds yet.', 'لسه مفيش جولات خلصت.'),
+      return SizedBox(height: 60, child: Center(child: Text(AppLang.tr('fantasy.player_card.no_finished_rounds_yet', 'No finished rounds yet.', 'لسه مفيش جولات خلصت.'),
         style: const TextStyle(color: muted, fontSize: 12))));
     }
     final vals = hist.map((x) => (x['points'] as num?)).toList();

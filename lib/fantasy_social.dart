@@ -41,7 +41,7 @@ class _SquadSocialBarState extends State<SquadSocialBar> {
     if (_busy || _d == null) return;
     if (_owner) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(t("That's your squad 😄 others react to it.", 'دي تشكيلتك 😄 الريأكشن للناس التانية.'))));
+        content: Text(AppLang.tr('fantasy.squad_social_bar.that_s_your_squad', 'That\'s your squad 😄 others react to it.', 'دي تشكيلتك 😄 الريأكشن للناس التانية.'))));
       return;
     }
     final mine = _d!['mine'] as String?;
@@ -63,9 +63,9 @@ class _SquadSocialBarState extends State<SquadSocialBar> {
       setState(() => _d = old);
       final s = e.toString();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
-        s.contains('too_many') ? t('Too many reactions, try later.', 'ريأكشن كتير، جرّب بعد شوية.')
-        : s.contains('ugc_banned') ? t('You can\'t react right now.', 'مش متاح ليك دلوقتي.')
-        : t('Something went wrong.', 'حصل مشكلة، جرّب تاني.'))));
+        s.contains('too_many') ? AppLang.tr('fantasy.squad_social_bar.too_many_reactions_try', 'Too many reactions, try later.', 'ريأكشن كتير، جرّب بعد شوية.')
+        : s.contains('ugc_banned') ? AppLang.tr('fantasy.squad_social_bar.you_can_t_react', 'You can\'t react right now.', 'مش متاح ليك دلوقتي.')
+        : AppLang.tr('fantasy.squad_social_bar.something_went_wrong', 'Something went wrong.', 'حصل مشكلة، جرّب تاني.'))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -104,7 +104,7 @@ class _SquadSocialBarState extends State<SquadSocialBar> {
       pill(on: false, onTap: _comments, child: Row(mainAxisSize: MainAxisSize.min, children: [
         const Icon(Icons.mode_comment_outlined, color: Colors.white, size: 16),
         const SizedBox(width: 5),
-        Text(comments > 0 ? '$comments' : t('Comment', 'كومنت'),
+        Text(comments > 0 ? '$comments' : AppLang.tr('fantasy.squad_social_bar.comment', 'Comment', 'كومنت'),
           style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
       ])),
     ]));

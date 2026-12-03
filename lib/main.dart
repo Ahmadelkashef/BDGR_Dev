@@ -5,6 +5,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -161,12 +162,31 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
     _authSub = supa.auth.onAuthStateChange.listen(_onAuthState, onError: _onAuthError);
+    AppLang.changes.addListener(_onLang);
   }
 
   @override
   void dispose() {
+    AppLang.changes.removeListener(_onLang);
     _authSub?.cancel();
     super.dispose();
+  }
+
+  /// LANGUAGE (owner 4 Dec): أي سويتش لغة (أو نصوص جديدة من الداشبورد) يقلب كل الصفحات فورًا،
+  /// حتى المفتوحة والـ const منها: بنعلّم كل عنصر في الشجرة إنه يتبني تاني. الـ State بتاع كل صفحة
+  /// بيفضل زي ما هو (التاب، السكرول، الفريق) — بس النصوص والاتجاه بيتقروا من جديد من AppLang.
+  void _onLang() {
+    if (!mounted) return;
+    void rebuildAll() {
+      if (!mounted) return;
+      void mark(Element e) { e.markNeedsBuild(); e.visitChildren(mark); }
+      (context as Element).visitChildren(mark);
+    }
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => rebuildAll());   // جوه build: استنى الفريم
+    } else {
+      rebuildAll();
+    }
   }
 
   /// المتصفح رجّعنا بجلسة جديدة بعد الدخول بجوجل / فيسبوك / X / تيك توك (نفس كود iPLAY)

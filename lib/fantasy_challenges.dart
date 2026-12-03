@@ -21,7 +21,7 @@ const _card = Color(0xFF1E2025);
 const _red = Color(0xFFFF1A1A);
 const _gold = Color(0xFFFFD27A);
 
-String _arena(String a) => a == 'WORLD' ? AppLang.t('World 🌍', 'العالم 🌍') : AppLang.t('Egypt 🇪🇬', 'مصر 🇪🇬');
+String _arena(String a) => a == 'WORLD' ? AppLang.tr('fantasy.main.world', 'World 🌍', 'العالم 🌍') : AppLang.tr('fantasy.main.egypt', 'Egypt 🇪🇬', 'مصر 🇪🇬');
 
 class ChallengeApi {
   ChallengeApi._();
@@ -45,18 +45,18 @@ class ChallengeApi {
 }
 
 /// him / her by gender (unknown = him, like the rest of the app)
-String chHim(String? g) => g == 'female' ? AppLang.t('her', 'أتحداها') : AppLang.t('him', 'أتحداه');
+String chHim(String? g) => g == 'female' ? AppLang.tr('fantasy.challenge_api.her', 'her', 'أتحداها') : AppLang.tr('fantasy.challenge_api.him', 'him', 'أتحداه');
 
 String _errText(String? e) => switch (e) {
-      'max' => AppLang.t('You already have the max challenges in this arena', 'وصلت لأقصى عدد تحديات في الأرينا دي'),
-      'exists' => AppLang.t('You already have a challenge with him here', 'عندك تحدي معاه هنا بالفعل'),
-      'blocked' => AppLang.t("You can't challenge this user", 'مينفعش تتحدى اليوزر ده'),
-      'rate_limited' => AppLang.t('Too many challenges today', 'بعت تحديات كتير النهارده'),
-      'off' => AppLang.t('Challenges are off right now', 'التحديات مقفولة دلوقتي'),
-      'no_round' => AppLang.t('No open gameweek yet · challenge when the next one opens', 'مفيش جولة مفتوحة دلوقتي · اتحدى أول ما الجولة الجاية تفتح'),
-      'cooldown' => AppLang.t('You two played 2 gameweeks in a row · take a little break 🔄', 'لعبتوا جولتين ورا بعض · استريحوا شوية 🔄'),
-      'deadline' => AppLang.t('Too late · the deadline passed', 'فات الوقت · الديدلاين عدّى'),
-      _ => AppLang.t('Something went wrong', 'حصلت مشكلة'),
+      'max' => AppLang.tr('fantasy.challenge_api.you_already_have_the', 'You already have the max challenges in this arena', 'وصلت لأقصى عدد تحديات في الأرينا دي'),
+      'exists' => AppLang.tr('fantasy.challenge_api.you_already_have_a', 'You already have a challenge with him here', 'عندك تحدي معاه هنا بالفعل'),
+      'blocked' => AppLang.tr('fantasy.challenge_api.you_can_t_challenge', 'You can\'t challenge this user', 'مينفعش تتحدى اليوزر ده'),
+      'rate_limited' => AppLang.tr('fantasy.challenge_api.too_many_challenges_today', 'Too many challenges today', 'بعت تحديات كتير النهارده'),
+      'off' => AppLang.tr('fantasy.challenge_api.challenges_are_off_right', 'Challenges are off right now', 'التحديات مقفولة دلوقتي'),
+      'no_round' => AppLang.tr('fantasy.challenge_api.no_open_gameweek_yet', 'No open gameweek yet · challenge when the next one opens', 'مفيش جولة مفتوحة دلوقتي · اتحدى أول ما الجولة الجاية تفتح'),
+      'cooldown' => AppLang.tr('fantasy.challenge_api.you_two_played_2', 'You two played 2 gameweeks in a row · take a little break 🔄', 'لعبتوا جولتين ورا بعض · استريحوا شوية 🔄'),
+      'deadline' => AppLang.tr('fantasy.challenge_api.too_late_the_deadline', 'Too late · the deadline passed', 'فات الوقت · الديدلاين عدّى'),
+      _ => AppLang.tr('fantasy.challenge_api.something_went_wrong', 'Something went wrong', 'حصلت مشكلة'),
     };
 
 /// deadline as "Sat 29/11 · 15:00" (Cairo phone time)
@@ -89,7 +89,7 @@ Future<void> showChallengeInvite(BuildContext context, {required String uid, Map
     context: context, useRootNavigator: true, useSafeArea: true, backgroundColor: _bg, isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
-      final title = g == 'female' ? AppLang.t('I want to challenge her', 'عايز أتحداها') : AppLang.t('I want to challenge him', 'عايز أتحداه');
+      final title = g == 'female' ? AppLang.tr('fantasy.challenge_api.i_want_to_challenge', 'I want to challenge her', 'عايز أتحداها') : AppLang.tr('fantasy.challenge_api.i_want_to_challenge_2', 'I want to challenge him', 'عايز أتحداه');
       return Directionality(
         textDirection: AppLang.isArabic ? TextDirection.rtl : TextDirection.ltr,
         child: Padding(padding: const EdgeInsets.fromLTRB(18, 14, 18, 22), child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -100,7 +100,7 @@ Future<void> showChallengeInvite(BuildContext context, {required String uid, Map
           Text('⚔️ $title', style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
           Text('${user['name'] ?? ''}', style: const TextStyle(color: Colors.white54, fontSize: 13)),
           const SizedBox(height: 16),
-          Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLang.t('In which arena? (one or both)', 'في أنهي أرينا؟ (واحدة أو الاتنين)'),
+          Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLang.tr('fantasy.challenge_api.in_which_arena_one', 'In which arena? (one or both)', 'في أنهي أرينا؟ (واحدة أو الاتنين)'),
               style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700))),
           const SizedBox(height: 8),
           Row(children: [
@@ -130,12 +130,12 @@ Future<void> showChallengeInvite(BuildContext context, {required String uid, Map
                       const SizedBox(height: 4),
                       if (round != null) Text('${AppLang.t('${round['name_en'] ?? ''}', '${round['name_ar'] ?? round['name_en'] ?? ''}')} · ${chDeadline(round['deadline'])}',
                           maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-                      Text(round == null ? AppLang.t('No open gameweek yet', 'مفيش جولة مفتوحة')
-                          : cool != null ? AppLang.t('Rest · again from GW $cool 🔄', 'استراحة · تاني من الجولة $cool 🔄')
-                          : w == 'pending' ? AppLang.t('Waiting for answer', 'مستني رده')
-                          : w == 'accepted' ? AppLang.t('Already on', 'شغال بالفعل')
-                          : full ? AppLang.t('Full $used/$max', 'مليان $used/$max')
-                          : AppLang.t('Your challenges $used/$max', 'تحدياتك $used/$max'),
+                      Text(round == null ? AppLang.tr('fantasy.challenge_api.no_open_gameweek_yet_2', 'No open gameweek yet', 'مفيش جولة مفتوحة')
+                          : cool != null ? AppLang.tr('fantasy.challenge_api.rest_again_from_gw', 'Rest · again from GW {cool} 🔄', 'استراحة · تاني من الجولة {cool} 🔄', {'cool': cool})
+                          : w == 'pending' ? AppLang.tr('fantasy.challenge_api.waiting_for_answer', 'Waiting for answer', 'مستني رده')
+                          : w == 'accepted' ? AppLang.tr('fantasy.challenge_api.already_on', 'Already on', 'شغال بالفعل')
+                          : full ? AppLang.tr('fantasy.challenge_api.full', 'Full {used}/{max}', 'مليان {used}/{max}', {'used': used, 'max': max})
+                          : AppLang.tr('fantasy.challenge_api.your_challenges', 'Your challenges {used}/{max}', 'تحدياتك {used}/{max}', {'used': used, 'max': max}),
                           style: const TextStyle(color: Colors.white54, fontSize: 11.5)),
                     ])),
                   ),
@@ -144,8 +144,7 @@ Future<void> showChallengeInvite(BuildContext context, {required String uid, Map
             ],
           ]),
           const SizedBox(height: 12),
-          Text(AppLang.t('It plays the open gameweek. He must accept before its deadline, or it ends. Most points wins.',
-              'التحدي بيتلعب في الجولة المفتوحة. لازم يوافق قبل الديدلاين بتاعها وإلا يخلص. اللي يجيب نقط أكتر يكسب.'),
+          Text(AppLang.tr('fantasy.challenge_api.it_plays_the_open', 'It plays the open gameweek. He must accept before its deadline, or it ends. Most points wins.', 'التحدي بيتلعب في الجولة المفتوحة. لازم يوافق قبل الديدلاين بتاعها وإلا يخلص. اللي يجيب نقط أكتر يكسب.'),
               textAlign: TextAlign.center, style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
           const SizedBox(height: 14),
           SizedBox(width: double.infinity, height: 48, child: FilledButton(
@@ -175,7 +174,7 @@ Future<void> showChallengeInvite(BuildContext context, {required String uid, Map
             },
             child: sending
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : Text(AppLang.t('Send the challenge ⚔️', 'ابعت التحدي ⚔️'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                : Text(AppLang.tr('fantasy.challenge_api.send_the_challenge', 'Send the challenge ⚔️', 'ابعت التحدي ⚔️'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
           )),
         ])),
       );
@@ -285,7 +284,7 @@ class _ChallengesPageState extends State<ChallengesPage> {
         child: Padding(padding: const EdgeInsets.fromLTRB(18, 14, 18, 22), child: Column(mainAxisSize: MainAxisSize.min, children: [
           _handle(),
           const SizedBox(height: 14),
-          Text(AppLang.t('Decline the challenge', 'ترفض التحدي'), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+          Text(AppLang.tr('fantasy.challenges_page.decline_the_challenge', 'Decline the challenge', 'ترفض التحدي'), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -301,7 +300,7 @@ class _ChallengesPageState extends State<ChallengesPage> {
           SizedBox(width: double.infinity, height: 46, child: FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.white12, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLang.t('Decline', 'ارفض'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            child: Text(AppLang.tr('fantasy.challenges_page.decline', 'Decline', 'ارفض'), style: const TextStyle(fontWeight: FontWeight.w800)),
           )),
         ])),
       )),
@@ -365,7 +364,7 @@ class _ChallengesPageState extends State<ChallengesPage> {
     String sub;
     Color subC = Colors.white54;
     Widget? trail;
-    final round = ev == null ? AppLang.t('next gameweek', 'الجولة الجاية') : AppLang.t('${ev['name_en'] ?? ''}', '${ev['name_ar'] ?? ev['name_en'] ?? ''}');
+    final round = ev == null ? AppLang.tr('fantasy.challenges_page.next_gameweek', 'next gameweek', 'الجولة الجاية') : AppLang.t('${ev['name_en'] ?? ''}', '${ev['name_ar'] ?? ev['name_en'] ?? ''}');
     switch (st) {
       case 'pending':
         if (dir == 'in') {
@@ -373,17 +372,17 @@ class _ChallengesPageState extends State<ChallengesPage> {
           subC = _gold;
           trail = busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
               : Row(mainAxisSize: MainAxisSize.min, children: [
-                  _btn(AppLang.t('Decline', 'ارفض'), Colors.white12, () => _decline(x)),
+                  _btn(AppLang.tr('fantasy.challenges_page.decline', 'Decline', 'ارفض'), Colors.white12, () => _decline(x)),
                   const SizedBox(width: 6),
-                  _btn(AppLang.t('Accept', 'وافق'), _red, () => _accept(x)),
+                  _btn(AppLang.tr('fantasy.challenges_page.accept', 'Accept', 'وافق'), _red, () => _accept(x)),
                 ]);
         } else {
           sub = AppLang.t('⏳ Waiting · until ${chDeadline(ev?['deadline'])}', '⏳ مستني رده · لحد ${chDeadline(ev?['deadline'])}');
           trail = busy ? null : TextButton(onPressed: () => _cancel(x),
-              child: Text(AppLang.t('Cancel', 'إلغاء'), style: const TextStyle(color: Colors.white54)));
+              child: Text(AppLang.tr('fantasy.challenges_page.cancel', 'Cancel', 'إلغاء'), style: const TextStyle(color: Colors.white54)));
         }
       case 'accepted':
-        sub = AppLang.t('✅ Accepted · plays $round', '✅ وافق · بيتلعب في $round');
+        sub = AppLang.tr('fantasy.challenges_page.accepted_plays', '✅ Accepted · plays {round}', '✅ وافق · بيتلعب في {round}', {'round': round});
         subC = const Color(0xFF6BE38F);
       case 'done':
         sub = '$round · ${_pts(x['my_pts'])} – ${_pts(x['his_pts'])}';
@@ -391,34 +390,34 @@ class _ChallengesPageState extends State<ChallengesPage> {
         final taunt = x['taunt'] == true && (res == 'win' || res == 'loss');
         if (taunt) {
           final tt = Map<String, dynamic>.from(_texts[chKindFor(x, _texts)] as Map? ?? {});
-          final ttl = '${tt[AppLang.isArabic ? 'title_ar' : 'title_en'] ?? ''}';
+          final ttl = '${tt[AppLang.tr('fantasy.challenges_page.title_en', 'title_en', 'title_ar')] ?? ''}';
           if (ttl.isNotEmpty) sub += ' · ${chFill(ttl, x, _me, AppLang.isArabic)}';
           subC = res == 'win' ? _gold : const Color(0xFFFF8A8A);
         }
         if (x['walkover'] == true) {
           sub = res == 'win'
-              ? AppLang.t('$round · he had no team · no level points', '$round · مكانش عامل تشكيلة · من غير نقط ليفل')
-              : AppLang.t("$round · you had no team", '$round · إنت مكنتش عامل تشكيلة');
+              ? AppLang.tr('fantasy.challenges_page.he_had_no_team', '{round} · he had no team · no level points', '{round} · مكانش عامل تشكيلة · من غير نقط ليفل', {'round': round})
+              : AppLang.tr('fantasy.challenges_page.you_had_no_team', '{round} · you had no team', '{round} · إنت مكنتش عامل تشكيلة', {'round': round});
         }
         if (res == 'loss' && o['user_id'] != null) {
-          trail = _btn(AppLang.t('Revenge ⚔️', 'خد حقك ⚔️'), _red,
+          trail = _btn(AppLang.tr('fantasy.challenges_page.revenge', 'Revenge ⚔️', 'خد حقك ⚔️'), _red,
               () async { await showChallengeInvite(context, uid: '${o['user_id']}'); _load(); });
           break;
         }
         if (res == 'win') {
-          trail = _btn(AppLang.t('Share 😎', 'شيّرها 😎'), const Color(0xFF8A6A12), () => _openResult(x));
+          trail = _btn(AppLang.tr('fantasy.challenges_page.share', 'Share 😎', 'شيّرها 😎'), const Color(0xFF8A6A12), () => _openResult(x));
           break;
         }
-        trail = Text(res == 'win' ? AppLang.t('WON 🏆', 'كسبت 🏆') : res == 'loss' ? AppLang.t('LOST', 'خسرت') : AppLang.t('DRAW', 'تعادل'),
+        trail = Text(res == 'win' ? AppLang.tr('fantasy.challenges_page.won', 'WON 🏆', 'كسبت 🏆') : res == 'loss' ? AppLang.tr('fantasy.challenges_page.lost', 'LOST', 'خسرت') : AppLang.tr('fantasy.challenges_page.draw', 'DRAW', 'تعادل'),
             style: TextStyle(color: res == 'win' ? _gold : res == 'loss' ? Colors.white54 : Colors.white70, fontWeight: FontWeight.w900));
       case 'declined':
         sub = dir == 'out'
             ? AppLang.t('❌ Declined${x['reason'] != null ? ' · ${_reason(x['reason'])}' : ''}', '❌ رفض${x['reason'] != null ? ' · ${_reason(x['reason'])}' : ''}')
-            : AppLang.t('You declined', 'إنت رفضت');
+            : AppLang.tr('fantasy.challenges_page.you_declined', 'You declined', 'إنت رفضت');
       case 'cancelled':
-        sub = AppLang.t('Cancelled', 'اتلغى');
+        sub = AppLang.tr('fantasy.challenges_page.cancelled', 'Cancelled', 'اتلغى');
       default:
-        sub = AppLang.t('No answer before the deadline', 'مفيش رد قبل الديدلاين');
+        sub = AppLang.tr('fantasy.challenges_page.no_answer_before_the', 'No answer before the deadline', 'مفيش رد قبل الديدلاين');
     }
     return GestureDetector(
       onTap: st == 'done' ? () => _openResult(x) : null,
@@ -465,10 +464,10 @@ class _ChallengesPageState extends State<ChallengesPage> {
       child: Scaffold(
         backgroundColor: const Color(0xFF0E0F12),
         appBar: AppBar(backgroundColor: const Color(0xFF0E0F12), foregroundColor: Colors.white, elevation: 0,
-            title: Text(AppLang.t('Challenges ⚔️', 'التحديات ⚔️'), style: const TextStyle(fontWeight: FontWeight.w900))),
+            title: Text(AppLang.tr('fantasy.challenges_page.challenges', 'Challenges ⚔️', 'التحديات ⚔️'), style: const TextStyle(fontWeight: FontWeight.w900))),
         body: d == null
             ? Center(child: _err
-                ? TextButton(onPressed: _load, child: Text(AppLang.t('Try again', 'جرّب تاني')))
+                ? TextButton(onPressed: _load, child: Text(AppLang.tr('fantasy.challenges_page.try_again', 'Try again', 'جرّب تاني')))
                 : const CircularProgressIndicator())
             : RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 28), children: [
                 Container(
@@ -480,29 +479,29 @@ class _ChallengesPageState extends State<ChallengesPage> {
                       Text(_arena(a), style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
                       Text('${used(a)}/$max', style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
-                      Text(AppLang.t('this gameweek', 'الجولة دي'), style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+                      Text(AppLang.tr('fantasy.challenges_page.this_gameweek', 'this gameweek', 'الجولة دي'), style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
                     ])),
                     Container(width: 1, height: 44, color: Colors.white10),
                     Expanded(child: Column(children: [
-                      Text(AppLang.t('Record', 'سجلك'), style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
+                      Text(AppLang.tr('fantasy.challenges_page.record', 'Record', 'سجلك'), style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
                       Text('${rec['w'] ?? 0}-${rec['l'] ?? 0}-${rec['d'] ?? 0}', style: const TextStyle(color: _gold, fontSize: 22, fontWeight: FontWeight.w900)),
-                      Text(AppLang.t('W - L - D', 'كسب - خسارة - تعادل'), style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+                      Text(AppLang.tr('fantasy.challenges_page.w_l_d', 'W - L - D', 'كسب - خسارة - تعادل'), style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
                     ])),
                   ]),
                 ),
                 if (items.isEmpty) Padding(padding: const EdgeInsets.only(top: 40), child: Column(children: [
                   const Text('⚔️', style: TextStyle(fontSize: 44)),
                   const SizedBox(height: 10),
-                  Text(AppLang.t('No challenges yet', 'لسه مفيش تحديات'), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                  Text(AppLang.tr('fantasy.challenges_page.no_challenges_yet', 'No challenges yet', 'لسه مفيش تحديات'), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 6),
-                  Text(AppLang.t('Open any post in the feed and tap ⚔️ Challenge', 'افتح أي بوست في الفيد ودوس ⚔️ تحدّاه'),
+                  Text(AppLang.tr('fantasy.challenges_page.open_any_post_in', 'Open any post in the feed and tap ⚔️ Challenge', 'افتح أي بوست في الفيد ودوس ⚔️ تحدّاه'),
                       textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 13)),
                 ])),
-                _section(AppLang.t('INVITES', 'دعوات ليك'), items.where((x) => x['status'] == 'pending' && x['dir'] == 'in').toList()),
-                _section(AppLang.t('ON', 'شغالة'), items.where((x) => x['status'] == 'accepted').toList()),
-                _section(AppLang.t('SENT', 'بعتها'), items.where((x) => x['status'] == 'pending' && x['dir'] == 'out').toList()),
-                _section(AppLang.t('HISTORY', 'اللي فات'), items.where((x) => !const {'pending', 'accepted'}.contains(x['status'])).toList()),
+                _section(AppLang.tr('fantasy.challenges_page.invites', 'INVITES', 'دعوات ليك'), items.where((x) => x['status'] == 'pending' && x['dir'] == 'in').toList()),
+                _section(AppLang.tr('fantasy.challenges_page.on', 'ON', 'شغالة'), items.where((x) => x['status'] == 'accepted').toList()),
+                _section(AppLang.tr('fantasy.challenges_page.sent', 'SENT', 'بعتها'), items.where((x) => x['status'] == 'pending' && x['dir'] == 'out').toList()),
+                _section(AppLang.tr('fantasy.challenges_page.history', 'HISTORY', 'اللي فات'), items.where((x) => !const {'pending', 'accepted'}.contains(x['status'])).toList()),
               ])),
       ),
     );
