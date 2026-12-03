@@ -376,8 +376,49 @@ extension _Bench on _FancyPageState {
   }
 
   /// WORLD picker: swipe cards + "List" for the whole list with filters
+  /// one slim row above the World cards: Club ▾ · Position ▾ (only when the spot takes several) · Sort ▾
+  Widget _pickFilterRow(String pos, int idx) {
+    final elig = players.where((p) => this._v2Fits(p, pos, idx) && !inSquad(p) && !this._inBench(p)).toList();
+    final clubs = <String, String>{};
+    for (final p in elig) {
+      if (p.teamId != null) clubs[p.teamId!] = isArabic ? p.teamNameAr : p.teamNameEn;
+    }
+    if (_pfClub.isNotEmpty && !clubs.containsKey(_pfClub)) {
+      // keep the chosen club in the menu even when it has nobody for this spot
+      for (final p in players) {
+        if (p.teamId == _pfClub) { clubs[_pfClub] = isArabic ? p.teamNameAr : p.teamNameEn; break; }
+      }
+    }
+    final clubList = clubs.entries.toList()..sort((a, b) => a.value.compareTo(b.value));
+    final posCodes = <String, FancyPlayer>{};
+    for (final p in elig) {
+      final c = p.exactPos;
+      if (c != null && c.isNotEmpty) posCodes.putIfAbsent(c, () => p);
+    }
+    final showPos = posCodes.length > 1;
+    final posVal = showPos && posCodes.containsKey(_pfPos) ? _pfPos : '';
+    return Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Row(children: [
+      Expanded(flex: 5, child: _FilterMenu(expand: true, value: _pfClub,
+        items: [('', t('All clubs', 'كل الأندية')), for (final e in clubList) (e.key, e.value)],
+        onChanged: (v) => this._v2Set(() => _pfClub = v))),
+      if (showPos) ...[
+        const SizedBox(width: 6),
+        Expanded(flex: 4, child: _FilterMenu(expand: true, value: posVal,
+          items: [('', t('All positions', 'كل المراكز')),
+            for (final e in posCodes.entries) (e.key, this._v2PosLabel(e.value))],
+          onChanged: (v) => this._v2Set(() => _pfPos = v))),
+      ],
+      const SizedBox(width: 6),
+      Expanded(flex: 4, child: _FilterMenu(expand: true, value: _pfSort,
+        items: [('value_desc', t('Price ↓', 'الأغلى')), ('value_asc', t('Price ↑', 'الأرخص')), ('points', t('Points', 'الأكتر نقط'))],
+        onChanged: (v) => this._v2Set(() => _pfSort = v))),
+    ]));
+  }
+
   Widget _cardsWithList(String pos, int idx) => Column(mainAxisSize: MainAxisSize.min, children: [
-    this._v2PlayerCards(pos, idx),
+    _pickFilterRow(pos, idx),
+    const SizedBox(height: 8),
+    this._v2PlayerCards(pos, idx, filters: true),
     const SizedBox(height: 8),
     Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Row(children: [
       Expanded(child: Text(t('Swipe to see more', 'اسحب تشوف أكتر'), style: const TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w700))),

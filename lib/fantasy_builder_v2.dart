@@ -546,7 +546,7 @@ extension _BuilderV2 on _FancyPageState {
     }));
 
   // ── player cards for the current slot ───────────────────────────────────────
-  Widget _v2PlayerCards(String pos, int idx) {
+  Widget _v2PlayerCards(String pos, int idx, {bool filters = false}) {
     if (_playersLoading) {
       return const SizedBox(height: 176, child: Center(child: CircularProgressIndicator(color: muted, strokeWidth: 2)));
     }
@@ -557,25 +557,43 @@ extension _BuilderV2 on _FancyPageState {
         label: Text(t('Could not load players. Retry', 'اللعيبة ما اتحمّلوش. جرّب تاني'),
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)))));
     }
-    final list = players.where((p) => _v2Fits(p, pos, idx) && !inSquad(p) && !this._inBench(p)).toList()
-      ..sort((a, b) {
-        // market value high → low (no value last), then total points, then name
-        final av = a.marketValue, bv = b.marketValue;
-        if (av != bv) {
-          if (av == null) return 1;
-          if (bv == null) return -1;
-          return bv.compareTo(av);
-        }
+    var list = players.where((p) => _v2Fits(p, pos, idx) && !inSquad(p) && !this._inBench(p)).toList();
+    if (filters) {
+      if (_pfClub.isNotEmpty) list = list.where((p) => p.teamId == _pfClub).toList();
+      if (_pfPos.isNotEmpty && list.any((p) => p.exactPos == _pfPos)) list = list.where((p) => p.exactPos == _pfPos).toList();
+    }
+    final sort = filters ? _pfSort : 'value_desc';
+    int byName(FancyPlayer a, FancyPlayer b) => (isArabic ? a.nameAr : a.nameEn).compareTo(isArabic ? b.nameAr : b.nameEn);
+    list.sort((a, b) {
+      if (sort == 'points') {
         final c = b.totalPts.compareTo(a.totalPts);
-        return c != 0 ? c : (isArabic ? a.nameAr : a.nameEn).compareTo(isArabic ? b.nameAr : b.nameEn);
-      });
+        return c != 0 ? c : byName(a, b);
+      }
+      // market value (no value last), then total points, then name
+      final av = a.marketValue, bv = b.marketValue;
+      if (av != bv) {
+        if (av == null) return 1;
+        if (bv == null) return -1;
+        return sort == 'value_asc' ? av.compareTo(bv) : bv.compareTo(av);
+      }
+      final c = b.totalPts.compareTo(a.totalPts);
+      return c != 0 ? c : byName(a, b);
+    });
+    if (list.isEmpty && filters && _pfClub.isNotEmpty) {
+      return SizedBox(height: 176, child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(t('No players from this club for this spot.', 'مفيش لعيبة من النادي ده للمكان ده.'),
+          style: const TextStyle(color: muted, fontSize: 13)),
+        TextButton(onPressed: () => _v2Set(() => _pfClub = ''),
+          child: Text(t('Show all clubs', 'اعرض كل الأندية'), style: const TextStyle(color: brandRed, fontWeight: FontWeight.w800))),
+      ])));
+    }
     if (list.isEmpty) {
       return SizedBox(height: 176, child: Center(child: Text(t('No players for this spot.', 'مفيش لعيبة للمكان ده.'),
         style: const TextStyle(color: muted, fontSize: 13))));
     }
     final lim = maxPerTeam;
     return SizedBox(height: 176, child: ListView.separated(
-      key: PageStorageKey('v2_cards_${pos}_$idx'),
+      key: PageStorageKey('v2_cards_${pos}_${idx}_${filters ? '$_pfClub|$_pfPos|$_pfSort' : ''}'),
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: list.length,

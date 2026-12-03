@@ -533,6 +533,8 @@ class _FancyPageState extends State<FancyPage> {
   bool _duelHoldLeft = true, _duelPicked = false;   // the kept card stays on its side; picked = the user tapped one
   // WORLD bench: GK sub + outfield subs in order 1..3 (fantasy_bench.dart)
   FancyPlayer? _benchGk;
+  // World picker filters (kept across slots): club team id ('' = all), exact position ('' = all), sort
+  String _pfClub = '', _pfPos = '', _pfSort = 'value_desc';
   final List<FancyPlayer?> _benchOut = [null, null, null];
   int _duelTotal = 0;
   final List<List<Object?>> _duelHist = [];
