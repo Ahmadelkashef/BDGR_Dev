@@ -250,6 +250,10 @@ class FantasyEvent {
   final List<(String, String, int)> draftShape;
   /// WORLD bench (owner 26 Nov): optional GK sub + up to 3 outfield subs (one DEF, one MID, one ATT), in order
   final bool          draftSubs;
+  /// draft rules (owner 3 Dec): 1 = old, 2 = 2 any defenders + 2 any wingers, points by the spot + full match 2 / part 1
+  final int           draftRules;
+  /// v2 points table from the server (goal/assist/cs per GK/DEF/MID/ATT + fixed values); null on old rounds
+  final Map<String, dynamic>? draftPts;
   /// draft tie-break: the matches whose score users predict (chosen in the dashboard, max 2)
   final List<String>  draftPredict;
 
@@ -259,7 +263,7 @@ class FantasyEvent {
     this.phase = 'open', this.prizes = const [],
     required this.deadlineAt, required this.startAt,
     required this.playerBudget, required this.matches, required this.teamPool,
-    this.fantasyType, this.maxPerTeam, this.draftOn = false, this.draftMaxPerTeam = 4, this.surpriseMult = 2, this.draftPredict = const [], this.draftSize = 7, this.draftShape = const [], this.draftSubs = false,
+    this.fantasyType, this.maxPerTeam, this.draftOn = false, this.draftMaxPerTeam = 4, this.surpriseMult = 2, this.draftPredict = const [], this.draftSize = 7, this.draftShape = const [], this.draftSubs = false, this.draftRules = 1, this.draftPts,
   });
 
   factory FantasyEvent.fromJson(Map<String, dynamic> j) {
@@ -288,6 +292,8 @@ class FantasyEvent {
       draftPredict: ((j['draft_predict'] as List?) ?? []).map((e) => e.toString()).toList(),
       draftSize:    (j['draft_size'] as num?)?.toInt() ?? 7,
       draftSubs:    j['draft_subs'] == true,
+      draftRules:   (j['draft_rules'] as num?)?.toInt() ?? 1,
+      draftPts:     j['draft_pts'] is Map ? Map<String, dynamic>.from(j['draft_pts'] as Map) : null,
       draftShape:   [for (final x in (j['draft_shape'] as List?) ?? const [])
                       ('${(x as Map)['key']}', '${x['grp']}', (x['n'] as num?)?.toInt() ?? 1)],
     );
@@ -603,6 +609,8 @@ class _FancyPageState extends State<FancyPage> {
   int    get squadSize => isDraft ? draftSize : 11;
   /// draft size of the current round (4..7; 7 = the full shape with wingers)
   int    get draftSize => (currentEvent?.draftSize ?? 7).clamp(4, 7).toInt();
+  /// draft 7 with the v2 shape (owner 3 Dec): 2 any defenders, 1 midfielder, 2 any wingers (RW/LW), striker
+  bool   get d7v2 => isDraft && draftSize == 7 && (currentEvent?.draftRules ?? 1) >= 2;
   /// the server formation the v2 builder saves (draft: DEF-MID-FWD counts of the round's shape)
   String get v2Formation => isDraft ? const {4: '1-1-1', 5: '1-2-1', 6: '2-2-1'}[draftSize] ?? '2-3-1' : '4-5-1';
 
@@ -2477,6 +2485,7 @@ class _FancyPageState extends State<FancyPage> {
       builder: (_) => FantasyHelpSheet(
         isArabic: isArabic,
         budget: initialBudget,
+        draftPts: isDraft ? currentEvent?.draftPts : null,
         onToggleLanguage: () => widget.onLanguageToggle?.call(),
       ),
     );
@@ -2814,6 +2823,7 @@ class _FantasyShellState extends State<FantasyShell> {
                   builder: (_) => FantasyHelpSheet(
                     isArabic: isArabic,
                     budget: _currentEvent?.playerBudget ?? 100,
+                    draftPts: _currentEvent?.draftPts,
                     onToggleLanguage: _toggleLanguage,
                   ),
                 );
@@ -3619,22 +3629,38 @@ class _UserSquadPageState extends State<_UserSquadPage> {
     for (final l in byPos.values) {
       l.sort((a, b) => ((a['slot_index'] as num?) ?? 0).compareTo((b['slot_index'] as num?) ?? 0));
     }
+    // draft rules v2 (owner 3 Dec): triangle — wingers row above the midfielder (slot 'W')
+    final tri = slots.any((x) => (x as Map)['slot'] == 'W');
+    final rowsP = <(String, int, List<Map<String, dynamic>>)>[];
+    if (tri) {
+      final mid = byPos['MID']!;
+      rowsP.addAll([
+        ('FWD', 1, byPos['FWD']!),
+        ('MID', 2, mid.where((m) => m['slot'] == 'W').toList().reversed.toList()),
+        ('MID', 1, mid.where((m) => m['slot'] != 'W').toList()),
+        ('DEF', 2, byPos['DEF']!.reversed.toList()),
+        ('GK', 1, byPos['GK']!),
+      ]);
+    } else {
+      for (final r in rows) { rowsP.add((r.key, r.value, byPos[r.key] ?? [])); }
+    }
+    final nRows = rowsP.length;
     return Container(
       decoration: BoxDecoration(color: const Color(0xFF1D6345), borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFF70A988), width: 1)),
       child: ClipRRect(borderRadius: BorderRadius.circular(13),
         child: LayoutBuilder(builder: (context, cons) {
-          final rowH   = cons.maxHeight / 4;
+          final rowH   = cons.maxHeight / nRows;
           final avatar = (rowH - 42).clamp(28.0, 46.0).toDouble();
           final cardW  = (cons.maxWidth / 5 - 2).clamp(50.0, 68.0).toDouble();
           return Stack(fit: StackFit.expand, children: [
             Positioned(bottom: -1, left: cons.maxWidth * 0.27, right: cons.maxWidth * 0.27, height: rowH * 0.62,
               child: Container(decoration: BoxDecoration(border: Border.all(color: const Color(0xFF70A988), width: 1)))),
             for (var k = 1; k < 4; k++)
-              Positioned(top: rowH * k, left: 0, right: 0, child: Container(height: 1, color: const Color(0xFF70A988))),
-            Column(children: rows.map((row) => SizedBox(height: rowH, child: Center(child: FittedBox(fit: BoxFit.scaleDown,
+              Positioned(top: cons.maxHeight / 4 * k, left: 0, right: 0, child: Container(height: 1, color: const Color(0xFF70A988))),
+            Column(children: rowsP.map((row) => SizedBox(height: rowH, child: Center(child: FittedBox(fit: BoxFit.scaleDown,
               child: SizedBox(width: cons.maxWidth - 8,
-                child: _posRow(row.key, row.value, byPos[row.key] ?? [], captainId, avatar, cardW)))))).toList()),
+                child: _posRow(row.$1, row.$2, row.$3, captainId, avatar, cardW)))))).toList()),
           ]);
         })));
   }
@@ -5124,9 +5150,12 @@ class FantasyHelpSheet extends StatefulWidget {
     required this.isArabic,
     required this.budget,
     required this.onToggleLanguage,
+    this.draftPts,
   });
   final bool isArabic;
   final double budget;
+  /// draft rules v2 points (server); null = the old table
+  final Map<String, dynamic>? draftPts;
   final VoidCallback onToggleLanguage;
 
   @override
@@ -5270,8 +5299,26 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
 
   // ── النقط: جدول لكل مركز ──────────────────────────────────────────────────
   Widget _pointsTable() {
-    final cols = [t('GK','حارس'), t('DEF','دفاع'), t('MID','وسط'), t('FWD','هجوم')];
-    final rows = <(String, List<String>)>[
+    final dp = widget.draftPts;
+    String sg(num v) => v > 0 ? '+$v' : v < 0 ? '−${-v}' : '–';
+    num g(String k, String grp) => ((dp?[k] as Map?)?[grp] as num?) ?? 0;
+    num f(String k, num d) => (dp?[k] as num?) ?? d;
+    const grps = ['GK', 'DEF', 'MID', 'ATT'];
+    final cols = dp != null
+        ? [t('GK','حارس'), t('DEF','دفاع'), t('MID','وسط'), t('ATT','هجوم')]
+        : [t('GK','حارس'), t('DEF','دفاع'), t('MID','وسط'), t('FWD','هجوم')];
+    final rows = dp != null ? <(String, List<String>)>[
+      (t('Full match','لعب الماتش كله'),    [for (final _ in grps) sg(f('full', 2))]),
+      (t('Played part','لعب جزء من الماتش'), [for (final _ in grps) sg(f('part', 1))]),
+      (t('Goal','جون'),                     [for (final x in grps) sg(g('goal', x))]),
+      (t('Assist','أسيست'),                 [for (final x in grps) sg(g('assist', x))]),
+      (t('Clean sheet','كلين شيت'),          [for (final x in grps) sg(g('cs', x))]),
+      (t('Penalty saved','صد ضربة جزاء'),    [sg(f('pen_saved', 6)), '–', '–', '–']),
+      (t('Yellow card','كارت أصفر'),         [for (final _ in grps) sg(f('yellow', -1))]),
+      (t('Red card','كارت أحمر'),            [for (final _ in grps) sg(f('red', -3))]),
+      (t('Own goal','جون في نفسه'),          [for (final _ in grps) sg(f('own_goal', -2))]),
+      (t('Penalty missed','ضيّع ضربة جزاء'), [for (final _ in grps) sg(f('pen_miss', -5))]),
+    ] : <(String, List<String>)>[
       (t('Goal','جول'),                    ['+10', '+6', '+5', '+4']),
       (t('Assist','أسيست'),                ['+8',  '+3', '+3', '+3']),
       (t('Clean sheet','شباك نظيفة'),       ['+4',  '+4', '+1', '–']),
@@ -5323,8 +5370,11 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
           const Icon(Icons.star_rounded, color: Brand.green),
           const SizedBox(width: 10),
           Expanded(child: Text(
-            t('Captain: all his points are doubled (×2) — including minus points.',
-              'الكابتن: كل نقطه بتتضرب في 2 — حتى النقط بالسالب.'),
+            dp != null
+              ? t('Points follow the spot on the pitch. Attack = the 2 wingers + the striker. Full match = started and never subbed off or sent off.',
+                  'النقط على حسب مكان اللاعب في الملعب. الهجوم = الجناحين والمهاجم. الماتش كله = بدأ أساسي ومتغيرش ولا اتطرد.')
+              : t('Captain: all his points are doubled (×2) — including minus points.',
+                  'الكابتن: كل نقطه بتتضرب في 2 — حتى النقط بالسالب.'),
             style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4))),
         ]),
       ),

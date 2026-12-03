@@ -32,7 +32,11 @@ const Map<int, List<(String, int)>> _kDSmallOrder = {
 };
 
 /// one line for the start screen / help: what a draft of this size asks for
-String draftShapeText(int size, bool ar) {
+String draftShapeText(int size, bool ar, {bool v2 = false}) {
+  if (size == 7 && v2) {
+    return ar ? '7 اختيارات: حارس، 2 مدافعين (قلب دفاع أو باك)، لاعب وسط، 2 أجنحة (يمين أو شمال)، ومهاجم.'
+              : '7 picks: goalkeeper, 2 defenders (centre or full back), a midfielder, 2 wingers (right or left) and a striker.';
+  }
   switch (size) {
     case 4: return ar ? '4 اختيارات: حارس، مدافع، لاعب وسط، ومهاجم.' : '4 picks: goalkeeper, defender, midfielder and an attacker.';
     case 5: return ar ? '5 اختيارات: حارس، مدافع، 2 وسط، ومهاجم.' : '5 picks: goalkeeper, defender, two midfielders and an attacker.';
@@ -59,6 +63,14 @@ extension _BuilderV2 on _FancyPageState {
         case 'MID': return const {'DM', 'CM', 'AM'};
       }
       return const {'CF', 'SS', 'RW', 'RM', 'LW', 'LM'};   // attacker = striker or winger
+    }
+    if (d7v2) {
+      switch (pos) {
+        case 'GK': return const {'GK'};
+        case 'DEF': return const {'RB', 'LB', 'CB'};
+        case 'FWD': return const {'CF', 'SS'};
+      }
+      return idx == 0 ? const {'DM', 'CM', 'AM', 'RM', 'LM'} : const {'RW', 'LW'};
     }
     if (isDraft) {
       switch (pos) {
@@ -95,6 +107,7 @@ extension _BuilderV2 on _FancyPageState {
   /// short code shown on an empty pitch spot
   String _v2SlotCode(String pos, int idx) {
     if (isDraft && draftSize < 7) return pos == 'GK' ? 'GK' : pos == 'DEF' ? 'DEF' : pos == 'MID' ? 'MID' : 'ATT';
+    if (d7v2) return pos == 'GK' ? 'GK' : pos == 'DEF' ? 'DEF' : pos == 'FWD' ? 'CF' : idx == 0 ? 'MID' : 'W';
     if (isDraft) {
       switch (pos) {
         case 'GK': return 'GK';
@@ -122,6 +135,16 @@ extension _BuilderV2 on _FancyPageState {
         case 'MID': return idx == 0 ? t('Pick a midfielder', 'اختار لاعب وسط') : t('Pick your second midfielder', 'اختار لاعب الوسط التاني');
       }
       return t('Pick an attacker (striker or winger)', 'اختار مهاجم (رأس حربة أو جناح)');
+    }
+    if (d7v2) {
+      switch (pos) {
+        case 'GK': return t('Pick your goalkeeper', 'اختار الحارس');
+        case 'DEF': return idx == 0 ? t('Pick a defender (centre or full back)', 'اختار مدافع (قلب دفاع أو باك)')
+                                    : t('Pick your second defender', 'اختار المدافع التاني');
+        case 'FWD': return t('Pick your striker', 'اختار المهاجم');
+      }
+      return idx == 0 ? t('Pick your midfielder', 'اختار لاعب الوسط')
+        : idx == 1 ? t('Pick a winger (right or left)', 'اختار جناح (يمين أو شمال)') : t('Pick your second winger', 'اختار الجناح التاني');
     }
     if (isDraft) {
       switch (pos) {
@@ -166,6 +189,16 @@ extension _BuilderV2 on _FancyPageState {
       final o = _kDSmallOrder[draftSize]!;
       List<(String, int)> line(String pos) => [for (final s in o.reversed) if (s.$1 == pos) s];   // index 0 on the right
       return [line('FWD'), line('MID'), line('DEF'), line('GK')];
+    }
+    if (d7v2) {
+      // owner 3 Dec: triangle — GK, 2 defenders wide, the midfielder in the middle above them, 2 wingers wide, striker on top
+      return [
+        [('FWD', 0)],
+        [('MID', 2), ('MID', 1)],
+        [('MID', 0)],
+        [('DEF', 1), ('DEF', 0)],
+        [('GK', 0)],
+      ];
     }
     if (isDraft) {
       // the full back stands on his own side (a left back on the left), the CB next to him
@@ -348,7 +381,7 @@ extension _BuilderV2 on _FancyPageState {
           shadows: [Shadow(color: Colors.black, blurRadius: 10)])),
       const SizedBox(height: 6),
       Text(isDraft
-          ? draftShapeText(draftSize, isArabic)
+          ? draftShapeText(draftSize, isArabic, v2: d7v2)
           : t('Shape, then goalkeeper, defence, midfield and attack.',
               'الشكل، وبعدين الحارس، الدفاع، الوسط، الهجوم.'), textAlign: TextAlign.center,
         style: const TextStyle(color: Color(0xFFDADADA), fontSize: 12.5, height: 1.4,
