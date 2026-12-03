@@ -254,6 +254,8 @@ class FantasyEvent {
   final int           draftRules;
   /// v2 points table from the server (goal/assist/cs per GK/DEF/MID/ATT + fixed values); null on old rounds
   final Map<String, dynamic>? draftPts;
+  /// draft captain + vice (owner 3 Dec): captain's total × draft_pts.captain; vice only when the captain did not play
+  final bool          draftCaptain;
   /// draft tie-break: the matches whose score users predict (chosen in the dashboard, max 2)
   final List<String>  draftPredict;
 
@@ -263,7 +265,7 @@ class FantasyEvent {
     this.phase = 'open', this.prizes = const [],
     required this.deadlineAt, required this.startAt,
     required this.playerBudget, required this.matches, required this.teamPool,
-    this.fantasyType, this.maxPerTeam, this.draftOn = false, this.draftMaxPerTeam = 4, this.surpriseMult = 2, this.draftPredict = const [], this.draftSize = 7, this.draftShape = const [], this.draftSubs = false, this.draftRules = 1, this.draftPts,
+    this.fantasyType, this.maxPerTeam, this.draftOn = false, this.draftMaxPerTeam = 4, this.surpriseMult = 2, this.draftPredict = const [], this.draftSize = 7, this.draftShape = const [], this.draftSubs = false, this.draftRules = 1, this.draftPts, this.draftCaptain = false,
   });
 
   factory FantasyEvent.fromJson(Map<String, dynamic> j) {
@@ -294,6 +296,7 @@ class FantasyEvent {
       draftSubs:    j['draft_subs'] == true,
       draftRules:   (j['draft_rules'] as num?)?.toInt() ?? 1,
       draftPts:     j['draft_pts'] is Map ? Map<String, dynamic>.from(j['draft_pts'] as Map) : null,
+      draftCaptain: j['draft_captain'] == true,
       draftShape:   [for (final x in (j['draft_shape'] as List?) ?? const [])
                       ('${(x as Map)['key']}', '${x['grp']}', (x['n'] as num?)?.toInt() ?? 1)],
     );
@@ -513,6 +516,9 @@ class _FancyPageState extends State<FancyPage> {
     'MID': List.filled(5, null), 'FWD': List.filled(3, null),
   };
   FancyPlayer? captain;
+  /// draft vice captain (owner 3 Dec) + "captain step done" (then the bench / save)
+  FancyPlayer? vice;
+  bool _cvDone = false;
   // ── v2 step-by-step builder (branch fantasy-v2, fantasy_builder_v2.dart) ──
   int _gStage = -1;                          // -1 start · 0 formation · 1 picking (an empty team only; else worked out)
   final Map<String, GlobalKey> _slotKeys = {}; // 'DEF_2' → the slot on the pitch (flight target)
@@ -603,7 +609,16 @@ class _FancyPageState extends State<FancyPage> {
     } catch (_) {}
   }
   bool   get canSave => selectedCount == 11 && remaining >= 0 && !deadlinePassed && captain != null;
-  bool   get canSaveV2 => selectedCount == squadSize && !deadlinePassed && (isDraft || captain != null); // v2: no budget; draft predictions come AFTER the save (launch)
+  bool   get canSaveV2 => selectedCount == squadSize && !deadlinePassed && (isDraft ? (!needCV || (captain != null && vice != null)) : captain != null);
+  /// this draft round asks for a captain + vice
+  bool   get needCV => isDraft && (currentEvent?.draftCaptain ?? false);
+  /// captain multiplier of a draft round (draft_pts.captain: a number or per position; default 2)
+  int    capMult([String grp = 'ATT']) {
+    final c = currentEvent?.draftPts?['captain'];
+    if (c is num) return c.toInt();
+    if (c is Map && c[grp] is num) return (c[grp] as num).toInt();
+    return 2;
+  } // v2: no budget; draft predictions come AFTER the save (launch)
   /// draft-7 round (owner 25 Nov): 7 spots, no captain, "surprise" players score × surpriseMult
   bool   get isDraft => _draftView && (currentEvent?.draftOn ?? false);
   int    get squadSize => isDraft ? draftSize : 11;
@@ -775,7 +790,9 @@ class _FancyPageState extends State<FancyPage> {
       for (final pos in posOrder) {
         for (var i = 0; i < slotCount(pos); i++) {
           final p = squad[pos]![i];
-          if (p != null) slots.add({'position': pos, 'slot_index': i, 'player_id': p.id});
+          if (p != null) slots.add({'position': pos, 'slot_index': i, 'player_id': p.id,
+            if (isDraft && captain?.id == p.id) 'captain': true,
+            if (isDraft && vice?.id == p.id) 'vice': true});
         }
       }
       if (isDraft) {
@@ -869,6 +886,8 @@ class _FancyPageState extends State<FancyPage> {
     if (err.contains('formation_mismatch')) return t('Your players don\'t match the formation.', 'اللاعيبة مش مطابقة للتشكيل.');
     if (err.contains('invalid_squad_size')) return t('Pick $squadSize different players.', 'اختار $squadSize لاعيبة مختلفين.');
     if (err.contains('invalid_player'))     return t('One of the players is not available in this round. Refresh and try again.', 'فيه لاعب مش متاح في الجولة دي. حدّث وجرّب تاني.');
+    if (err.contains('captain_required'))   return t('Pick a captain and a vice captain.', 'اختار الكابتن ونائب الكابتن.');
+    if (err.contains('captain_vice_same'))  return t('Captain and vice must be 2 different players.', 'الكابتن والنائب لازم يبقوا لاعبين مختلفين.');
     if (err.contains('invalid_captain'))    return t('Pick a captain from your team.', 'اختار كابتن من فريقك.');
     if (err.contains('team_limit'))         return t('Max ${maxPerTeam ?? 3} players from the same team.', 'أقصى ${maxPerTeam ?? 3} لاعيبة من نفس الفريق.');
     if (err.contains('invalid_formation'))  return t('Pick a valid formation.', 'اختار تشكيل صحيح.');
@@ -925,7 +944,8 @@ class _FancyPageState extends State<FancyPage> {
       final gaps = slots.where((x) => x is Map && x['player_id'] == null).length;
       // ولوع التشكيلة
       final fmt = data['formation'] as String? ?? formation;
-      final capId = data['captain_player_id'] as String?;
+      final capId = (draft ? data['captain_id'] : data['captain_player_id']) as String?;
+      final viceId = draft ? data['vice_id'] as String? : null;
       // انتظر اللاعبين يتحملوا
       var tries = 0;
       while ((players.isEmpty || _playersLoading) && tries < 80) { await Future.delayed(const Duration(milliseconds: 150)); tries++; }
@@ -947,9 +967,11 @@ class _FancyPageState extends State<FancyPage> {
           if (player != null && squad[pos] != null && idx < squad[pos]!.length) {
             squad[pos]![idx] = player;
             if (capId != null && pid == capId) captain = player;
+            if (viceId != null && pid == viceId) vice = player;
           }
         }
         if (draft) this._benchLoad(data['subs']);
+        _cvDone = captain != null && vice != null;
         saved = true;
         _hasSquad = true;
         _squadGaps = gaps;
@@ -964,6 +986,8 @@ class _FancyPageState extends State<FancyPage> {
   void clearSquad() {
     for (final l in squad.values) { for (var i = 0; i < l.length; i++) l[i] = null; }
     captain = null;
+    vice = null;
+    _cvDone = false;
     _benchGk = null;
     for (var i = 0; i < _benchOut.length; i++) _benchOut[i] = null;
   }
@@ -1021,7 +1045,8 @@ class _FancyPageState extends State<FancyPage> {
       if (n >= lim) return t('Max $lim players from the same team.', 'أقصى $lim لاعيبة من نفس الفريق.');
     }
     setState(() {
-      if (current != null && captain == current) captain = null;
+      if (current != null && captain == current) { captain = null; _cvDone = false; }
+      if (current != null && vice == current) { vice = null; _cvDone = false; }
       squad[slotPos]![idx!] = p;
       saved = false;
     });
@@ -1035,7 +1060,8 @@ class _FancyPageState extends State<FancyPage> {
         final l = squad[pos]!;
         for (var i = 0; i < l.length; i++) { if (l[i]?.id == p.id) l[i] = null; }
       }
-      if (captain?.id == p.id) captain = null;
+      if (captain?.id == p.id) { captain = null; _cvDone = false; }
+      if (vice?.id == p.id) { vice = null; _cvDone = false; }
       saved = false;
     });
     squadTick.value++;
@@ -2240,6 +2266,7 @@ class _FancyPageState extends State<FancyPage> {
     final showShirt = st >= gi * 3 + 1, showStrips = st >= gi * 3 + 2, showCrest = st >= gi * 3 + 3;
     Diag.cardInfo[gi] = '$pos ${p?.teamId}';
     final isCap = p != null && captain == p;
+    final isVice = p != null && isDraft && vice == p;
     final kit = p == null ? null : _kits[p.teamId];
     final shirtW = math.min(w * 0.80, shirtH * 1.05);
     final logo = p?.teamId == null ? null : teamLogos[p!.teamId];
@@ -2271,6 +2298,10 @@ class _FancyPageState extends State<FancyPage> {
         child: Container(width: 17, height: 17,
           decoration: BoxDecoration(color: captainColor, shape: BoxShape.circle, border: Border.all(color: Colors.black, width: 1)),
           child: const Center(child: Text('C', style: TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w900, height: 1))))),
+      if (isVice && showShirt) Positioned(top: -2, left: (w - shirtW) / 2 - 4,
+        child: Container(width: 17, height: 17,
+          decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: captainColor, width: 1.4)),
+          child: const Center(child: Text('V', style: TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w900, height: 1))))),
     ]));
     final lines = p == null ? ('', '') : _pitchLines(p);
     final strips = ClipRRect(borderRadius: BorderRadius.circular(5), child: SizedBox(width: w, height: 28, child: Column(children: [
@@ -2298,7 +2329,8 @@ class _FancyPageState extends State<FancyPage> {
   void _openPlayerPicker(String pos, int index) {
     setState(() {
       final cur = squad[pos]![index];
-      if (cur != null && captain == cur) captain = null;
+      if (cur != null && captain == cur) { captain = null; _cvDone = false; }
+      if (cur != null && vice == cur) { vice = null; _cvDone = false; }
       squad[pos]![index] = null;
       saved = false;
     });
@@ -2421,7 +2453,7 @@ class _FancyPageState extends State<FancyPage> {
                     const SizedBox(height: 10),
                     SizedBox(width: double.infinity, height: 46, child: OutlinedButton.icon(
                       onPressed: () {
-                        setState(() { if (captain == player) captain = null; squad[pos]![index] = null; saved = false; });
+                        setState(() { if (captain == player) { captain = null; _cvDone = false; } if (vice == player) { vice = null; _cvDone = false; } squad[pos]![index] = null; saved = false; });
                         Navigator.pop(dctx);
                       },
                       style: OutlinedButton.styleFrom(foregroundColor: Colors.red, side: const BorderSide(color: Colors.red),
@@ -3615,6 +3647,9 @@ class _UserSquadPageState extends State<_UserSquadPage> {
     final slots     = (_squad!['slots'] as List?) ?? [];
     final formation = (_squad!['formation'] as String?) ?? '4-3-3';
     final captainId = _squad!['captain_player_id']?.toString();
+    _viceId = _squad!['vice_player_id']?.toString();
+    _capUsed = _squad!['captain_used']?.toString();
+    _capMult = (_squad!['cap_mult'] as num?) ?? 1;
     var parts = formation.split('-').map((x) => int.tryParse(x) ?? 0).toList();
     if (parts.length < 3) parts = [4, 3, 3];
     final rows = <MapEntry<String, int>>[
@@ -3665,14 +3700,19 @@ class _UserSquadPageState extends State<_UserSquadPage> {
         })));
   }
 
+  String? _viceId, _capUsed;
+  num _capMult = 1;
   Widget _posRow(String pos, int count, List<Map<String, dynamic>> players, String? captainId, double avatar, double cardW) => Row(
     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
     children: List.generate(count, (i) {
       final p     = i < players.length ? players[i] : null;
       final isCap = p != null && captainId != null && p['player_id']?.toString() == captainId;
+      final isVice = p != null && _viceId != null && p['player_id']?.toString() == _viceId;
+      final doubled = p != null && _capUsed != null && p['player_id']?.toString() == _capUsed;
       final name  = p == null ? pos : ((widget.isArabic ? p['name_ar'] : p['name_en'])?.toString() ?? '—');
       final photo = p?['photo_url'] as String?;
-      final pts   = p == null ? null : (p['points'] ?? p['total_points'] ?? p['fantasy_points']);
+      final raw   = p == null ? null : (p['points'] ?? p['total_points'] ?? p['fantasy_points']);
+      final pts   = doubled && raw is num ? raw * _capMult : raw;
       return Expanded(child: Center(child: SizedBox(width: cardW, child: Column(mainAxisSize: MainAxisSize.min, children: [
         SizedBox(width: avatar, height: avatar, child: Stack(clipBehavior: Clip.none, children: [
           Container(width: avatar, height: avatar,
@@ -3689,6 +3729,10 @@ class _UserSquadPageState extends State<_UserSquadPage> {
             child: Container(width: 18, height: 18,
               decoration: BoxDecoration(color: captainColor, shape: BoxShape.circle, border: Border.all(color: Colors.black, width: 1)),
               child: const Center(child: Text('C', style: TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w900, height: 1))))),
+          if (isVice) Positioned(top: -4, right: -4,
+            child: Container(width: 18, height: 18,
+              decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: captainColor, width: 1.4)),
+              child: const Center(child: Text('V', style: TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w900, height: 1))))),
         ])),
         const SizedBox(height: 4),
         Container(width: cardW, padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
@@ -3698,7 +3742,7 @@ class _UserSquadPageState extends State<_UserSquadPage> {
         const SizedBox(height: 3),
         SizedBox(height: 15, child: p == null ? null : Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-          decoration: BoxDecoration(color: isCap ? captainColor : Colors.white, borderRadius: BorderRadius.circular(4)),
+          decoration: BoxDecoration(color: (isCap || doubled) ? captainColor : Colors.white, borderRadius: BorderRadius.circular(4)),
           child: Text('${pts ?? '—'} ${t('pts','ن')}',
             style: const TextStyle(color: Colors.black, fontSize: 9, fontWeight: FontWeight.w900, height: 1.4)))),
       ]))));
@@ -5324,6 +5368,8 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
       (t('Red card','كارت أحمر'),            [for (final x in grps) sg(v('red', x, -3))]),
       (t('Own goal','جون في نفسه'),          [for (final x in grps) sg(v('own_goal', x, -2))]),
       (t('Penalty missed','ضيّع ضربة جزاء'), [for (final x in grps) sg(v('pen_miss', x, -5))]),
+      if (dp.containsKey('captain'))
+        (t('Captain (vice if he doesn\'t play)','الكابتن (النائب لو ملعبش)'), [for (final x in grps) '×${v('captain', x, 2)}']),
     ] : <(String, List<String>)>[
       (t('Goal','جول'),                    ['+10', '+6', '+5', '+4']),
       (t('Assist','أسيست'),                ['+8',  '+3', '+3', '+3']),

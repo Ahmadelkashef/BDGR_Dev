@@ -416,6 +416,28 @@ extension _BuilderV2 on _FancyPageState {
       title = t('Pick your shape', 'اختار الشكل');
       body = _v2Layouts();
       action = _v2Button(t('Next: goalkeeper', 'يلا نختار الحارس'), () => _v2Set(() { _gStage = 1; formation = '4-5-1'; }));
+    } else if (stage == 2 && needCV && (!_cvDone || !this._benchOn)) {
+      // draft captain + vice (owner 3 Dec): 1st tap = captain, 2nd = vice, tap again = clear
+      final m = capMult();
+      title = captain == null ? t('Pick your captain', 'اختار الكابتن')
+        : vice == null ? t('Now pick your vice captain', 'اختار نائب الكابتن') : t('Captain & vice ready', 'الكابتن والنائب جاهزين');
+      sub = 'C ×$m · V';
+      body = Column(mainAxisSize: MainAxisSize.min, children: [
+        _v2CaptainCards(cv: true),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Text(
+          t('Captain = his points ×$m. Vice = ×$m only if the captain doesn\'t play. Tap again to change.',
+            'الكابتن = نقطه ×$m. النائب ×$m بس لو الكابتن ملعبش. دوس تاني علشان تغيّر.'),
+          textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 11.5, height: 1.35))),
+      ]);
+      final ready = captain != null && vice != null;
+      action = this._benchOn
+        ? _v2Button(ready ? t('Next: bench', 'يلا الاحتياطي') : (captain == null ? t('Pick a captain first', 'اختار الكابتن الأول') : t('Pick a vice captain', 'اختار النائب')),
+            ready && !deadlinePassed ? () => _v2Set(() => _cvDone = true) : null)
+        : _v2Button(
+            deadlinePassed ? t('DEADLINE PASSED', 'انتهى الديدلاين')
+              : !ready ? (captain == null ? t('Pick a captain first', 'اختار الكابتن الأول') : t('Pick a vice captain', 'اختار النائب'))
+              : t('SAVE TEAM', 'حفظ الفريق'),
+            canSaveV2 && !_saving ? _v2Save : null, busy: _saving);
     } else if (stage == 2 && isDraft) {
       // launch (owner 26 Nov): save first; the score predictions are asked in a sheet right after the save
       title = t('Your team is ready', 'فريقك جاهز');
@@ -423,7 +445,11 @@ extension _BuilderV2 on _FancyPageState {
       body = this._benchOn
         ? Padding(padding: const EdgeInsets.symmetric(horizontal: 13), child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (_FancyPageState._limitPills) ...[_v2LimitPills(benchOnly: true), const SizedBox(height: 10)],
-            this._benchRow(editable: !deadlinePassed)]))
+            this._benchRow(editable: !deadlinePassed),
+            if (needCV) TextButton(onPressed: deadlinePassed ? null : () => _v2Set(() => _cvDone = false),
+              child: Text('C ${captain == null ? '—' : (isArabic ? captain!.nameAr : captain!.nameEn)} · V ${vice == null ? '—' : (isArabic ? vice!.nameAr : vice!.nameEn)} · ${t('change', 'غيّر')}',
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: captainColor, fontSize: 12, fontWeight: FontWeight.w800)))]))
         : _v2CaptainCards(pickOnly: true);
       action = _v2Button(
         deadlinePassed ? t('DEADLINE PASSED', 'انتهى الديدلاين') : t('SAVE TEAM', 'حفظ الفريق'),
@@ -568,7 +594,7 @@ extension _BuilderV2 on _FancyPageState {
       }));
   }
 
-  Widget _v2CaptainCards({bool pickOnly = false}) {
+  Widget _v2CaptainCards({bool pickOnly = false, bool cv = false}) {
     final picked = [for (final s in _v2Order) if (squad[s.$1]![s.$2] != null) squad[s.$1]![s.$2]!];
     return SizedBox(height: 176, child: ListView.separated(
       scrollDirection: Axis.horizontal,
@@ -578,6 +604,16 @@ extension _BuilderV2 on _FancyPageState {
       itemBuilder: (_, i) {
         final p = picked[i];
         if (pickOnly) return _v2CardFace(p);
+        if (cv) return GestureDetector(
+          onTap: deadlinePassed ? null : () => _v2Set(() {
+            if (captain?.id == p.id) { captain = null; }
+            else if (vice?.id == p.id) { vice = null; }
+            else if (captain == null) { captain = p; }
+            else if (vice == null) { vice = p; }
+            else { vice = p; }
+            saved = false;
+          }),
+          child: _v2CardFace(p, captainOn: captain?.id == p.id, viceOn: vice?.id == p.id));
         return GestureDetector(
           onTap: () => _v2Set(() { captain = p; saved = false; }),
           child: _v2CardFace(p, captainOn: captain?.id == p.id));
@@ -604,7 +640,7 @@ extension _BuilderV2 on _FancyPageState {
   }
 
   /// one card: picture (player photo or team shirt) + crest, full name (2 lines), club, market value
-  Widget _v2CardFace(FancyPlayer p, {bool captainOn = false}) {
+  Widget _v2CardFace(FancyPlayer p, {bool captainOn = false, bool viceOn = false}) {
     final kit = _FancyPageState._kits[p.teamId];
     final logo = p.teamId == null ? null : teamLogos[p.teamId];
     final shirt = _playerShirtHero(p, shirtW: 64, bg: Colors.transparent);
@@ -614,7 +650,7 @@ extension _BuilderV2 on _FancyPageState {
       width: 112, height: 176,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: captainOn ? captainColor : line, width: captainOn ? 2 : 1)),
+        border: Border.all(color: captainOn ? captainColor : viceOn ? Colors.white : line, width: (captainOn || viceOn) ? 2 : 1)),
       child: Column(children: [
         SizedBox(height: 96, width: 112, child: Stack(fit: StackFit.expand, children: [
           DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
@@ -636,6 +672,9 @@ extension _BuilderV2 on _FancyPageState {
           if (captainOn) Positioned(right: 6, top: 6, child: Container(width: 22, height: 22,
             decoration: BoxDecoration(color: captainColor, shape: BoxShape.circle, border: Border.all(color: Colors.black)),
             child: const Center(child: Text('C', style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w900, height: 1))))),
+          if (viceOn) Positioned(right: 6, top: 6, child: Container(width: 22, height: 22,
+            decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: captainColor, width: 1.5)),
+            child: const Center(child: Text('V', style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w900, height: 1))))),
         ])),
         Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(8, 6, 8, 7),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
