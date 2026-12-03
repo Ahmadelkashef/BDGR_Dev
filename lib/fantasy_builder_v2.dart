@@ -527,7 +527,10 @@ extension _BuilderV2 on _FancyPageState {
         return Builder(builder: (cctx) => GestureDetector(
           onTap: full
             ? () => _showSnack(t('Max $lim players from the same team.', 'أقصى $lim لاعيبة من نفس الفريق.'))
-            : () => _v2Fly(cctx, p, pos, idx),
+            : PlayerSheet.on
+              ? () => _showFadeSheet(p, onPick: () { if (cctx.mounted) _v2Fly(cctx, p, pos, idx); })
+              : () => _v2Fly(cctx, p, pos, idx),
+          onLongPress: full || !PlayerSheet.on ? null : () => _showFadeSheet(p),
           child: Opacity(opacity: full ? 0.35 : 1, child: _v2CardFace(p))));
       }));
   }
@@ -715,12 +718,14 @@ extension _BuilderV2 on _FancyPageState {
       _duelHoldCtx = cctx;
       return GestureDetector(
         onTap: () => rival == null ? _v2Fly(cctx, hold, pos, idx) : _duelNext(keepHold: true),
+        onLongPress: PlayerSheet.on ? () => _showFadeSheet(hold) : null,
         child: AnimatedContainer(duration: const Duration(milliseconds: 180),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(15),
             border: Border.all(color: chosen ? brandRed : Colors.transparent, width: 2)),
           child: _v2CardFace(hold)));
     }), 'h_${hold.id}');
     final rivalCard = rival == null ? null : swap(GestureDetector(onTap: () => _duelNext(keepHold: false),
+      onLongPress: PlayerSheet.on ? () => _showFadeSheet(rival) : null,
       child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(15),
           border: Border.all(color: Colors.transparent, width: 2)),
         child: _v2CardFace(rival))), 'r_${rival.id}');

@@ -34,6 +34,7 @@ import 'social/comments_sheet.dart' show showCommentsSheet;
 import 'bleague_info.dart';
 import 'bleague_announce.dart';
 import 'fantasy_pool_changes.dart';
+import 'player_sheet.dart';
 
 part 'fantasy_rank.dart';
 part 'fantasy_leagues.dart';
@@ -661,6 +662,7 @@ class _FancyPageState extends State<FancyPage> {
         _limitPills = r['limit_pills'] != 'hide';
         final np = r['next_preview'];
         _nextPreview = (np == 'matches' || np == 'hide') ? np as String : 'time';
+        PlayerSheet.on = r['player_sheet'] == 'fade';
       }
       _cfgLoaded = true;
       if (mounted) setState(() {});
@@ -2295,7 +2297,15 @@ class _FancyPageState extends State<FancyPage> {
     squadTick.value++;
   }
 
+  /// owner 2 Dec: the "fade" player sheet (switch fantasy_player_sheet). onPick = picker mode.
+  void _showFadeSheet(FancyPlayer p, {VoidCallback? onPick}) {
+    showPlayerSheet(context, playerId: p.id, nameEn: p.nameEn, nameAr: p.nameAr,
+      teamEn: p.teamNameEn, teamAr: p.teamNameAr, posLabel: _v2PosLabel(p),
+      imageUrl: p.fullImageUrl ?? p.photoUrl, fallback: _playerShirtHero(p), onPick: onPick);
+  }
+
   void _openPlayerInfoDialog(FancyPlayer player) {
+    if (PlayerSheet.on) { _showFadeSheet(player); return; }
     final isCap = captain == player;
     showDialog<void>(context: context, barrierColor: Colors.black.withOpacity(0.72),
       builder: (dctx) => Dialog(
@@ -2391,6 +2401,15 @@ class _FancyPageState extends State<FancyPage> {
                         label: Text(isCap ? t('Remove C','شيل C') : t('Captain','كابتن'),
                           style: const TextStyle(fontWeight: FontWeight.w700))))),
                     ]),
+                    if (PlayerSheet.on) ...[
+                      const SizedBox(height: 10),
+                      SizedBox(width: double.infinity, height: 46, child: OutlinedButton.icon(
+                        onPressed: () { Navigator.pop(dctx); _showFadeSheet(player); },
+                        style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: line),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                        icon: const Icon(Icons.bar_chart_rounded, size: 18),
+                        label: Text(t('Details','تفاصيل'), style: const TextStyle(fontWeight: FontWeight.w700)))),
+                    ],
                     const SizedBox(height: 10),
                     SizedBox(width: double.infinity, height: 46, child: OutlinedButton.icon(
                       onPressed: () {

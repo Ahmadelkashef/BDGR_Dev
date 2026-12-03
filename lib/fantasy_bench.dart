@@ -327,7 +327,7 @@ extension _Bench on _FancyPageState {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: list.length,
               separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (_, i) => GestureDetector(onTap: () => pick(list[i]),
+              itemBuilder: (_, i) => GestureDetector(onTap: () => PlayerSheet.on && !full(list[i]) ? _showFadeSheet(list[i], onPick: () => pick(list[i])) : pick(list[i]),
                 child: Opacity(opacity: full(list[i]) ? 0.35 : 1, child: _v2CardFace(list[i])))))
           else
             Expanded(child: ListView.separated(
@@ -338,7 +338,7 @@ extension _Bench on _FancyPageState {
                 final p = list[i];
                 final mv = p.marketValue;
                 return Opacity(opacity: full(p) ? 0.35 : 1, child: Material(color: cardBg, borderRadius: BorderRadius.circular(12),
-                  child: InkWell(borderRadius: BorderRadius.circular(12), onTap: () => pick(p),
+                  child: InkWell(borderRadius: BorderRadius.circular(12), onTap: () => PlayerSheet.on && !full(p) ? _showFadeSheet(p, onPick: () => pick(p)) : pick(p),
                     child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), child: Row(children: [
                       _sheetAvatar(p, 46),
                       const SizedBox(width: 10),

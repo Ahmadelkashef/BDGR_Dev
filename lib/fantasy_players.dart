@@ -324,6 +324,7 @@ class _PlayersPageState extends State<_PlayersPage> {
   static String _n(num v) => v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
 
   void _openCard(FancyPlayer p) {
+    if (PlayerSheet.on) { h._showFadeSheet(p); return; }
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, backgroundColor: bg,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
