@@ -374,22 +374,63 @@ extension _BuilderV2 on _FancyPageState {
   }
 
   // ── empty pitch: one START button ───────────────────────────────────────────
-  Widget _v2StartOverlay() => Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 24),
-    child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(t('Build your team, spot by spot', 'ابني فريقك مكان مكان'), textAlign: TextAlign.center,
-        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900,
-          shadows: [Shadow(color: Colors.black, blurRadius: 10)])),
-      const SizedBox(height: 6),
-      Text(isDraft
-          ? draftShapeText(draftSize, isArabic, v2: d7v2)
-          : t('Shape, then goalkeeper, defence, midfield and attack.',
-              'الشكل، وبعدين الحارس، الدفاع، الوسط، الهجوم.'), textAlign: TextAlign.center,
-        style: const TextStyle(color: Color(0xFFDADADA), fontSize: 12.5, height: 1.4,
-          shadows: [Shadow(color: Colors.black, blurRadius: 8)])),
-      if (isDraft && _FancyPageState._limitPills) ...[const SizedBox(height: 14), _v2LimitPills()],
-      const SizedBox(height: 22),
-      _StartButton(label: t('START', 'ابدأ'), onTap: () => _v2Set(() { _gStage = isDraft ? 1 : 0; formation = v2Formation; })),
-    ])));
+  Widget _v2StartOverlay() {
+    const shadow = [Shadow(color: Colors.black, blurRadius: 10)];
+    const gold = Color(0xFFFFD54A);
+    Widget badge(String l, Color bg) => Container(width: 18, height: 18, alignment: Alignment.center,
+      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+      child: Text(l, style: const TextStyle(color: Colors.black, fontSize: 10.5, fontWeight: FontWeight.w900)));
+    final m = capMult();
+    final mTxt = '$m';
+    return Center(child: SingleChildScrollView(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        // language switch (until every page has its own): EN | عربي
+        if (_FancyPageState._startLang && widget.onLanguageToggle != null) ...[
+          _StartLangSwitch(isArabic: isArabic, onTap: () => widget.onLanguageToggle?.call()),
+          const SizedBox(height: 16),
+        ],
+        Text(t('Build your team, spot by spot', 'ابني فريقك مكان مكان'), textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900, shadows: shadow)),
+        const SizedBox(height: 10),
+        if (isDraft)
+          Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            decoration: BoxDecoration(color: Colors.black.withOpacity(0.4), borderRadius: BorderRadius.circular(14)),
+            child: Text(t('$draftSize picks', '$draftSize اختيارات'),
+              style: const TextStyle(color: gold, fontSize: 16, fontWeight: FontWeight.w900)))
+        else
+          Text(t('Shape, then goalkeeper, defence, midfield and attack.', 'الشكل، وبعدين الحارس، الدفاع، الوسط، الهجوم.'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFDADADA), fontSize: 12.5, height: 1.4, shadows: shadow)),
+        // the old shape sentence — hidden by default (fantasy_start_shape)
+        if (isDraft && _FancyPageState._startShape) ...[
+          const SizedBox(height: 8),
+          Text(draftShapeText(draftSize, isArabic, v2: d7v2), textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFDADADA), fontSize: 12.5, height: 1.4, shadows: shadow)),
+        ],
+        // captain / vice hint → the rules sheet
+        if (isDraft && _FancyPageState._startCv) ...[
+          const SizedBox(height: 12),
+          GestureDetector(onTap: () => showCaptainRules(context, t, m),
+            child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(color: Colors.black.withOpacity(0.4), borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: gold.withOpacity(0.35))),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                badge('C', gold), const SizedBox(width: 6),
+                Text(t('Captain ×$mTxt', 'الكابتن ×$mTxt'),
+                  style: const TextStyle(color: gold, fontSize: 12, fontWeight: FontWeight.w800)),
+                const Text('  ·  ', style: TextStyle(color: gold, fontSize: 12)),
+                badge('V', Colors.white), const SizedBox(width: 6),
+                Flexible(child: Text(t("Vice if he doesn't play", 'النائب لو ملعبش'),
+                  style: const TextStyle(color: gold, fontSize: 12, fontWeight: FontWeight.w800))),
+                const SizedBox(width: 6),
+                const Icon(Icons.info_outline_rounded, color: gold, size: 15),
+              ]))),
+        ],
+        if (isDraft && _FancyPageState._limitPills) ...[const SizedBox(height: 26), _v2LimitPills()],
+        const SizedBox(height: 22),
+        _StartButton(label: t('START', 'ابدأ'), onTap: () => _v2Set(() { _gStage = isDraft ? 1 : 0; formation = v2Formation; })),
+      ])));
+  }
 
   /// club limits (owner 27 Nov): shown on the START screen and above the bench — calm glass pills, no popup
   Widget _v2LimitPills({bool benchOnly = false}) {
@@ -1076,14 +1117,32 @@ class _StartButtonState extends State<_StartButton> with SingleTickerProviderSta
         Transform.scale(scale: 0.72 + 0.28 * v, child: Opacity(opacity: (1 - v) * 0.7,
           child: Container(width: 132, height: 132,
             decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: brandRed, width: 2.5))))),
-        Container(width: 92, height: 92,
+        Transform.scale(scale: 1 + 0.06 * math.sin(_c.value * 2 * math.pi), child: Container(width: 92, height: 92,
           decoration: BoxDecoration(color: brandRed, shape: BoxShape.circle,
             border: Border.all(color: Colors.white.withOpacity(0.85), width: 2),
             boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 14, offset: Offset(0, 6))]),
           child: Center(child: Text(widget.label,
-            style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.2)))),
+            style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.2))))),
       ]);
     })));
+}
+
+// ── START screen language switch: EN | عربي (the active side is white) ─────
+class _StartLangSwitch extends StatelessWidget {
+  final bool isArabic;
+  final VoidCallback onTap;
+  const _StartLangSwitch({required this.isArabic, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    Widget side(String l, bool on) => Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      color: on ? Colors.white : Colors.transparent,
+      child: Text(l, style: TextStyle(color: on ? Colors.black : Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)));
+    return GestureDetector(onTap: onTap, child: ClipRRect(borderRadius: BorderRadius.circular(20),
+      child: Container(decoration: BoxDecoration(color: Colors.black.withOpacity(0.5), borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withOpacity(0.18))),
+        child: Directionality(textDirection: TextDirection.ltr,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [side('EN', !isArabic), side('عربي', isArabic)])))));
+  }
 }
 
 // ── the next empty spots: a soft red pulse ───────────────────────────────────

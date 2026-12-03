@@ -713,6 +713,8 @@ class _FancyPageState extends State<FancyPage> {
   static String _pitchImage = 'shirt';      // pitch spot picture: photo | shirt
   static String _pitchName = 'short_club';  // pitch strips: split | full_club | short_club
   static bool _limitPills = true;        // club-limit pills on the START / bench step (fantasy_limit_pills = show | hide)
+  /// START screen (owner 3 Dec): language switch / shape list / captain line — fantasy_start_lang | _shape | _cv = show | hide
+  static bool _startLang = true, _startShape = false, _startCv = true;
   static int _subsMax = 2;               // bench: max subs from the same club (fantasy_draft_subs_max_per_team), apart from the 7
   static String _arenaInfo = 'show';      // arena page info box: show | hide (fantasy_arena_info)
   /// round page look (owner 28 Nov): show = "Current GW" in the top bar + arena switch circle + deadline / prize cards,
@@ -743,6 +745,9 @@ class _FancyPageState extends State<FancyPage> {
         final sm = (r['subs_max_per_team'] as num?)?.toInt();
         if (sm != null && sm > 0) _subsMax = sm;
         _limitPills = r['limit_pills'] != 'hide';
+        _startLang = r['start_lang'] != 'hide';
+        _startShape = r['start_shape'] == 'show';
+        _startCv = r['start_cv'] != 'hide';
         final np = r['next_preview'];
         _nextPreview = (np == 'matches' || np == 'hide') ? np as String : 'time';
         PlayerSheet.on = r['player_sheet'] == 'fade';
