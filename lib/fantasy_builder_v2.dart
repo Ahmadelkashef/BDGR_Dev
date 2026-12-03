@@ -425,8 +425,8 @@ extension _BuilderV2 on _FancyPageState {
       body = Column(mainAxisSize: MainAxisSize.min, children: [
         _v2CaptainCards(cv: true),
         Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Text(
-          t('Captain = his points ×$m. Vice = ×$m only if the captain doesn\'t play. Tap again to change.',
-            'الكابتن = نقطه ×$m. النائب ×$m بس لو الكابتن ملعبش. دوس تاني علشان تغيّر.'),
+          t('Tap any player (here or on the pitch) → Captain or Vice. A new captain makes the old one vice. Vice = ×$m only if the captain doesn\'t play.',
+            'دوس على أي لاعب (هنا أو في الملعب) واختار كابتن أو نائب. لو غيّرت الكابتن، القديم بيبقى النائب. النائب ×$m بس لو الكابتن ملعبش.'),
           textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 11.5, height: 1.35))),
       ]);
       final ready = captain != null && vice != null;
@@ -623,14 +623,11 @@ extension _BuilderV2 on _FancyPageState {
         final p = picked[i];
         if (pickOnly) return _v2CardFace(p);
         if (cv) return GestureDetector(
-          onTap: deadlinePassed ? null : () => _v2Set(() {
-            if (captain?.id == p.id) { captain = null; }
-            else if (vice?.id == p.id) { vice = null; }
-            else if (captain == null) { captain = p; }
-            else if (vice == null) { vice = p; }
-            else { vice = p; }
-            saved = false;
-          }),
+          onTap: deadlinePassed ? null : () {
+            // first pick = captain straight away; after that every tap asks: captain or vice
+            if (captain == null && vice?.id != p.id) { _v2Set(() => _makeCaptain(p)); HapticFeedback.selectionClick(); }
+            else { _openCVSheet(p); }
+          },
           child: _v2CardFace(p, captainOn: captain?.id == p.id, viceOn: vice?.id == p.id));
         return GestureDetector(
           onTap: () => _v2Set(() { captain = p; saved = false; }),

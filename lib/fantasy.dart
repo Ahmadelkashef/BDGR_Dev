@@ -614,6 +614,64 @@ class _FancyPageState extends State<FancyPage> {
   bool   get canSaveV2 => selectedCount == squadSize && !deadlinePassed && (isDraft ? (!needCV || (captain != null && vice != null)) : captain != null);
   /// this draft round asks for a captain + vice
   bool   get needCV => isDraft && (currentEvent?.draftCaptain ?? false);
+  // captain / vice (owner 3 Dec): a new captain pushes the old one to vice; picking the other role swaps them
+  void _makeCaptain(FancyPlayer p) {
+    if (captain?.id == p.id) return;
+    final old = captain, wasVice = vice?.id == p.id;
+    captain = p;
+    if (old != null) { vice = old; } else if (wasVice) { vice = null; }
+    saved = false;
+  }
+  void _makeVice(FancyPlayer p) {
+    if (vice?.id == p.id) return;
+    final oldV = vice;
+    if (captain?.id == p.id) captain = oldV;
+    vice = p;
+    saved = false;
+  }
+  void _clearCV(FancyPlayer p) {
+    if (captain?.id == p.id) captain = null;
+    if (vice?.id == p.id) vice = null;
+    _cvDone = false; saved = false;
+  }
+  /// the two role buttons (pitch dialog + card sheet): C captain · V vice; tap the active one = remove
+  Widget _cvButtons(FancyPlayer p, VoidCallback done) {
+    final isC = captain?.id == p.id, isV = vice?.id == p.id;
+    final m = capMult();
+    Widget b(String letter, String label, bool on, Color c, VoidCallback f) => Expanded(child: SizedBox(height: 48, child: ElevatedButton(
+      onPressed: deadlinePassed ? null : () { setState(f); HapticFeedback.selectionClick(); done(); },
+      style: ElevatedButton.styleFrom(backgroundColor: on ? c : surface2, foregroundColor: on ? Colors.black : Colors.white,
+        elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: on ? c : line))),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Container(width: 22, height: 22, decoration: BoxDecoration(color: on ? Colors.black : c, shape: BoxShape.circle),
+          child: Center(child: Text(letter, style: TextStyle(color: on ? c : Colors.black, fontSize: 12, fontWeight: FontWeight.w900, height: 1)))),
+        const SizedBox(width: 6),
+        Flexible(child: Text(on ? t('Remove', 'شيله') : label, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))),
+      ]))));
+    return Row(children: [
+      b('C', t('Captain ×$m', 'كابتن ×$m'), isC, captainColor, () => isC ? _clearCV(p) : _makeCaptain(p)),
+      const SizedBox(width: 10),
+      b('V', t('Vice', 'نائب'), isV, Colors.white, () => isV ? _clearCV(p) : _makeVice(p)),
+    ]);
+  }
+  void _openCVSheet(FancyPlayer p) {
+    showModalBottomSheet<void>(context: context, useRootNavigator: true, useSafeArea: true, backgroundColor: cardBg,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (sctx) => Padding(padding: const EdgeInsets.fromLTRB(18, 14, 18, 22), child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 38, height: 4, decoration: BoxDecoration(color: line, borderRadius: BorderRadius.circular(4))),
+        const SizedBox(height: 14),
+        Text(isArabic ? p.nameAr : p.nameEn, textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 3),
+        Text('${isArabic ? p.teamNameAr : p.teamNameEn}  •  ${this._v2PosLabel(p)}', style: const TextStyle(color: muted, fontSize: 12)),
+        const SizedBox(height: 16),
+        _cvButtons(p, () => Navigator.pop(sctx)),
+        if (PlayerSheet.on) TextButton(onPressed: () { Navigator.pop(sctx); _showFadeSheet(p); },
+          child: Text(t('Details', 'تفاصيل'), style: const TextStyle(color: muted, fontWeight: FontWeight.w700))),
+      ])));
+  }
   /// captain multiplier of a draft round (draft_pts.captain: a number or per position; default 2)
   int    capMult([String grp = 'ATT']) {
     final c = currentEvent?.draftPts?['captain'];
@@ -2432,7 +2490,7 @@ class _FancyPageState extends State<FancyPage> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                         icon: const Icon(Icons.swap_horiz, size: 18),
                         label: Text(t('Swap','بدّل'), style: const TextStyle(fontWeight: FontWeight.w700))))),
-                      const SizedBox(width: 10),
+                      if (!needCV) ...[const SizedBox(width: 10),
                       Expanded(child: SizedBox(height: 46, child: ElevatedButton.icon(
                         onPressed: () { setState(() { captain = isCap ? null : player; saved = false; }); Navigator.pop(dctx); },
                         style: ElevatedButton.styleFrom(
@@ -2441,8 +2499,9 @@ class _FancyPageState extends State<FancyPage> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                         icon: const Icon(Icons.star, size: 18),
                         label: Text(isCap ? t('Remove C','شيل C') : t('Captain','كابتن'),
-                          style: const TextStyle(fontWeight: FontWeight.w700))))),
+                          style: const TextStyle(fontWeight: FontWeight.w700)))))],
                     ]),
+                    if (needCV) ...[const SizedBox(height: 10), _cvButtons(player, () => Navigator.pop(dctx))],
                     if (PlayerSheet.on) ...[
                       const SizedBox(height: 10),
                       SizedBox(width: double.infinity, height: 46, child: OutlinedButton.icon(
