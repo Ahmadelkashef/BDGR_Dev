@@ -79,6 +79,7 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  void _onLang() { if (mounted) setState(() {}); }
   int _index = 0;
   // الفيد بيشغّل الفيديوهات بس وهو التاب المفتوح
   static const int _feedTab = 2;
@@ -154,6 +155,7 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
+    AppLang.changes.addListener(_onLang);   // LANGUAGE: أي تغيير لغة/نصوص → التابات تتحدث
     // الويب: القايمة الجانبية بتاخد زرار الترس من الهوم بعد أول فريم
     WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) setState(() {}); });
     Diag.sendPending();
@@ -353,6 +355,7 @@ class _MainShellState extends State<MainShell> {
     DeepLinks.pendingPostId.removeListener(_goToPendingPost);
     DeepLinks.pendingUgcId.removeListener(_goToPendingPost);
     _feedActive.dispose();
+    AppLang.changes.removeListener(_onLang);
     super.dispose();
   }
 

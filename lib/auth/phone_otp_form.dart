@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_lang.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -108,12 +109,12 @@ class _PhoneOtpFormState extends State<PhoneOtpForm> {
   String   _sentTo        = '';
   String?  _lastTried;
 
-  bool get _ar => widget.isArabic;
+  // LANGUAGE (3 Dec): النصوص من AppLang.tr (widget.isArabic متساب للتوافق)
 
   // ---- validation ----
 
   // neutral hint = لا تحذير ولا خطأ
-  String get _neutralHint => _ar ? 'أدخل رقم الموبايل' : 'Enter your mobile number';
+  String get _neutralHint => AppLang.tr('login.phone_otp_form.enter_your_mobile_number', 'Enter your mobile number', 'أدخل رقم الموبايل');
 
   /// نوع الـ hint: null = neutral, true = valid, false = error
   ({String text, bool? state}) get _phoneHintInfo {
@@ -125,31 +126,31 @@ class _PhoneOtpFormState extends State<PhoneOtpForm> {
     // مصر
     if (c.dialCode == '+20') {
       if (t.length >= 1 && t[0] != '0')
-        return (text: _ar ? 'يبدأ بـ 0' : 'Must start with 0', state: false);
+        return (text: AppLang.tr('login.phone_otp_form.must_start_with_0', 'Must start with 0', 'يبدأ بـ 0'), state: false);
       if (t.length >= 2 && t[1] != '1')
-        return (text: _ar ? 'يبدأ بـ 01' : 'Must start with 01', state: false);
+        return (text: AppLang.tr('login.phone_otp_form.must_start_with_01', 'Must start with 01', 'يبدأ بـ 01'), state: false);
       if (t.length >= 3 && !['0','1','2','5'].contains(t[2]))
-        return (text: _ar ? 'الرقم الثالث 0 أو 1 أو 2 أو 5' : 'Third digit: 0, 1, 2, or 5', state: false);
+        return (text: AppLang.tr('login.phone_otp_form.third_digit_0_1', 'Third digit: 0, 1, 2, or 5', 'الرقم الثالث 0 أو 1 أو 2 أو 5'), state: false);
       if (t.length >= 3 && t.length < c.minDigits)
         return (text: _neutralHint, state: null);
     } else {
       // السعودية والإمارات
       if (t.length >= 1 && t[0] != '0')
-        return (text: _ar ? 'يبدأ بـ 0' : 'Must start with 0', state: false);
+        return (text: AppLang.tr('login.phone_otp_form.must_start_with_0', 'Must start with 0', 'يبدأ بـ 0'), state: false);
       if (t.length >= 2 && t[1] != '5')
-        return (text: _ar ? 'يبدأ بـ 05' : 'Must start with 05', state: false);
+        return (text: AppLang.tr('login.phone_otp_form.must_start_with_05', 'Must start with 05', 'يبدأ بـ 05'), state: false);
       if (t.length >= 2 && t.length < c.minDigits)
         return (text: _neutralHint, state: null);
     }
 
     if (t.length > c.maxDigits)
-      return (text: _ar ? 'الرقم طويل جدًا' : 'Number too long', state: false);
+      return (text: AppLang.tr('login.phone_otp_form.number_too_long', 'Number too long', 'الرقم طويل جدًا'), state: false);
 
     final err = c.validate?.call(t);
     if (t.length == c.maxDigits && err != null)
       return (text: err, state: false);
     if (t.length == c.maxDigits && err == null)
-      return (text: _ar ? 'الرقم صحيح ✓' : 'Valid ✓', state: true);
+      return (text: AppLang.tr('login.phone_otp_form.valid', 'Valid ✓', 'الرقم صحيح ✓'), state: true);
 
     return (text: _neutralHint, state: null);
   }
@@ -253,13 +254,12 @@ class _PhoneOtpFormState extends State<PhoneOtpForm> {
 
   String _sendErrorText(String msg) {
     if (msg.toLowerCase().contains('rate')) {
-      return _ar ? 'استنى شوية قبل الطلب التالي' : 'Wait a moment before retrying';
+      return AppLang.tr('login.phone_otp_form.wait_a_moment_before', 'Wait a moment before retrying', 'استنى شوية قبل الطلب التالي');
     }
     return _genericError;
   }
 
-  String get _genericError =>
-      _ar ? 'حصل خطأ، حاول تاني' : 'Something went wrong, please try again';
+  String get _genericError => AppLang.tr('login.phone_otp_form.something_went_wrong_please', 'Something went wrong, please try again', 'حصل خطأ، حاول تاني');
 
   // ---- verify ----
 
@@ -284,7 +284,7 @@ class _PhoneOtpFormState extends State<PhoneOtpForm> {
       if (!mounted) return;
       setState(() {
         _busy  = false;
-        _error = _ar ? 'الكود غلط أو منتهي' : 'Incorrect or expired code';
+        _error = AppLang.tr('login.phone_otp_form.incorrect_or_expired_code', 'Incorrect or expired code', 'الكود غلط أو منتهي');
       });
     } catch (_) {
       if (!mounted) return;
@@ -487,8 +487,7 @@ class _PhoneOtpFormState extends State<PhoneOtpForm> {
         border: Border.all(color: const Color(0x80FFCC80)),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(
-        _ar ? 'كود التجربة: $_devOtp  (دوس للصق)' : 'Test code: $_devOtp  (tap to fill)',
+      child: Text(AppLang.tr('login.phone_otp_form.test_code_tap_to', 'Test code: {dev_otp}  (tap to fill)', 'كود التجربة: {dev_otp}  (دوس للصق)', {'dev_otp': _devOtp}),
         textAlign: TextAlign.center,
         style: const TextStyle(color: _warn, fontSize: 14, fontWeight: FontWeight.bold),
       ),
@@ -552,17 +551,15 @@ class _PhoneOtpFormState extends State<PhoneOtpForm> {
         _checkRow(
           value:     _termsAccepted,
           onChanged: (v) => setState(() => _termsAccepted = v),
-          text:      _ar ? 'عندي 13 سنة أو أكتر، وأوافق على ' : "I'm 13 or older and agree to the ",
-          linkText:  _ar ? 'الشروط وسياسة الخصوصية' : 'Terms & Privacy Policy',
+          text: AppLang.tr('login.phone_otp_form.i_m_13_or', 'I\'m 13 or older and agree to the ', 'عندي 13 سنة أو أكتر، وأوافق على '),
+          linkText: AppLang.tr('login.phone_otp_form.terms_privacy_policy', 'Terms & Privacy Policy', 'الشروط وسياسة الخصوصية'),
           onLinkTap: _openTerms,
         ),
         const SizedBox(height: 12),
         _checkRow(
           value:     _marketingAccepted,
           onChanged: (v) => setState(() => _marketingAccepted = v),
-          text:      _ar
-              ? 'أوافق على استقبال عروض وأحداث (اختياري)'
-              : 'I\'d like to receive offers & events (optional)',
+          text: AppLang.tr('login.phone_otp_form.i_d_like_to', 'I\'d like to receive offers & events (optional)', 'أوافق على استقبال عروض وأحداث (اختياري)'),
         ),
     ],
   );
@@ -603,8 +600,8 @@ class _PhoneOtpFormState extends State<PhoneOtpForm> {
           const SizedBox(height: 20),
           _mainButton(
             label:     _busy
-                ? (_ar ? 'جاري الإرسال…' : 'Sending…')
-                : (_ar ? 'ابعت الكود' : 'Send code'),
+                ? (AppLang.tr('login.phone_otp_form.sending', 'Sending…', 'جاري الإرسال…'))
+                : (AppLang.tr('login.phone_otp_form.send_code', 'Send code', 'ابعت الكود')),
             enabled:   _canSend,
             onPressed: _sendCode,
           ),
@@ -615,8 +612,7 @@ class _PhoneOtpFormState extends State<PhoneOtpForm> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _line(
-          _ar ? 'اكتب الكود اللي اتبعت لـ $_sentTo' : 'Enter the code sent to $_sentTo',
+        _line(AppLang.tr('login.phone_otp_form.enter_the_code_sent', 'Enter the code sent to {sent_to}', 'اكتب الكود اللي اتبعت لـ {sent_to}', {'sent_to': _sentTo}),
           const Color(0xFFDDDDDD),
         ),
         const SizedBox(height: 10),
@@ -632,8 +628,8 @@ class _PhoneOtpFormState extends State<PhoneOtpForm> {
         const SizedBox(height: 20),
         _mainButton(
           label:     _busy
-              ? (_ar ? 'جاري التأكيد…' : 'Verifying…')
-              : (_ar ? 'تأكيد' : 'Verify'),
+              ? (AppLang.tr('login.phone_otp_form.verifying', 'Verifying…', 'جاري التأكيد…'))
+              : (AppLang.tr('login.phone_otp_form.verify', 'Verify', 'تأكيد')),
           enabled:   _otpCtrl.text.length == 6,
           onPressed: _verify,
         ),
@@ -643,15 +639,13 @@ class _PhoneOtpFormState extends State<PhoneOtpForm> {
           children: [
             TextButton(
               onPressed: _busy ? null : _changeNumber,
-              child: Text(
-                _ar ? 'تغيير الرقم' : 'Change number',
+              child: Text(AppLang.tr('login.phone_otp_form.change_number', 'Change number', 'تغيير الرقم'),
                 style: const TextStyle(color: Colors.white70, fontSize: 13),
               ),
             ),
             TextButton(
               onPressed: _busy ? null : _sendCode,
-              child: Text(
-                _ar ? 'ابعت الكود تاني' : 'Resend code',
+              child: Text(AppLang.tr('login.phone_otp_form.resend_code', 'Resend code', 'ابعت الكود تاني'),
                 style: const TextStyle(color: _green, fontSize: 13),
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_lang.dart';
 import '../web/web_layout.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -24,9 +25,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  late String _lang;
-
-  bool get _ar => _lang == 'ar';
+  bool get _ar => AppLang.isArabic;   // LANGUAGE: اللغة من AppLang (widget.lang مبقاش مستخدم)
 
   static const ColorFilter _dim = ColorFilter.matrix(<double>[
     0.6, 0, 0, 0, 0,
@@ -38,7 +37,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    _lang = widget.lang;
 
     // ابدأ تحميل فيديو الويلكم في الخلفية الآن
     VideoPreloader.prefetch(LoginConfig.welcomeVideo);
@@ -47,10 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(
-            _ar
-                ? 'حصل خطأ (${widget.errorReason})، حاول تاني'
-                : 'Sign-in failed (${widget.errorReason}). Please try again.',
+          content: Text(AppLang.tr('login.login_screen.sign_in_failed_please', 'Sign-in failed ({error_reason}). Please try again.', 'حصل خطأ ({error_reason})، حاول تاني', {'error_reason': widget.errorReason}),
           ),
         ));
       });
@@ -84,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final topInset  = MediaQuery.of(context).padding.top;
-    final direction = _ar ? TextDirection.rtl : TextDirection.ltr;
+    final direction = AppLang.dir;
 
     return Directionality(
       textDirection: direction,
@@ -117,10 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       BrandLogo(width: 160),
                       const SizedBox(height: 8),
-                      Text(
-                        _ar
-                            ? 'ساحتك بتبدأ من هنا'
-                            : 'Your arena starts here',
+                      Text(AppLang.tr('login.login_screen.your_arena_starts_here', 'Your arena starts here', 'ساحتك بتبدأ من هنا'),
                         style: const TextStyle(
                           color: Color(0xFFDDDDDD),
                           fontSize: 14,

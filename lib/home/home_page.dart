@@ -10,6 +10,7 @@ import 'package:video_player/video_player.dart';
 
 import '../app_config.dart';
 import '../auth/landing_screen.dart';
+import '../lang_switch.dart';
 import '../app_lang.dart';
 import '../brand.dart';
 import '../bleague_info.dart';
@@ -27,7 +28,6 @@ import '../push/push_service.dart';
 // ---------------------------------------------------------------------------
 
 /// نص الهوم بالعربي أو الإنجليزي (AppLang)
-String _tr(String en, String ar) => AppLang.t(en, ar);
 
 const Color _kDark = Color(0xFF0B0B0F);   // أسود بادجر (كان بنفسجي iPLAY)
 const Color _kGreen = Color(0xFF00FF87);
@@ -362,7 +362,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   DateTime? get _heroAt => DateTime.tryParse('${_hero?['at'] ?? ''}')?.toLocal();
 
-  String get _countdownLabel => _hero?['mode'] == 'deadline' ? _tr('Deadline', 'الديدلاين') : _tr('Next round', 'الجولة الجاية');
+  String get _countdownLabel => _hero?['mode'] == 'deadline' ? AppLang.tr('home.home_page.deadline', 'Deadline', 'الديدلاين') : AppLang.tr('home.home_page.next_round', 'Next round', 'الجولة الجاية');
 
   String? get _countdownText {
     final at = _heroAt;
@@ -370,7 +370,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     final left = at.difference(DateTime.now());
     if (left.isNegative) return null;
     final d = left.inDays, h = left.inHours % 24, m = left.inMinutes % 60;
-    final dd = _tr('d', 'ي'), hh = _tr('h', 'س'), mm = _tr('m', 'د');
+    final dd = AppLang.tr('home.home_page.d', 'd', 'ي'), hh = AppLang.tr('home.home_page.h', 'h', 'س'), mm = AppLang.tr('home.home_page.m', 'm', 'د');
     if (d > 0) return '$d$dd $h$hh';
     if (left.inHours > 0) return '$h$hh $m$mm';
     return '${m < 1 ? 1 : m}$mm';
@@ -418,6 +418,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     super.initState();
     HomeActions.search = _openUserSearch;
     HomeActions.toggleLang = _toggleLang;
+    AppLang.changes.addListener(_onLang);
+    AppLang.syncProfile();   // LANGUAGE: لغة اليوزر في حسابه (مرة لكل يوزر + لغة)
     HomeActions.menu = (child) => _buildAccountMenu(child: child);
 
     _pulseController = AnimationController(
@@ -476,9 +478,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   void _onBL() { if (mounted) setState(() => _bl = BLeagueInfo.cached ?? _bl); }
+  /// LANGUAGE: اللغة أو النصوص اتغيرت من أي مكان (الإعدادات / الداشبورد) → الهوم يتحدث
+  void _onLang() { if (mounted) setState(() {}); }
 
   @override
   void dispose() {
+    AppLang.changes.removeListener(_onLang);
     BLeagueInfo.changes.removeListener(_onBL);
     _countdownTimer?.cancel();
     _toastTimer?.cancel();
@@ -517,11 +522,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
-  void _toggleLang() {
-    final ar = !AppLang.isArabic;
-    AppLang.set(ar ? 'ar' : 'en');
-    LocalStore.setLang(ar ? 'ar' : 'en');
-    setState(() {});
+  Future<void> _toggleLang() async {
+    await AppLang.set(AppLang.isArabic ? 'en' : 'ar');
+    if (mounted) setState(() {});
   }
 
   void _onMenuSelected(String value) {
@@ -537,7 +540,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         // باقي الاختيارات: صفحات lib/settings (واجهة بس)
         if (!openSettingsPage(context, value, onClosed: () { if (mounted) setState(() {}); })) {
           _showToast(
-            _tr('${_menuLabels[value] ?? 'This page'} comes in the next update', 'الصفحة دي جاية في التحديث الجاي'),
+            AppLang.tr('home.home_page.page_comes_next_update', '{page} comes in the next update', 'الصفحة دي جاية في التحديث الجاي',
+                {'page': _menuLabels[value] ?? 'This page'}),
           );
         }
     }
@@ -603,7 +607,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => Directionality(
-        textDirection: AppLang.isArabic ? TextDirection.rtl : TextDirection.ltr,
+        textDirection: AppLang.dir,
         child: _buildPage(context),
       );
 
@@ -734,7 +738,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  Text(_tr('Home', 'الرئيسية'),
+                  Text(AppLang.tr('home.home_page.home', 'Home', 'الرئيسية'),
                       style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: -0.4)),
                   const SizedBox(width: 14),
                   Text('B D G R', style: TextStyle(color: Colors.white.withOpacity(0.35), fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 2.4)),
@@ -812,7 +816,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      _tr('Search', 'بحث'),
+                      AppLang.tr('home.home_page.search', 'Search', 'بحث'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -823,9 +827,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            // زرار اللغة (مكان الجرس): بيقلب الهوم عربي/إنجليزي وبيتحفظ — owner 28 Nov: Settings only (switch)
-            if (AppLang.togglesEverywhere) const SizedBox(width: 9),
-            if (AppLang.togglesEverywhere) _Pressable(
+            // LANGUAGE (3 Dec): زرار اللغة الموحد فوق في الهوم (EN | عربي، أكتر من لغتين = قايمة).
+            // سويتش app_lang_home_button = show | hide. لو مقفول يرجع الزرار القديم بسويتش app_lang_toggles.
+            if (AppLang.homeButton) const SizedBox(width: 9),
+            if (AppLang.homeButton) LangSwitch(dense: true, onChanged: () { if (mounted) setState(() {}); }),
+            // زرار اللغة القديم (مكان الجرس) — owner 28 Nov: Settings only (switch)
+            if (!AppLang.homeButton && AppLang.togglesEverywhere) const SizedBox(width: 9),
+            if (!AppLang.homeButton && AppLang.togglesEverywhere) _Pressable(
               onTap: _toggleLang,
               child: _IconBox(
                 child: Column(
@@ -930,7 +938,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _tr('My Account', 'حسابي'),
+                AppLang.tr('home.home_page.my_account', 'My Account', 'حسابي'),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 15,
@@ -940,7 +948,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               ),
               const SizedBox(height: 4),
               Text(
-                _tr('Profile & account preferences', 'البروفايل وإعدادات الحساب'),
+                AppLang.tr('home.home_page.profile_account_preferences', 'Profile & account preferences', 'البروفايل وإعدادات الحساب'),
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.52),
                   fontSize: 10,
@@ -951,18 +959,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           ),
         ),
         _menuDivider(),
-        _menuLabel(_tr('ACCOUNT', 'الحساب')),
-        _menuItem('profile', _tr('My Profile', 'بروفايلي'), _icProfile),
-        _menuItem('account-settings', _tr('Account Settings', 'إعدادات الحساب'), _icSettings),
-        _menuItem('login-security', _tr('Login & Security', 'الدخول والأمان'), _icLock),
-        _menuItem('privacy-settings', _tr('Privacy & Permissions', 'الخصوصية والصلاحيات'), _icShield),
-        _menuItem('notification-settings', _tr('Notifications', 'الإشعارات'), _icBell),
-        _menuItem('app-preferences', _tr('App Preferences', 'تفضيلات التطبيق'), _icGlobe),
+        _menuLabel(AppLang.tr('home.home_page.account', 'ACCOUNT', 'الحساب')),
+        _menuItem('profile', AppLang.tr('home.home_page.my_profile', 'My Profile', 'بروفايلي'), _icProfile),
+        _menuItem('account-settings', AppLang.tr('home.home_page.account_settings', 'Account Settings', 'إعدادات الحساب'), _icSettings),
+        _menuItem('login-security', AppLang.tr('home.home_page.login_security', 'Login & Security', 'الدخول والأمان'), _icLock),
+        _menuItem('privacy-settings', AppLang.tr('home.home_page.privacy_permissions', 'Privacy & Permissions', 'الخصوصية والصلاحيات'), _icShield),
+        _menuItem('notification-settings', AppLang.tr('home.home_page.notifications', 'Notifications', 'الإشعارات'), _icBell),
+        _menuItem('app-preferences', AppLang.tr('home.home_page.app_preferences', 'App Preferences', 'تفضيلات التطبيق'), _icGlobe),
         _menuDivider(),
-        _menuItem('help-support', _tr('Help & Support', 'المساعدة والدعم'), _icHelp),
-        _menuItem('terms-privacy', _tr('Terms & Privacy Policy', 'الشروط وسياسة الخصوصية'), _icTerms),
+        _menuItem('help-support', AppLang.tr('home.home_page.help_support', 'Help & Support', 'المساعدة والدعم'), _icHelp),
+        _menuItem('terms-privacy', AppLang.tr('home.home_page.terms_privacy_policy', 'Terms & Privacy Policy', 'الشروط وسياسة الخصوصية'), _icTerms),
         _menuDivider(),
-        _menuItem('logout', _tr('Logout', 'تسجيل الخروج'), _icLogout, danger: true),
+        _menuItem('logout', AppLang.tr('home.home_page.logout', 'Logout', 'تسجيل الخروج'), _icLogout, danger: true),
       ],
       // ترس Material المتماثل (الـ SVG القديم كان مرسوم يدوي وباين معوج)
       child: child ?? const _IconBox(child: Icon(Icons.settings_outlined, color: Colors.white, size: 21)),
@@ -1045,7 +1053,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _tr('${AppConfig.appName.toUpperCase()} COMPETITION', 'مسابقات ${AppConfig.appName}'),
+                  AppLang.tr('home.home_page.competition', '{app_upper} COMPETITION', 'مسابقات {app_name}', {'app_upper': AppConfig.appName.toUpperCase(), 'app_name': AppConfig.appName}),
                   style: TextStyle(
                     color: _kGreen,
                     fontSize: wide ? 13 : 12,
@@ -1057,7 +1065,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: wide ? 640 : 290),
                   child: Text(
-                    _tr('Fantasy Football', 'فانتازي كورة'),
+                    AppLang.tr('home.home_page.fantasy_football', 'Fantasy Football', 'فانتازي كورة'),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: wide ? 58 : (narrow ? 28 : 31),
@@ -1082,21 +1090,21 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: wide ? 560 : double.infinity),
                   child: Text(
-                    _tr('Build your team. Compete with everyone. Climb the leaderboard.', 'كوّن فريقك. نافس الكل. اطلع في الترتيب.'),
+                    AppLang.tr('home.home_page.build_your_team_compete', 'Build your team. Compete with everyone. Climb the leaderboard.', 'كوّن فريقك. نافس الكل. اطلع في الترتيب.'),
                     style: TextStyle(color: Colors.white, fontSize: wide ? 19 : 16, height: 1.45),
                   ),
                 ),
                 SizedBox(height: wide ? 22 : 14),
                 Row(
                   children: [
-                    _heroStat(_playersText, _tr('Players', 'لاعب'), wide: wide),
+                    _heroStat(_playersText, AppLang.tr('home.home_page.players', 'Players', 'لاعب'), wide: wide),
                     if (_countdownText != null) ...[
                       _heroDivider(),
                       _heroStat(_countdownText!, _countdownLabel, wide: wide),
                     ],
                     if (_prizeText != null) ...[
                       _heroDivider(),
-                      _heroStat(_prizeText!, _tr('1st Prize', 'جايزة الأول'), wide: wide),
+                      _heroStat(_prizeText!, AppLang.tr('home.home_page.1st_prize', '1st Prize', 'جايزة الأول'), wide: wide),
                     ],
                   ],
                 ),
@@ -1105,7 +1113,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     prefixEn: 'Presented by', prefixAr: 'برعاية'),
                 SizedBox(height: wide ? 26 : 17),
                 ScaleTransition(
-                  alignment: AppLang.isArabic ? Alignment.centerRight : Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart.resolve(AppLang.dir),
                   scale: Tween<double>(begin: 1, end: 1.015).animate(_playPulse),
                   child: _Pressable(
                     pressedScale: 0.97,
@@ -1122,7 +1130,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            _tr('PLAY NOW', 'العب دلوقتي'),
+                            AppLang.tr('home.home_page.play_now', 'PLAY NOW', 'العب دلوقتي'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14,
@@ -1230,7 +1238,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               ),
               const SizedBox(width: 7),
               Text(
-                _tr('LIVE NOW', 'شغال دلوقتي'),
+                AppLang.tr('home.home_page.live_now', 'LIVE NOW', 'شغال دلوقتي'),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 11,
@@ -1256,7 +1264,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _tr('More coming to ${AppConfig.appName}', 'جاي قريب على ${AppConfig.appName}'),
+          AppLang.tr('home.home_page.more_coming_to', 'More coming to {app_name}', 'جاي قريب على {app_name}', {'app_name': AppConfig.appName}),
           style: TextStyle(
             color: Colors.white,
             fontSize: 18,
@@ -1296,12 +1304,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _tr('More coming to ${AppConfig.appName}', 'جاي قريب على ${AppConfig.appName}'),
+          AppLang.tr('home.home_page.more_coming_to', 'More coming to {app_name}', 'جاي قريب على {app_name}', {'app_name': AppConfig.appName}),
           style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.2),
         ),
         const SizedBox(height: 6),
         Text(
-          _tr('Pick a sport to register your interest.', 'اختار رياضة وسجّل اهتمامك.'),
+          AppLang.tr('home.home_page.pick_a_sport_to', 'Pick a sport to register your interest.', 'اختار رياضة وسجّل اهتمامك.'),
           style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 13.5),
         ),
         const SizedBox(height: 18),
@@ -1329,7 +1337,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   Widget _sportCard(CompSport sport, double height, bool narrow) {
-    final name = AppLang.isArabic ? 'مسابقة ${sport.ar}' : '${sport.en} Competition';
+    final name = AppLang.tr('home.home_page.competition_2', '{en} Competition', 'مسابقة {ar}', {'en': sport.en, 'ar': sport.ar});
     final videoUrl = sport.videoUrl;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -1415,7 +1423,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       );
                     },
                     child: Text(
-                      _tr('Coming Soon', 'قريبًا'),
+                      AppLang.tr('home.home_page.coming_soon', 'Coming Soon', 'قريبًا'),
                       style: TextStyle(color: Color(0xFFFFD900), fontSize: 9),
                     ),
                   ),
@@ -1986,9 +1994,8 @@ class _WelcomeSheet extends StatefulWidget {
 }
 
 class _WelcomeSheetState extends State<_WelcomeSheet> {
-  bool _ar = AppLang.isArabic;
-
-  String t(String en, String ar) => _ar ? ar : en;
+  // LANGUAGE (3 Dec): الزرار هنا بقى زرار اللغة الموحد (بيقلب التطبيق كله، مش الشيت بس)
+  String t(String en, String ar) => AppLang.t(en, ar);
 
   static const Color _red = Color(0xFFFF1A1A);
   static const Color _line = Color(0xFF2C2C2C);
@@ -2014,7 +2021,7 @@ class _WelcomeSheetState extends State<_WelcomeSheet> {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).padding.bottom;
     return Directionality(
-      textDirection: _ar ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: AppLang.dir,
       child: Container(
         padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
         decoration: const BoxDecoration(
@@ -2030,35 +2037,28 @@ class _WelcomeSheetState extends State<_WelcomeSheet> {
               decoration: BoxDecoration(color: const Color(0xFF1A1A1A), borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
               child: Image.asset(Brand.badger, fit: BoxFit.contain)),
             const Spacer(),
-            GestureDetector(
-              onTap: () => setState(() => _ar = !_ar),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(color: const Color(0xFF1A1A1A), borderRadius: BorderRadius.circular(20), border: Border.all(color: _line)),
-                child: Text(_ar ? 'English' : 'عربي', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
-              ),
-            ),
+            LangSwitch(dense: true, onChanged: () { if (mounted) setState(() {}); }),
           ]),
           const SizedBox(height: 16),
-          Text(t('Welcome to ${AppConfig.appName} 👋', 'أهلاً بيك في ${AppConfig.appName} 👋'),
+          Text(AppLang.tr('home.welcome_sheet.welcome_to', 'Welcome to {app_name} 👋', 'أهلاً بيك في {app_name} 👋', {'app_name': AppConfig.appName}),
               style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, height: 1.2)),
           const SizedBox(height: 6),
-          Text(t('Here is what is waiting for you.', 'ده اللي مستنيك هنا.'),
+          Text(AppLang.tr('home.welcome_sheet.here_is_what_is', 'Here is what is waiting for you.', 'ده اللي مستنيك هنا.'),
               style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 13)),
           const SizedBox(height: 20),
-          _row('⚽', t('Fantasy', 'فانتازي'), t('Build your team and compete every round.', 'كوّن فريقك ونافس كل جولة.')),
-          _row('🏆', t('Competitions', 'المسابقات'), t('Register in your sport and be the first to know when it opens.', 'سجّل في اللعبة اللي بتحبها، وأول ما البطولة تفتح هتعرف.')),
-          _row('👤', t('Your profile', 'بروفايلك'), t('Complete your info and build your sports identity.', 'كمّل بياناتك وابني هويتك الرياضية.')),
+          _row('⚽', AppLang.tr('home.welcome_sheet.fantasy', 'Fantasy', 'فانتازي'), AppLang.tr('home.welcome_sheet.build_your_team_and', 'Build your team and compete every round.', 'كوّن فريقك ونافس كل جولة.')),
+          _row('🏆', AppLang.tr('home.welcome_sheet.competitions', 'Competitions', 'المسابقات'), AppLang.tr('home.welcome_sheet.register_in_your_sport', 'Register in your sport and be the first to know when it opens.', 'سجّل في اللعبة اللي بتحبها، وأول ما البطولة تفتح هتعرف.')),
+          _row('👤', AppLang.tr('home.welcome_sheet.your_profile', 'Your profile', 'بروفايلك'), AppLang.tr('home.welcome_sheet.complete_your_info_and', 'Complete your info and build your sports identity.', 'كمّل بياناتك وابني هويتك الرياضية.')),
           const SizedBox(height: 8),
           SizedBox(height: 52, child: ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: ElevatedButton.styleFrom(backgroundColor: _red, foregroundColor: Colors.white, elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-            child: Text(t("Let's play Fantasy", 'يلا نلعب فانتازي'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+            child: Text(AppLang.tr('home.welcome_sheet.let_s_play_fantasy', 'Let\'s play Fantasy', 'يلا نلعب فانتازي'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
           )),
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(t('Later', 'بعدين'), style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 13, fontWeight: FontWeight.w700)),
+            child: Text(AppLang.tr('home.welcome_sheet.later', 'Later', 'بعدين'), style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 13, fontWeight: FontWeight.w700)),
           ),
         ]),
       ),

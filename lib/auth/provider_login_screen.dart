@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_lang.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -60,24 +61,19 @@ class _ProviderLoginScreenState extends State<ProviderLoginScreen> {
     0, 0, 0, 1, 0,
   ]);
 
-  late String _lang;
   bool _terms = false;
   bool _marketing = false;
   String? _busy;
 
-  bool get _ar => _lang == 'ar';
 
   @override
   void initState() {
     super.initState();
-    _lang = widget.lang;
     VideoPreloader.prefetch(LoginConfig.welcomeVideo);
     if (widget.errorReason != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _snack(_ar
-            ? 'حصل خطأ في الدخول (${widget.errorReason})، حاول تاني'
-            : 'Sign-in failed (${widget.errorReason}). Please try again.');
+        _snack(AppLang.tr('login.provider_login_screen.sign_in_failed_please', 'Sign-in failed ({error_reason}). Please try again.', 'حصل خطأ في الدخول ({error_reason})، حاول تاني', {'error_reason': widget.errorReason}));
       });
     }
   }
@@ -89,7 +85,7 @@ class _ProviderLoginScreenState extends State<ProviderLoginScreen> {
   Future<void> _go(String key) async {
     if (_busy != null) return;
     if (!_terms) {
-      _snack(_ar ? 'علّم على الموافقة على الشروط الأول' : 'Please accept the Terms first');
+      _snack(AppLang.tr('login.provider_login_screen.please_accept_the_terms', 'Please accept the Terms first', 'علّم على الموافقة على الشروط الأول'));
       return;
     }
     setState(() => _busy = key);
@@ -98,7 +94,7 @@ class _ProviderLoginScreenState extends State<ProviderLoginScreen> {
       await SocialAuth.signIn(key);
     } catch (e) {
       debugPrint('social sign-in start error ($key): $e');
-      if (mounted) _snack(_ar ? 'مقدرناش نفتح صفحة الدخول، حاول تاني' : 'Could not open the sign-in page. Try again.');
+      if (mounted) _snack(AppLang.tr('login.provider_login_screen.could_not_open_the', 'Could not open the sign-in page. Try again.', 'مقدرناش نفتح صفحة الدخول، حاول تاني'));
     }
     // الزرار يرجع شغال بعد ثانيتين (لو اليوزر رجع من المتصفح من غير ما يكمّل)
     await Future<void>.delayed(const Duration(seconds: 2));
@@ -197,7 +193,7 @@ class _ProviderLoginScreenState extends State<ProviderLoginScreen> {
     final topInset = MediaQuery.of(context).padding.top;
     final providers = LoginConfig.loginProviders;
     return Directionality(
-      textDirection: _ar ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: AppLang.dir,
       child: Scaffold(
         backgroundColor: Colors.black,
         body: Stack(fit: StackFit.expand, children: [
@@ -213,10 +209,10 @@ class _ProviderLoginScreenState extends State<ProviderLoginScreen> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const BrandLogo(width: 160),
                   const SizedBox(height: 8),
-                  Text(_ar ? 'ساحتك بتبدأ من هنا' : 'Your arena starts here',
+                  Text(AppLang.tr('login.provider_login_screen.your_arena_starts_here', 'Your arena starts here', 'ساحتك بتبدأ من هنا'),
                       style: const TextStyle(color: Color(0xFFDDDDDD), fontSize: 14)),
                   const SizedBox(height: 30),
-                  Text(_ar ? 'كمّل بحساب' : 'CONTINUE WITH',
+                  Text(AppLang.tr('login.provider_login_screen.continue_with', 'CONTINUE WITH', 'كمّل بحساب'),
                       style: const TextStyle(
                           color: Color(0xFF99AAAA), fontSize: 13, letterSpacing: 3, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 14),
@@ -233,16 +229,14 @@ class _ProviderLoginScreenState extends State<ProviderLoginScreen> {
                       _checkRow(
                         value: _terms,
                         onChanged: (v) => setState(() => _terms = v),
-                        text: _ar ? 'عندي 13 سنة أو أكتر، وأوافق على ' : "I'm 13 or older and agree to the ",
-                        linkText: _ar ? 'الشروط وسياسة الخصوصية' : 'Terms & Privacy Policy',
+                        text: AppLang.tr('login.provider_login_screen.i_m_13_or', 'I\'m 13 or older and agree to the ', 'عندي 13 سنة أو أكتر، وأوافق على '),
+                        linkText: AppLang.tr('login.provider_login_screen.terms_privacy_policy', 'Terms & Privacy Policy', 'الشروط وسياسة الخصوصية'),
                       ),
                       const SizedBox(height: 12),
                       _checkRow(
                         value: _marketing,
                         onChanged: (v) => setState(() => _marketing = v),
-                        text: _ar
-                            ? 'أوافق على استقبال عروض وأحداث (اختياري)'
-                            : "I'd like to receive offers & events (optional)",
+                        text: AppLang.tr('login.provider_login_screen.i_d_like_to', 'I\'d like to receive offers & events (optional)', 'أوافق على استقبال عروض وأحداث (اختياري)'),
                       ),
                     ]),
                   ),

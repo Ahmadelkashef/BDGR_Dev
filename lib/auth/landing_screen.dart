@@ -5,7 +5,7 @@ import '../ads/ad_widgets.dart';
 import '../app_config.dart';
 import '../app_lang.dart';
 import '../brand.dart';
-import '../local_store.dart';
+import '../lang_switch.dart';
 import 'login_config.dart';
 import 'login_screen.dart';
 import 'provider_login_screen.dart';
@@ -22,29 +22,22 @@ class LandingScreen extends StatefulWidget {
 }
 
 class _LandingScreenState extends State<LandingScreen> {
-  String _lang = 'en';
+  // LANGUAGE (3 Dec): اللغة من AppLang (لغة الموبايل أول مرة، بعد كده اللي اليوزر اختاره)
+  String get _lang => AppLang.code;
 
-  bool get _ar => _lang == 'ar';
+
+  void _onLang() { if (mounted) setState(() {}); }
 
   @override
   void initState() {
     super.initState();
-    _loadLang();
+    AppLang.changes.addListener(_onLang);
   }
 
-  Future<void> _loadLang() async {
-    final lang = await LocalStore.getLang();
-
-    if (mounted) {
-      setState(() => _lang = lang);
-    }
-  }
-
-  Future<void> _toggleLang() async {
-    final next = _ar ? 'en' : 'ar';
-    setState(() => _lang = next);
-    AppLang.set(next);
-    await LocalStore.setLang(next);
+  @override
+  void dispose() {
+    AppLang.changes.removeListener(_onLang);
+    super.dispose();
   }
 
   bool _opening = false;
@@ -70,7 +63,7 @@ class _LandingScreenState extends State<LandingScreen> {
   /// الويب على شاشة كبيرة: البادجر على جنب والكلام وزرار الدخول على الجنب التاني
   Widget _buildDesktop(BuildContext context) {
     return Directionality(
-      textDirection: _ar ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: AppLang.dir,
       child: Scaffold(
         backgroundColor: Colors.black,
         body: Stack(fit: StackFit.expand, children: [
@@ -98,16 +91,13 @@ class _LandingScreenState extends State<LandingScreen> {
                       Text(AppConfig.appName,
                           style: const TextStyle(color: Colors.white, fontSize: 84, fontWeight: FontWeight.w900, letterSpacing: 3, height: 1)),
                       const SizedBox(height: 22),
-                      Text(
-                        _ar
-                            ? 'اعرض مهارتك، ادخل التحديات، وابدأ رحلتك من مجهول لبطل. ساحتك بتبدأ من هنا.'
-                            : 'Show your skills, take on challenges, and go from unknown to unstoppable. Your arena starts here.',
+                      Text(AppLang.tr('login.landing_screen.show_your_skills_take', 'Show your skills, take on challenges, and go from unknown to unstoppable. Your arena starts here.', 'اعرض مهارتك، ادخل التحديات، وابدأ رحلتك من مجهول لبطل. ساحتك بتبدأ من هنا.'),
                         style: const TextStyle(color: Color(0xFFDDDDDD), fontSize: 19, height: 1.6),
                       ),
                       AdSlot('login_partner', key: ValueKey('lp-$_lang'), padding: const EdgeInsets.only(top: 18),
                           prefixEn: 'Official partner', prefixAr: 'الشريك الرسمي'),
                       const SizedBox(height: 40),
-                      _LoginButton(label: _ar ? 'تسجيل الدخول' : 'Login', onPressed: _openLogin),
+                      _LoginButton(label: AppLang.tr('login.landing_screen.login', 'Login', 'تسجيل الدخول'), onPressed: _openLogin),
                     ],
                   ),
                 ),
@@ -117,7 +107,7 @@ class _LandingScreenState extends State<LandingScreen> {
           PositionedDirectional(
             top: 20,
             end: 24,
-            child: _LangButton(label: _ar ? 'English' : 'عربي', onTap: _toggleLang),
+            child: const LangSwitch(),
           ),
         ]),
       ),
@@ -130,7 +120,7 @@ class _LandingScreenState extends State<LandingScreen> {
     final size = MediaQuery.of(context).size;
 
     return Directionality(
-      textDirection: _ar ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: AppLang.dir,
       child: Scaffold(
         backgroundColor: Colors.black,
         body: Stack(
@@ -181,10 +171,7 @@ class _LandingScreenState extends State<LandingScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Text(
-                        _ar
-                            ? 'اعرض مهارتك، ادخل التحديات، وابدأ رحلتك من مجهول لبطل. ساحتك بتبدأ من هنا.'
-                            : 'Show your skills, take on challenges, and go from unknown to unstoppable. Your arena starts here.',
+                      Text(AppLang.tr('login.landing_screen.show_your_skills_take', 'Show your skills, take on challenges, and go from unknown to unstoppable. Your arena starts here.', 'اعرض مهارتك، ادخل التحديات، وابدأ رحلتك من مجهول لبطل. ساحتك بتبدأ من هنا.'),
                         style: const TextStyle(
                           color: Color(0xFFDDDDDD),
                           fontSize: 16,
@@ -200,7 +187,7 @@ class _LandingScreenState extends State<LandingScreen> {
                           if (AppConfig.devMode && !kIsWeb) const _PreloadStatus(),
                           const Spacer(),
                           _LoginButton(
-                            label: _ar ? 'تسجيل الدخول' : 'Login',
+                            label: AppLang.tr('login.landing_screen.login', 'Login', 'تسجيل الدخول'),
                             onPressed: _openLogin,
                           ),
                         ],
@@ -215,10 +202,7 @@ class _LandingScreenState extends State<LandingScreen> {
             PositionedDirectional(
               top: MediaQuery.of(context).padding.top + 12,
               end: 16,
-              child: _LangButton(
-                label: _ar ? 'English' : 'عربي',
-                onTap: _toggleLang,
-              ),
+              child: const LangSwitch(),   // LANGUAGE: الزرار الموحد (كان _LangButton)
             ),
           ],
         ),
@@ -337,6 +321,8 @@ class _LoginButton extends StatelessWidget {
   }
 }
 
+// زرار اللغة القديم — اتبدل بـ LangSwitch (3 Dec)، متساب هنا من غير ما يتمسح
+// ignore: unused_element
 class _LangButton extends StatelessWidget {
   const _LangButton({required this.label, required this.onTap});
 

@@ -9,14 +9,21 @@ class LocalStore {
   static const String _consentTermsKey    = 'app_consent_terms';
   static const String _consentMarketingKey = 'app_consent_marketing';
 
-  static Future<String> getLang() async {
+  static final RegExp _langCode = RegExp(r'^[a-z]{2,3}$');
+
+  /// اللغة المحفوظة (ar / en / أي لغة اتضافت من الداشبورد) — مش محفوظة ← en
+  static Future<String> getLang() async => await getLangOrNull() ?? 'en';
+
+  /// null = اليوزر لسه ما اختارش لغة (أول فتحة) → AppLang بياخد لغة الموبايل
+  static Future<String?> getLangOrNull() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_langKey) == 'ar' ? 'ar' : 'en';
+    final v = prefs.getString(_langKey);
+    return v != null && _langCode.hasMatch(v) ? v : null;
   }
 
   static Future<void> setLang(String lang) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_langKey, lang == 'ar' ? 'ar' : 'en');
+    await prefs.setString(_langKey, _langCode.hasMatch(lang) ? lang : 'en');
   }
 
   static Future<String?> getDeviceId() async {

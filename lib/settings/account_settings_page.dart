@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../lang_switch.dart';
 import '../app_lang.dart';
 import '../auth/landing_screen.dart';
-import '../local_store.dart';
 import '../profile/profile_page.dart' show captureVerifiedLocation;
 import 'login_security_page.dart';
 import 'settings_ui.dart';
@@ -205,9 +205,8 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
 
   // ── اللغة ──────────────────────────────────────────────────────────────────
   Future<void> _setLang(String lang) async {
-    if ((lang == 'ar') == _ar) return;
-    AppLang.set(lang);
-    await LocalStore.setLang(lang);
+    if (lang == AppLang.code) return;
+    await AppLang.set(lang);   // LANGUAGE: بيقلب التطبيق كله + بيتحفظ على الموبايل وفي الحساب
     if (mounted) setState(() {});
   }
 
@@ -308,21 +307,24 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
         onTap: onEdit,
       );
 
-  Widget _langSeg() => Container(
+  // LANGUAGE (3 Dec): اللغات من الداشبورد. لغتين = الاختيارين هنا، أكتر = زرار بقايمة (LangSwitch)
+  Widget _langSeg() => AppLang.languages.length > 2
+      ? LangSwitch(dense: true, onChanged: () { if (mounted) setState(() {}); })
+      : Container(
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(color: SC.chip, borderRadius: BorderRadius.circular(11)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          for (final o in [('ar', 'عربي'), ('en', 'English')])
+          for (final o in [for (final l in AppLang.languages) (l.code, l.name)])
             GestureDetector(
               onTap: () => _setLang(o.$1),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 decoration: BoxDecoration(
-                  color: (o.$1 == 'ar') == _ar ? SC.accent : Colors.transparent,
+                  color: o.$1 == AppLang.code ? SC.accent : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(o.$2, style: TextStyle(color: SC.text, fontSize: 12.5,
-                    fontWeight: (o.$1 == 'ar') == _ar ? FontWeight.w800 : FontWeight.w600)),
+                    fontWeight: o.$1 == AppLang.code ? FontWeight.w800 : FontWeight.w600)),
               ),
             ),
         ]),
