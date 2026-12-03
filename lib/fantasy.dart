@@ -5301,23 +5301,29 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
   Widget _pointsTable() {
     final dp = widget.draftPts;
     String sg(num v) => v > 0 ? '+$v' : v < 0 ? '−${-v}' : '–';
-    num g(String k, String grp) => ((dp?[k] as Map?)?[grp] as num?) ?? 0;
-    num f(String k, num d) => (dp?[k] as num?) ?? d;
+    // a value = one number for all, or {GK, DEF, MID, ATT} (dashboard 🎯 نقط الدرافت)
+    num v(String k, String grp, num d) {
+      final x = dp?[k];
+      if (x is num) return x;
+      if (x is Map) return (x[grp] as num?) ?? 0;
+      return d;
+    }
+    num g(String k, String grp) => v(k, grp, 0);
     const grps = ['GK', 'DEF', 'MID', 'ATT'];
     final cols = dp != null
         ? [t('GK','حارس'), t('DEF','دفاع'), t('MID','وسط'), t('ATT','هجوم')]
         : [t('GK','حارس'), t('DEF','دفاع'), t('MID','وسط'), t('FWD','هجوم')];
     final rows = dp != null ? <(String, List<String>)>[
-      (t('Full match','لعب الماتش كله'),    [for (final _ in grps) sg(f('full', 2))]),
-      (t('Played part','لعب جزء من الماتش'), [for (final _ in grps) sg(f('part', 1))]),
+      (t('Full match','لعب الماتش كله'),    [for (final x in grps) sg(v('full', x, 2))]),
+      (t('Played part','لعب جزء من الماتش'), [for (final x in grps) sg(v('part', x, 1))]),
       (t('Goal','جون'),                     [for (final x in grps) sg(g('goal', x))]),
       (t('Assist','أسيست'),                 [for (final x in grps) sg(g('assist', x))]),
       (t('Clean sheet','كلين شيت'),          [for (final x in grps) sg(g('cs', x))]),
-      (t('Penalty saved','صد ضربة جزاء'),    [sg(f('pen_saved', 6)), '–', '–', '–']),
-      (t('Yellow card','كارت أصفر'),         [for (final _ in grps) sg(f('yellow', -1))]),
-      (t('Red card','كارت أحمر'),            [for (final _ in grps) sg(f('red', -3))]),
-      (t('Own goal','جون في نفسه'),          [for (final _ in grps) sg(f('own_goal', -2))]),
-      (t('Penalty missed','ضيّع ضربة جزاء'), [for (final _ in grps) sg(f('pen_miss', -5))]),
+      (t('Penalty saved','صد ضربة جزاء'),    [for (final x in grps) x == 'GK' ? sg(v('pen_saved', x, 6)) : '–']),
+      (t('Yellow card','كارت أصفر'),         [for (final x in grps) sg(v('yellow', x, -1))]),
+      (t('Red card','كارت أحمر'),            [for (final x in grps) sg(v('red', x, -3))]),
+      (t('Own goal','جون في نفسه'),          [for (final x in grps) sg(v('own_goal', x, -2))]),
+      (t('Penalty missed','ضيّع ضربة جزاء'), [for (final x in grps) sg(v('pen_miss', x, -5))]),
     ] : <(String, List<String>)>[
       (t('Goal','جول'),                    ['+10', '+6', '+5', '+4']),
       (t('Assist','أسيست'),                ['+8',  '+3', '+3', '+3']),
