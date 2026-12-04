@@ -132,8 +132,17 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
   void initState() {
     super.initState();
     final secs = (widget.ad.durationS ?? 3).clamp(2, 15).toInt();
+    // 3 أوضاع من الداشبورد: auto = بيتقفل لوحده · x = بيفضل لحد ✕ · x_after = ✕ بعد المدة وبيفضل
+    final mode = widget.ad.closeMode ?? 'auto';
     _p = AnimationController(vsync: this, duration: Duration(seconds: secs))
-      ..addStatusListener((s) { if (s == AnimationStatus.completed) _close(); })
+      ..addStatusListener((s) {
+        if (s != AnimationStatus.completed) return;
+        if (mode == 'auto') {
+          _close();
+        } else if (!_canClose && mounted) {
+          setState(() => _canClose = true);
+        }
+      })
       // المشاهدة بتتحسب بس بعد ثانية فعلية والإعلان ظاهر (مش وهو مستخبي تحت نافذة)
       ..addListener(() {
         if (!_counted && _p.value * secs >= 1) { _counted = true; Ads.impression(widget.ad); }
@@ -143,7 +152,9 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
     AdsRouteGuard.popups.addListener(_sync);
     WidgetsBinding.instance.addObserver(this);
     final after = (widget.ad.closeAfterS ?? 0).clamp(0, 10).toInt();
-    if (after == 0) {
+    if (mode == 'x_after') {
+      _canClose = false;   // ✕ بتظهر لما العدّاد يخلص (بيقف لو نافذة فوقه أو التطبيق في الخلفية)
+    } else if (mode == 'x' || after == 0) {
       _canClose = true;
     } else {
       _closeTimer = Timer(Duration(seconds: after), () { if (mounted) setState(() => _canClose = true); });
@@ -201,7 +212,10 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
     final size = MediaQuery.of(context).size;
     final w = math.min(size.width * 0.88, 420.0);
     final h = math.min(size.height * 0.68, 640.0);
-    return GestureDetector(
+    // زرار الرجوع بيقفل زي الـ ✕ بالظبط (مش قبل ما تظهر)
+    return PopScope(
+      canPop: _canClose || _closing,
+      child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () { if (_canClose) _close(); },   // دوسة برّه الكارت = قفل (لما الـ ✕ تبقى ظاهرة)
       child: Center(
@@ -269,6 +283,7 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
           ),
         ),
       ),
+    ),
     );
   }
 }

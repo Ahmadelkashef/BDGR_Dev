@@ -281,7 +281,8 @@ class AdMedia extends StatelessWidget {
       return Container(color: ad.bg ?? const Color(0xFF15151B),
           alignment: Alignment.center, child: AdLogo(ad, size: 44));
     }
-    if (ad.isVideo) return AdVideo(url: url, poster: ad.poster, fit: fit);
+    // لو للإعلان مدة (زي الكارت الكبير)، الفيديو بيقف عندها
+    if (ad.isVideo) return AdVideo(url: url, poster: ad.poster, fit: fit, maxSeconds: ad.durationS);
     return Image(
       image: MediaCache.image(url), fit: fit,
       errorBuilder: (_, __, ___) => Container(color: const Color(0xFF15151B)),
@@ -290,8 +291,10 @@ class AdMedia extends StatelessWidget {
 }
 
 class AdVideo extends StatefulWidget {
-  const AdVideo({super.key, required this.url, this.poster, this.fit = BoxFit.cover, this.onEnded, this.loop = true});
+  const AdVideo({super.key, required this.url, this.poster, this.fit = BoxFit.cover, this.onEnded, this.loop = true, this.maxSeconds});
   final String url;
+  /// الفيديو بيقف (pause) لما يوصل للثانية دي، حتى لو أطول
+  final int? maxSeconds;
   final String? poster;
   final BoxFit fit;
   final bool loop;
@@ -326,11 +329,25 @@ class _AdVideoState extends State<AdVideo> {
     }
   }
 
+  final Stopwatch _played = Stopwatch();
+
   void _tick() {
     final c = _c;
-    if (c == null || widget.loop || _ended) return;
+    if (c == null || _ended) return;
     final v = c.value;
-    if (v.isInitialized && v.duration > Duration.zero && v.position >= v.duration - const Duration(milliseconds: 150)) {
+    if (!v.isInitialized) return;
+    // الوقت اللي اتعرض فعلاً (مع التكرار) — يقف عند المدة
+    if (v.isPlaying && !_played.isRunning) _played.start();
+    if (!v.isPlaying && _played.isRunning) _played.stop();
+    final max = widget.maxSeconds;
+    if (max != null && max > 0 && _played.elapsed >= Duration(seconds: max)) {
+      _ended = true;
+      c.pause();
+      widget.onEnded?.call();
+      return;
+    }
+    if (widget.loop) return;
+    if (v.duration > Duration.zero && v.position >= v.duration - const Duration(milliseconds: 150)) {
       _ended = true;
       widget.onEnded?.call();
     }
