@@ -87,7 +87,7 @@ String fmtInt(int n) {
 }
 
 String _arenaShort(dynamic a) => a == 'WORLD' ? '🌍' : 'EG';
-String _arenaName(dynamic a) => a == 'WORLD' ? AppLang.t('World', 'العالم') : AppLang.t('Egypt', 'مصر');
+String _arenaName(dynamic a) => a == 'WORLD' ? AppLang.tr('profile.profile_trophies.world', 'World', 'العالم') : AppLang.tr('profile.profile_trophies.egypt', 'Egypt', 'مصر');
 
 // ── ألوان المستويات ─────────────────────────────────────────────────────────
 class _Tier {
@@ -213,20 +213,16 @@ Future<void> openProfileCardSheet(BuildContext context, {required ProfileTrophie
   final rounds = t?.rounds ?? 0;
   final rating = t?.rating;
   final hint = switch (tier) {
-    'new' => AppLang.t('Play ${3 - rounds.clamp(0, 3)} more round(s) to get your Bronze card',
-        'العب ${3 - rounds.clamp(0, 3)} جولة كمان وكارتك يبقى برونز'),
-    'bronze' => AppLang.t('Finish in the top 10% of a round → Silver', 'ادخل التوب 10% في جولة → فضة'),
-    'silver' => AppLang.t('Top 3 in a round, or win a cup or the Badger League → Gold',
-        'توب 3 في جولة، أو اكسب كاس أو دوري بادجر → دهب'),
-    _ => AppLang.t('The highest level. Keep it 🔥', 'أعلى مستوى. حافظ عليه 🔥'),
+    'new' => AppLang.tr('profile.fantasy_profile_card.play_more_round_s', 'Play {a1} more round(s) to get your Bronze card', 'العب {a1} جولة كمان وكارتك يبقى برونز', {'a1': 3 - rounds.clamp(0, 3)}),
+    'bronze' => AppLang.tr('profile.fantasy_profile_card.finish_in_the_top', 'Finish in the top 10% of a round → Silver', 'ادخل التوب 10% في جولة → فضة'),
+    'silver' => AppLang.tr('profile.fantasy_profile_card.top_3_in_a', 'Top 3 in a round, or win a cup or the Badger League → Gold', 'توب 3 في جولة، أو اكسب كاس أو دوري بادجر → دهب'),
+    _ => AppLang.tr('profile.fantasy_profile_card.the_highest_level_keep', 'The highest level. Keep it 🔥', 'أعلى مستوى. حافظ عليه 🔥'),
   };
-  final sub = rating == null ? null : AppLang.t(
-      'Badger Rating ${rating['rating']} · #${fmtInt((rating['rank'] as num).toInt())} of ${fmtInt((rating['players'] as num?)?.toInt() ?? 0)} · ${_arenaName(rating['arena'])}\nYour last 10 rounds',
-      'تصنيف بادجر ${rating['rating']} · #${fmtInt((rating['rank'] as num).toInt())} من ${fmtInt((rating['players'] as num?)?.toInt() ?? 0)} · ${_arenaName(rating['arena'])}\nآخر 10 جولات ليك');
+  final sub = rating == null ? null : AppLang.tr('profile.fantasy_profile_card.badger_rating_of_your', 'Badger Rating {a1} · #{a2} of {a3} · {a4}\nYour last 10 rounds', 'تصنيف بادجر {a1} · #{a2} من {a3} · {a4}\nآخر 10 جولات ليك', {'a1': rating['rating'], 'a2': fmtInt((rating['rank'] as num).toInt()), 'a3': fmtInt((rating['players'] as num?)?.toInt() ?? 0), 'a4': _arenaName(rating['arena'])});
   return _openCardSheet(context,
       face: (w) => FantasyProfileCard(width: w, tier: tier, rating: rating, photo: photo, name: name),
-      title: AppLang.t('${tt.en} card', 'كارت ${tt.ar}'), titleColor: tt.text, hint: hint, sub: sub,
-      shareText: AppLang.t('My BDGR Fantasy card 🦡 ${Brand.shareLinkBase}', 'كارتي في فانتازي BDGR 🦡 ${Brand.shareLinkBase}'),
+      title: AppLang.tr('profile.fantasy_profile_card.card', '{en} card', 'كارت {ar}', {'en': tt.en, 'ar': tt.ar}), titleColor: tt.text, hint: hint, sub: sub,
+      shareText: AppLang.tr('profile.fantasy_profile_card.my_bdgr_fantasy_card', 'My BDGR Fantasy card 🦡 {share_link_base}', 'كارتي في فانتازي BDGR 🦡 {share_link_base}', {'share_link_base': Brand.shareLinkBase}),
       onChangePhoto: onChangePhoto, picked: picked, onPick: onPick);
 }
 
@@ -327,8 +323,8 @@ class _CardSheetState extends State<_CardSheet> {
               icon: Icon(_picked ? Icons.check_circle : Icons.push_pin_outlined, size: 18,
                   color: _picked ? const Color(0xFF5FE08A) : Colors.white),
               label: Text(_picked
-                  ? AppLang.t('Shown first on your profile', 'ده اللي بيظهر الأول على بروفايلك')
-                  : AppLang.t('Show this card first on my profile', 'خلّي الكارت ده يظهر الأول'),
+                  ? AppLang.tr('profile.card_sheet.shown_first_on_your', 'Shown first on your profile', 'ده اللي بيظهر الأول على بروفايلك')
+                  : AppLang.tr('profile.card_sheet.show_this_card_first', 'Show this card first on my profile', 'خلّي الكارت ده يظهر الأول'),
                   style: TextStyle(color: _picked ? const Color(0xFF5FE08A) : Colors.white)),
               style: OutlinedButton.styleFrom(side: BorderSide(color: _picked ? const Color(0x665FE08A) : Colors.white24),
                   padding: const EdgeInsets.symmetric(vertical: 12),
@@ -343,14 +339,14 @@ class _CardSheetState extends State<_CardSheet> {
                 style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white24),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                child: Text(AppLang.t('Change photo', 'غيّر الصورة')),
+                child: Text(AppLang.tr('profile.card_sheet.change_photo', 'Change photo', 'غيّر الصورة')),
               )),
               const SizedBox(width: 10),
             ],
             Expanded(child: FilledButton.icon(
               onPressed: _sharing ? null : _share,
               icon: const Icon(Icons.ios_share, size: 18),
-              label: Text(AppLang.t('Share', 'شير')),
+              label: Text(AppLang.tr('profile.card_sheet.share', 'Share', 'شير')),
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF0000), foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
@@ -392,7 +388,7 @@ class _TrophiesTabState extends State<TrophiesTab> {
           _empty()
         else ...[
           if (titles.isNotEmpty) ...[
-            _head('🏆', AppLang.t('Titles', 'ألقاب'), titles.length, const Color(0xFFF2C75C)),
+            _head('🏆', AppLang.tr('profile.trophies_tab.titles', 'Titles', 'ألقاب'), titles.length, const Color(0xFFF2C75C)),
             const SizedBox(height: 10),
             GridView.count(
               crossAxisCount: 3, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
@@ -402,7 +398,7 @@ class _TrophiesTabState extends State<TrophiesTab> {
             const SizedBox(height: 18),
           ],
           if (badges.isNotEmpty) ...[
-            _head('🎖️', AppLang.t('Badges', 'أوسمة'),
+            _head('🎖️', AppLang.tr('profile.trophies_tab.badges', 'Badges', 'أوسمة'),
                 badges.fold<int>(0, (a, b) => a + ((b['count'] as num?)?.toInt() ?? 1)), Colors.white),
             const SizedBox(height: 10),
             Wrap(spacing: 10, runSpacing: 10, children: [for (final b in badges) _badgeTile(b)]),
@@ -414,10 +410,10 @@ class _TrophiesTabState extends State<TrophiesTab> {
 
   Widget _filterMenu() {
     String label(String k) => switch (k) {
-      'fantasy' => AppLang.t('Fantasy', 'الفانتازي'),
-      'tournaments' => AppLang.t('Tournaments · soon', 'البطولات · قريب'),
-      'challenges' => AppLang.t('Challenges · soon', 'التشالنجات · قريب'),
-      _ => AppLang.t('All', 'الكل'),
+      'fantasy' => AppLang.tr('profile.trophies_tab.fantasy', 'Fantasy', 'الفانتازي'),
+      'tournaments' => AppLang.tr('profile.trophies_tab.tournaments_soon', 'Tournaments · soon', 'البطولات · قريب'),
+      'challenges' => AppLang.tr('profile.trophies_tab.challenges_soon', 'Challenges · soon', 'التشالنجات · قريب'),
+      _ => AppLang.tr('profile.trophies_tab.all', 'All', 'الكل'),
     };
     return PopupMenuButton<String>(
       color: const Color(0xFF1A1A1F),
@@ -455,13 +451,13 @@ class _TrophiesTabState extends State<TrophiesTab> {
       const Opacity(opacity: 0.35, child: Text('🏆', style: TextStyle(fontSize: 28))),
       const SizedBox(width: 12),
       Expanded(child: Text(
-        widget.isOwner ? AppLang.t('Your first trophy is waiting', 'أول كاس مستنيك')
-                       : AppLang.t('No trophies yet', 'لسه مفيش إنجازات'),
+        widget.isOwner ? AppLang.tr('profile.trophies_tab.your_first_trophy_is', 'Your first trophy is waiting', 'أول كاس مستنيك')
+                       : AppLang.tr('profile.trophies_tab.no_trophies_yet', 'No trophies yet', 'لسه مفيش إنجازات'),
         style: const TextStyle(color: Colors.white70, fontSize: 13.5, fontWeight: FontWeight.w600))),
       if (widget.isOwner && widget.onPlay != null)
         TextButton(onPressed: widget.onPlay,
           style: TextButton.styleFrom(foregroundColor: const Color(0xFFFF4D4D)),
-          child: Text(AppLang.t('Play ›', 'العب ›'), style: const TextStyle(fontWeight: FontWeight.w800))),
+          child: Text(AppLang.tr('profile.trophies_tab.play', 'Play ›', 'العب ›'), style: const TextStyle(fontWeight: FontWeight.w800))),
     ]),
   );
 
@@ -471,11 +467,11 @@ class _TrophiesTabState extends State<TrophiesTab> {
   Widget _titleTile(BuildContext context, Map<String, dynamic> x) {
     final kind = x['kind'];
     final (String icon, String title, String sub) = switch (kind) {
-      'app1' => ('🥇', AppLang.t('#1 on BDGR', 'الأول على BDGR'), '${_round(x)} · ${_arenaName(x['arena'])}'),
-      'gov1' => ('📍', AppLang.t('#1 in ${x['gov'] ?? ''}', 'الأول في ${x['gov'] ?? ''}'), '${_round(x)} · ${_arenaName(x['arena'])}'),
-      'league1' => ('🏅', AppLang.t('#1 in ${x['league'] ?? 'league'}', 'الأول في ${x['league'] ?? 'الليج'}'), '${_round(x)} · ${_arenaName(x['arena'])}'),
-      'cup' => ('🏆', AppLang.t('${x['name_en'] ?? 'Badger Cup'}', '${x['name_ar'] ?? 'كاس بادجر'}'), AppLang.t('Champion', 'البطل')),
-      'bl' => ('🛡️', AppLang.t('Badger League', 'دوري بادجر'), '${x['icon'] ?? ''} ${x['name'] ?? ''} · ${x['month'] ?? ''}'),
+      'app1' => ('🥇', AppLang.tr('profile.trophies_tab.1_on_bdgr', '#1 on BDGR', 'الأول على BDGR'), '${_round(x)} · ${_arenaName(x['arena'])}'),
+      'gov1' => ('📍', AppLang.tr('profile.trophies_tab.1_in', '#1 in {a1}', 'الأول في {a1}', {'a1': x['gov'] ?? ''}), '${_round(x)} · ${_arenaName(x['arena'])}'),
+      'league1' => ('🏅', AppLang.tr('profile.trophies_tab.1_in_2', '#1 in {a1}', 'الأول في {a2}', {'a1': x['league'] ?? 'league', 'a2': x['league'] ?? 'الليج'}), '${_round(x)} · ${_arenaName(x['arena'])}'),
+      'cup' => ('🏆', AppLang.t('${x['name_en'] ?? 'Badger Cup'}', '${x['name_ar'] ?? 'كاس بادجر'}'), AppLang.tr('profile.trophies_tab.champion', 'Champion', 'البطل')),
+      'bl' => ('🛡️', AppLang.tr('profile.trophies_tab.badger_league', 'Badger League', 'دوري بادجر'), '${x['icon'] ?? ''} ${x['name'] ?? ''} · ${x['month'] ?? ''}'),
       _ => ('🏆', '', ''),
     };
     return Container(
@@ -501,10 +497,10 @@ class _TrophiesTabState extends State<TrophiesTab> {
   Widget _badgeTile(Map<String, dynamic> b) {
     final n = (b['count'] as num?)?.toInt() ?? 1;
     final (String icon, String label) = switch (b['kind']) {
-      'rank2' => ('🥈', AppLang.t('#2 in a round', 'التاني في جولة')),
-      'rank3' => ('🥉', AppLang.t('#3 in a round', 'التالت في جولة')),
-      'top10' => ('⭐', AppLang.t('Top 10%', 'توب 10%')),
-      'played' => ('🎯', AppLang.t('${b['n']} rounds', '${b['n']} جولة')),
+      'rank2' => ('🥈', AppLang.tr('profile.trophies_tab.2_in_a_round', '#2 in a round', 'التاني في جولة')),
+      'rank3' => ('🥉', AppLang.tr('profile.trophies_tab.3_in_a_round', '#3 in a round', 'التالت في جولة')),
+      'top10' => ('⭐', AppLang.tr('profile.trophies_tab.top_10', 'Top 10%', 'توب 10%')),
+      'played' => ('🎯', AppLang.tr('profile.trophies_tab.rounds', '{a1} rounds', '{a1} جولة', {'a1': b['n']})),
       _ => ('🎖️', ''),
     };
     return Container(
@@ -567,13 +563,13 @@ class FantasyProfileTab extends StatelessWidget {
               border: Border.all(color: Colors.white10)),
           child: Row(children: [
             Expanded(child: _num(rating != null ? '#${fmtInt((rating['rank'] as num).toInt())}' : '—',
-                AppLang.t('Badger Rating', 'تصنيف بادجر') + (rating != null && arena == null ? ' · ${_arenaShort(rating['arena'])}' : ''))),
-            Expanded(child: _num(rating != null ? '${rating['rating']}' : '—', AppLang.t('Rating pts', 'نقط التصنيف'))),
-            Expanded(child: _num('$rounds', AppLang.t('Rounds', 'جولات'))),
+                AppLang.tr('profile.fantasy_profile_tab.badger_rating', 'Badger Rating', 'تصنيف بادجر') + (rating != null && arena == null ? ' · ${_arenaShort(rating['arena'])}' : ''))),
+            Expanded(child: _num(rating != null ? '${rating['rating']}' : '—', AppLang.tr('profile.fantasy_profile_tab.rating_pts', 'Rating pts', 'نقط التصنيف'))),
+            Expanded(child: _num('$rounds', AppLang.tr('profile.fantasy_profile_tab.rounds', 'Rounds', 'جولات'))),
           ]),
         ),
         const SizedBox(height: 6),
-        Text(AppLang.t('Rating = your places in the last 10 rounds + titles', 'التصنيف = مراكزك في آخر 10 جولات + الألقاب'),
+        Text(AppLang.tr('profile.fantasy_profile_tab.rating_your_places_in', 'Rating = your places in the last 10 rounds + titles', 'التصنيف = مراكزك في آخر 10 جولات + الألقاب'),
             style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
         const SizedBox(height: 16),
         ],
@@ -583,12 +579,12 @@ class FantasyProfileTab extends StatelessWidget {
             decoration: BoxDecoration(color: const Color(0xFF141111), borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white10)),
             child: Row(children: [
-              Expanded(child: Text(isOwner ? AppLang.t('No finished rounds yet', 'لسه مفيش جولات خلصت')
-                                           : AppLang.t('No rounds yet', 'لسه ما لعبش جولات'),
+              Expanded(child: Text(isOwner ? AppLang.tr('profile.fantasy_profile_tab.no_finished_rounds_yet', 'No finished rounds yet', 'لسه مفيش جولات خلصت')
+                                           : AppLang.tr('profile.fantasy_profile_tab.no_rounds_yet', 'No rounds yet', 'لسه ما لعبش جولات'),
                   style: const TextStyle(color: Colors.white70, fontSize: 13.5))),
               if (isOwner && onPlay != null)
                 TextButton(onPressed: onPlay, style: TextButton.styleFrom(foregroundColor: const Color(0xFFFF4D4D)),
-                    child: Text(AppLang.t('Play ›', 'العب ›'), style: const TextStyle(fontWeight: FontWeight.w800))),
+                    child: Text(AppLang.tr('profile.fantasy_profile_tab.play', 'Play ›', 'العب ›'), style: const TextStyle(fontWeight: FontWeight.w800))),
             ]),
           )
         else
@@ -621,8 +617,8 @@ class FantasyProfileTab extends StatelessWidget {
         child: Column(children: [
           Text(world ? '🌍' : '🇪🇬', style: const TextStyle(fontSize: 30)),
           const SizedBox(height: 10),
-          Text(isOwner ? AppLang.t("You haven't played $an yet", 'لسه ما لعبتش $an')
-                       : AppLang.t("Hasn't played $an yet", 'لسه ما لعبش $an'),
+          Text(isOwner ? AppLang.tr('profile.fantasy_profile_tab.you_haven_t_played', 'You haven\'t played {an} yet', 'لسه ما لعبتش {an}', {'an': an})
+                       : AppLang.tr('profile.fantasy_profile_tab.hasn_t_played_yet', 'Hasn\'t played {an} yet', 'لسه ما لعبش {an}', {'an': an}),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w700)),
           if (isOwner && onPlay != null) ...[
@@ -632,7 +628,7 @@ class FantasyProfileTab extends StatelessWidget {
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFF0000), foregroundColor: Colors.white,
                   elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10)),
-              child: Text(AppLang.t('Play $an ›', 'العب $an ›'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              child: Text(AppLang.tr('profile.fantasy_profile_tab.play_2', 'Play {an} ›', 'العب {an} ›', {'an': an}), style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
           ],
         ]),
@@ -658,9 +654,9 @@ class FantasyProfileTab extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(child: Text(AppLang.t('${r['name_en'] ?? ''}', '${r['name_ar'] ?? ''}'),
             style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600))),
-        Text(AppLang.t('$ptsTxt pts', '$ptsTxt نقطة'), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+        Text(AppLang.tr('profile.fantasy_profile_tab.pts', '{pts_txt} pts', '{pts_txt} نقطة', {'pts_txt': ptsTxt}), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
         const SizedBox(width: 12),
-        Text(AppLang.t('#${fmtInt(rank)} of ${fmtInt(n)}', '#${fmtInt(rank)} من ${fmtInt(n)}'),
+        Text(AppLang.tr('profile.fantasy_profile_tab.of', '#{a1} of {a2}', '#{a1} من {a2}', {'a1': fmtInt(rank), 'a2': fmtInt(n)}),
             style: const TextStyle(color: Colors.white54, fontSize: 12)),
         if (tap) const Icon(Icons.chevron_right, color: Colors.white38, size: 18),
       ]),
@@ -776,10 +772,10 @@ const _monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ما
 
 String _posCode(String? p) => switch (p) { 'gk' => 'GK', 'def' => 'DEF', 'mid' => 'MID', 'att' => 'ATT', _ => '' };
 String _posName(String? p) => switch (p) {
-      'gk' => AppLang.t('Goalkeeper', 'حارس'),
-      'def' => AppLang.t('Defender', 'مدافع'),
-      'mid' => AppLang.t('Midfielder', 'وسط'),
-      'att' => AppLang.t('Attacker', 'مهاجم'),
+      'gk' => AppLang.tr('profile.profile_cards_data.goalkeeper', 'Goalkeeper', 'حارس'),
+      'def' => AppLang.tr('profile.profile_cards_data.defender', 'Defender', 'مدافع'),
+      'mid' => AppLang.tr('profile.profile_cards_data.midfielder', 'Midfielder', 'وسط'),
+      'att' => AppLang.tr('profile.profile_cards_data.attacker', 'Attacker', 'مهاجم'),
       _ => '',
     };
 
@@ -1008,12 +1004,10 @@ extension ProfileRatingsData on ProfileTrophies {
 String _fantasyHint(ProfileTrophies t) {
   final rounds = t.rounds;
   return switch (t.tier) {
-    'new' => AppLang.t('Play ${3 - rounds.clamp(0, 3)} more round(s) to get your Bronze card',
-        'العب ${3 - rounds.clamp(0, 3)} جولة كمان وكارتك يبقى برونز'),
-    'bronze' => AppLang.t('Finish in the top 10% of a round → Silver', 'ادخل التوب 10% في جولة → فضة'),
-    'silver' => AppLang.t('Top 3 in a round, or win a cup or the Badger League → Gold',
-        'توب 3 في جولة، أو اكسب كاس أو دوري بادجر → دهب'),
-    _ => AppLang.t('The highest level. Keep it 🔥', 'أعلى مستوى. حافظ عليه 🔥'),
+    'new' => AppLang.tr('profile.profile_ratings_data.play_more_round_s', 'Play {a1} more round(s) to get your Bronze card', 'العب {a1} جولة كمان وكارتك يبقى برونز', {'a1': 3 - rounds.clamp(0, 3)}),
+    'bronze' => AppLang.tr('profile.profile_ratings_data.finish_in_the_top', 'Finish in the top 10% of a round → Silver', 'ادخل التوب 10% في جولة → فضة'),
+    'silver' => AppLang.tr('profile.profile_ratings_data.top_3_in_a', 'Top 3 in a round, or win a cup or the Badger League → Gold', 'توب 3 في جولة، أو اكسب كاس أو دوري بادجر → دهب'),
+    _ => AppLang.tr('profile.profile_ratings_data.the_highest_level_keep', 'The highest level. Keep it 🔥', 'أعلى مستوى. حافظ عليه 🔥'),
   };
 }
 
@@ -1158,7 +1152,7 @@ class _ProfileCardCarouselState extends State<ProfileCardCarousel> {
     return f;
   }
 
-  String get _share => AppLang.t('My BDGR card 🦡 ${Brand.shareLinkBase}', 'كارتي في BDGR 🦡 ${Brand.shareLinkBase}');
+  String get _share => AppLang.tr('profile.profile_card_carousel.my_bdgr_card', 'My BDGR card 🦡 {share_link_base}', 'كارتي في BDGR 🦡 {share_link_base}', {'share_link_base': Brand.shareLinkBase});
 
   void _sheet(Widget Function(double w) face, String title, Color c, String hint, {String? sub, bool photo = false}) {
     _openCardSheet(context, face: face, title: title, titleColor: c, hint: hint, sub: sub, shareText: _share,
@@ -1174,10 +1168,10 @@ class _ProfileCardCarouselState extends State<ProfileCardCarousel> {
       // ── المسابقات: الرانك العام جنب BADGER، وبعده كل رياضة (المفضلة الأقرب)
       final sports = ProfileUi.competitions ? t.cardSports : const <Map<String, dynamic>>[];
       if (sports.isNotEmpty) {
-        left.add(_CardItem(AppLang.t('Competitions', 'المسابقات'), (w) => competitionsProfileCard(w, t), () => _sheet(
-            (w) => competitionsProfileCard(w, t, name: name), AppLang.t('Competitions', 'المسابقات'), _sportText,
-            AppLang.t('Your overall rank across all your sports', 'رانكك العام في كل رياضاتك'),
-            sub: AppLang.t('Starts with the first tournament (soon)', 'هيبدأ مع أول بطولة (قريب)'))));
+        left.add(_CardItem(AppLang.tr('profile.profile_card_carousel.competitions', 'Competitions', 'المسابقات'), (w) => competitionsProfileCard(w, t), () => _sheet(
+            (w) => competitionsProfileCard(w, t, name: name), AppLang.tr('profile.profile_card_carousel.competitions', 'Competitions', 'المسابقات'), _sportText,
+            AppLang.tr('profile.profile_card_carousel.your_overall_rank_across', 'Your overall rank across all your sports', 'رانكك العام في كل رياضاتك'),
+            sub: AppLang.tr('profile.profile_card_carousel.starts_with_the_first', 'Starts with the first tournament (soon)', 'هيبدأ مع أول بطولة (قريب)'))));
         for (final s in sports) {
           final id = s['id']?.toString() ?? '';
           final sp = _sportOf(id);
@@ -1191,9 +1185,8 @@ class _ProfileCardCarouselState extends State<ProfileCardCarousel> {
           final title = '${sp?.name(AppLang.isArabic) ?? id}${s['fav'] == true ? ' ⭐' : ''}';
           left.add(_CardItem(sp?.name(AppLang.isArabic) ?? id, (w) => sportProfileCard(w, s), () => _sheet(
               (w) => sportProfileCard(w, s, name: name), title, _sportText,
-              hint.isEmpty ? AppLang.t('Registered for this sport', 'مسجّل في الرياضة دي') : hint,
-              sub: AppLang.t('Matches and stats appear after your first tournament (soon)',
-                  'الماتشات والإحصائيات هتظهر بعد أول بطولة (قريب)'))));
+              hint.isEmpty ? AppLang.tr('profile.profile_card_carousel.registered_for_this_sport', 'Registered for this sport', 'مسجّل في الرياضة دي') : hint,
+              sub: AppLang.tr('profile.profile_card_carousel.matches_and_stats_appear', 'Matches and stats appear after your first tournament (soon)', 'الماتشات والإحصائيات هتظهر بعد أول بطولة (قريب)'))));
         }
       }
       // ── launch (owner 27 Nov): Egypt on the left, World on the right, always (not played = "—")
@@ -1207,13 +1200,11 @@ class _ProfileCardCarouselState extends State<ProfileCardCarousel> {
               ? () => _openSpotlight(context, t: t, arena: arena, a: a, isOwner: widget.isOwner, onRound: widget.onRound,
                   fromLeft: arena == 'LOCAL')
               : () => _sheet(
-              (w) => fantasyArenaCard(w, t, a, name: name), AppLang.t('Fantasy · $an', 'الفانتازي · $an'), tt.text,
+              (w) => fantasyArenaCard(w, t, a, name: name), AppLang.tr('profile.profile_card_carousel.fantasy', 'Fantasy · {an}', 'الفانتازي · {an}', {'an': an}), tt.text,
               played
-                  ? AppLang.t('#${fmtInt((a['rank'] as num?)?.toInt() ?? 0)} of ${fmtInt((a['players'] as num?)?.toInt() ?? 0)} · ${a['rounds'] ?? 0} rounds',
-                      '#${fmtInt((a['rank'] as num?)?.toInt() ?? 0)} من ${fmtInt((a['players'] as num?)?.toInt() ?? 0)} · ${a['rounds'] ?? 0} جولة')
-                  : AppLang.t('No $an rounds yet', 'لسه ما لعبش $an'),
-              sub: played ? AppLang.t('Badger Rating ${a['rating'] ?? 0} = your last 10 rounds',
-                  'تصنيف بادجر ${a['rating'] ?? 0} = آخر 10 جولات ليك') : null)));
+                  ? AppLang.tr('profile.profile_card_carousel.of_rounds', '#{a1} of {a2} · {a3} rounds', '#{a1} من {a2} · {a3} جولة', {'a1': fmtInt((a['rank'] as num?)?.toInt() ?? 0), 'a2': fmtInt((a['players'] as num?)?.toInt() ?? 0), 'a3': a['rounds'] ?? 0})
+                  : AppLang.tr('profile.profile_card_carousel.no_rounds_yet', 'No {an} rounds yet', 'لسه ما لعبش {an}', {'an': an}),
+              sub: played ? AppLang.tr('profile.profile_card_carousel.badger_rating_your_last', 'Badger Rating {a1} = your last 10 rounds', 'تصنيف بادجر {a1} = آخر 10 جولات ليك', {'a1': a['rating'] ?? 0}) : null)));
         }
       } else
       // ── الفانتازي: الرانك العام جنب BADGER، وبعده كل أرينا
@@ -1221,20 +1212,16 @@ class _ProfileCardCarouselState extends State<ProfileCardCarousel> {
         final tt = _tierOf(t.tier);
         final r = t.rating;
         // competitions hidden → Fantasy sits on the left so BADGER keeps cards on both sides
-        (ProfileUi.competitions ? right : left).add(_CardItem(AppLang.t('Fantasy', 'الفانتازي'), (w) => fantasyOverallCard(w, t), () => _sheet(
-            (w) => fantasyOverallCard(w, t, name: name), AppLang.t('${tt.en} card', 'كارت ${tt.ar}'), tt.text,
+        (ProfileUi.competitions ? right : left).add(_CardItem(AppLang.tr('profile.profile_card_carousel.fantasy_2', 'Fantasy', 'الفانتازي'), (w) => fantasyOverallCard(w, t), () => _sheet(
+            (w) => fantasyOverallCard(w, t, name: name), AppLang.tr('profile.profile_card_carousel.card', '{en} card', 'كارت {ar}', {'en': tt.en, 'ar': tt.ar}), tt.text,
             _fantasyHint(t),
-            sub: r == null ? null : AppLang.t(
-                'Badger Rating ${r['rating']} · #${fmtInt((r['rank'] as num).toInt())} of ${fmtInt((r['players'] as num?)?.toInt() ?? 0)} · ${_arenaName(r['arena'])}\nYour last 10 rounds',
-                'تصنيف بادجر ${r['rating']} · #${fmtInt((r['rank'] as num).toInt())} من ${fmtInt((r['players'] as num?)?.toInt() ?? 0)} · ${_arenaName(r['arena'])}\nآخر 10 جولات ليك'))));
+            sub: r == null ? null : AppLang.tr('profile.profile_card_carousel.badger_rating_of_your', 'Badger Rating {a1} · #{a2} of {a3} · {a4}\nYour last 10 rounds', 'تصنيف بادجر {a1} · #{a2} من {a3} · {a4}\nآخر 10 جولات ليك', {'a1': r['rating'], 'a2': fmtInt((r['rank'] as num).toInt()), 'a3': fmtInt((r['players'] as num?)?.toInt() ?? 0), 'a4': _arenaName(r['arena'])}))));
         for (final a in t.arenaRatings) {
           final an = _arenaName(a['arena']);
           right.add(_CardItem(an, (w) => fantasyArenaCard(w, t, a), () => _sheet(
-              (w) => fantasyArenaCard(w, t, a, name: name), AppLang.t('Fantasy · $an', 'الفانتازي · $an'), tt.text,
-              AppLang.t('#${fmtInt((a['rank'] as num?)?.toInt() ?? 0)} of ${fmtInt((a['players'] as num?)?.toInt() ?? 0)} · ${a['rounds'] ?? 0} rounds',
-                  '#${fmtInt((a['rank'] as num?)?.toInt() ?? 0)} من ${fmtInt((a['players'] as num?)?.toInt() ?? 0)} · ${a['rounds'] ?? 0} جولة'),
-              sub: AppLang.t('Badger Rating ${a['rating'] ?? 0} = your last 10 rounds',
-                  'تصنيف بادجر ${a['rating'] ?? 0} = آخر 10 جولات ليك'))));
+              (w) => fantasyArenaCard(w, t, a, name: name), AppLang.tr('profile.profile_card_carousel.fantasy', 'Fantasy · {an}', 'الفانتازي · {an}', {'an': an}), tt.text,
+              AppLang.tr('profile.profile_card_carousel.of_rounds', '#{a1} of {a2} · {a3} rounds', '#{a1} من {a2} · {a3} جولة', {'a1': fmtInt((a['rank'] as num?)?.toInt() ?? 0), 'a2': fmtInt((a['players'] as num?)?.toInt() ?? 0), 'a3': a['rounds'] ?? 0}),
+              sub: AppLang.tr('profile.profile_card_carousel.badger_rating_your_last', 'Badger Rating {a1} = your last 10 rounds', 'تصنيف بادجر {a1} = آخر 10 جولات ليك', {'a1': a['rating'] ?? 0}))));
         }
       }
     }
@@ -1245,8 +1232,8 @@ class _ProfileCardCarouselState extends State<ProfileCardCarousel> {
     final lf = ProfileUi.levelLooks ? look.frame : null;
     final badger = _CardItem('BADGER', (w) => badgerProfileCard(w, t, photo: widget.photo, frame: lf), () => _sheet(
         (w) => badgerProfileCard(w, t, photo: widget.photo, name: name, frame: lf), 'BADGER', _idText,
-        since == null ? AppLang.t('BDGR member', 'عضو في BDGR')
-            : AppLang.t('Member since ${_months[since.month - 1]} ${since.year}', 'معانا من ${_monthsAr[since.month - 1]} ${since.year}'),
+        since == null ? AppLang.tr('profile.profile_card_carousel.bdgr_member', 'BDGR member', 'عضو في BDGR')
+            : AppLang.tr('profile.profile_card_carousel.member_since', 'Member since {a1} {year}', 'معانا من {a3} {year}', {'a1': _months[since.month - 1], 'year': since.year, 'a3': _monthsAr[since.month - 1]}),
         sub: sportNames.isEmpty ? null : sportNames, photo: true));
     if (ProfileUi.levelLooks) {
       badger.shine = look.shine;
@@ -1352,7 +1339,7 @@ class ProfileSoonTab extends StatelessWidget {
                   Row(children: [
                     Flexible(child: Text(
                         '${_sportOf(s['id']?.toString() ?? '')?.name(AppLang.isArabic) ?? ''} · '
-                        '${AppLang.t('${s['teams']} team(s)', '${s['teams']} فرق')}',
+                        '${AppLang.tr('profile.profile_soon_tab.team_s', '{a1} team(s)', '{a1} فرق', {'a1': s['teams']})}',
                         style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800))),
                     const SizedBox(width: 6),
                     Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1361,7 +1348,7 @@ class ProfileSoonTab extends StatelessWidget {
                   ]),
                   if (s['captain'] == true)
                     Padding(padding: const EdgeInsets.only(top: 3),
-                        child: Text(AppLang.t('Captain', 'كابتن'), style: const TextStyle(color: Colors.white54, fontSize: 12))),
+                        child: Text(AppLang.tr('profile.profile_soon_tab.captain', 'Captain', 'كابتن'), style: const TextStyle(color: Colors.white54, fontSize: 12))),
                 ])),
               ]),
             ),
@@ -1375,14 +1362,12 @@ class ProfileSoonTab extends StatelessWidget {
             const SizedBox(height: 8),
             Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(color: const Color(0xFF2A2A30), borderRadius: BorderRadius.circular(8)),
-                child: Text(AppLang.t('SOON', 'قريب'),
+                child: Text(AppLang.tr('profile.profile_soon_tab.soon', 'SOON', 'قريب'),
                     style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.w800))),
             const SizedBox(height: 10),
             Text(career
-                ? AppLang.t('Your career: teams, academies, clubs and tournaments, verified by the organizers.',
-                    'مشوارك: الفرق والأكاديميات والأندية والبطولات، ومتأكّد منها من المنظمين.')
-                : AppLang.t('Matches, goals, assists and more for every season and competition.',
-                    'الماتشات والأهداف والأسيستات وغيرها لكل موسم وكل بطولة.'),
+                ? AppLang.tr('profile.profile_soon_tab.your_career_teams_academies', 'Your career: teams, academies, clubs and tournaments, verified by the organizers.', 'مشوارك: الفرق والأكاديميات والأندية والبطولات، ومتأكّد منها من المنظمين.')
+                : AppLang.tr('profile.profile_soon_tab.matches_goals_assists_and', 'Matches, goals, assists and more for every season and competition.', 'الماتشات والأهداف والأسيستات وغيرها لكل موسم وكل بطولة.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white54, fontSize: 13, height: 1.45)),
           ]),
@@ -1483,7 +1468,7 @@ class _TierUpViewState extends State<_TierUpView> with SingleTickerProviderState
           animation: _c,
           builder: (_, child) => Opacity(opacity: calm ? 1 : ((_c.value - 0.6) / 0.3).clamp(0.0, 1.0).toDouble(), child: child),
           child: Column(children: [
-            Text(AppLang.t('Your card is now ${tt.en}!', 'كارتك بقى ${tt.ar}!'),
+            Text(AppLang.tr('profile.tier_up_view.your_card_is_now', 'Your card is now {en}!', 'كارتك بقى {ar}!', {'en': tt.en, 'ar': tt.ar}),
                 style: TextStyle(color: tt.text, fontSize: 22, fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
             Text(_fantasyHint(widget.now), textAlign: TextAlign.center,
@@ -1494,7 +1479,7 @@ class _TierUpViewState extends State<_TierUpView> with SingleTickerProviderState
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF0000), foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 13),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: Text(AppLang.t('Nice!', 'حلو!'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              child: Text(AppLang.tr('profile.tier_up_view.nice', 'Nice!', 'حلو!'), style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
           ]),
         ),
@@ -1574,7 +1559,7 @@ class _ArenaSpotlight extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Center(child: fantasyArenaCard(cw, t, a)),
               const SizedBox(height: 10),
-              Text(AppLang.t('Fantasy · $an', 'الفانتازي · $an'), textAlign: TextAlign.center,
+              Text(AppLang.tr('profile.arena_spotlight.fantasy', 'Fantasy · {an}', 'الفانتازي · {an}', {'an': an}), textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
               const SizedBox(height: 14),
               if (!played)
@@ -1582,8 +1567,8 @@ class _ArenaSpotlight extends StatelessWidget {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(color: const Color(0xFF16171B), borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: Colors.white12)),
-                  child: Text(isOwner ? AppLang.t("You haven't played $an yet", 'لسه ما لعبتش $an')
-                                      : AppLang.t("Hasn't played $an yet", 'لسه ما لعبش $an'),
+                  child: Text(isOwner ? AppLang.tr('profile.arena_spotlight.you_haven_t_played', 'You haven\'t played {an} yet', 'لسه ما لعبتش {an}', {'an': an})
+                                      : AppLang.tr('profile.arena_spotlight.hasn_t_played_yet', 'Hasn\'t played {an} yet', 'لسه ما لعبش {an}', {'an': an}),
                       textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 14)),
                 )
               else ...[
@@ -1596,23 +1581,23 @@ class _ArenaSpotlight extends StatelessWidget {
                   child: Row(children: [
                     if (ProfileUi.ratingRank)
                       stat(a['rank'] == null ? '—' : '#${fmtInt(ri(a['rank']))}',
-                          AppLang.t('Rank of ${fmtInt(ri(a['players']))}', 'الترتيب من ${fmtInt(ri(a['players']))}')),
-                    stat(bestRank == null ? '—' : '#${fmtInt(bestRank)}', AppLang.t('Best round', 'أحسن جولة')),
-                    stat(pts(bestPts), AppLang.t('Best points', 'أعلى نقط')),
-                    stat('${rows.length}', AppLang.t('Rounds', 'جولات')),
+                          AppLang.tr('profile.arena_spotlight.rank_of', 'Rank of {a1}', 'الترتيب من {a1}', {'a1': fmtInt(ri(a['players']))})),
+                    stat(bestRank == null ? '—' : '#${fmtInt(bestRank)}', AppLang.tr('profile.arena_spotlight.best_round', 'Best round', 'أحسن جولة')),
+                    stat(pts(bestPts), AppLang.tr('profile.arena_spotlight.best_points', 'Best points', 'أعلى نقط')),
+                    stat('${rows.length}', AppLang.tr('profile.arena_spotlight.rounds', 'Rounds', 'جولات')),
                   ]),
                 ),
                 if (podium + top10 > 0) ...[
                   const SizedBox(height: 10),
                   Row(children: [
-                    if (podium > 0) Expanded(child: _chip('🏆', AppLang.t('Top 3 ×$podium', 'توب 3 ×$podium'))),
+                    if (podium > 0) Expanded(child: _chip('🏆', AppLang.tr('profile.arena_spotlight.top_3', 'Top 3 ×{podium}', 'توب 3 ×{podium}', {'podium': podium}))),
                     if (podium > 0 && top10 > 0) const SizedBox(width: 8),
-                    if (top10 > 0) Expanded(child: _chip('⭐', AppLang.t('Top 10% ×$top10', 'توب 10% ×$top10'))),
+                    if (top10 > 0) Expanded(child: _chip('⭐', AppLang.tr('profile.arena_spotlight.top_10', 'Top 10% ×{top10}', 'توب 10% ×{top10}', {'top10': top10}))),
                   ]),
                 ],
                 if (last != null) ...[
                   const SizedBox(height: 14),
-                  Text(AppLang.t('LAST ROUND', 'آخر جولة'), style: const TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 1.5)),
+                  Text(AppLang.tr('profile.arena_spotlight.last_round', 'LAST ROUND', 'آخر جولة'), style: const TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 1.5)),
                   const SizedBox(height: 6),
                   GestureDetector(
                     onTap: onRound == null ? null : () { Navigator.of(context).pop(); onRound!(last); },
@@ -1625,15 +1610,14 @@ class _ArenaSpotlight extends StatelessWidget {
                           Text(AppLang.t('${last['name_en'] ?? ''}', '${last['name_ar'] ?? ''}'),
                               style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800)),
                           const SizedBox(height: 2),
-                          Text(AppLang.t('#${fmtInt(ri(last['rank']))} of ${fmtInt(ri(last['players']))}',
-                              '#${fmtInt(ri(last['rank']))} من ${fmtInt(ri(last['players']))}'),
+                          Text(AppLang.tr('profile.arena_spotlight.of', '#{a1} of {a2}', '#{a1} من {a2}', {'a1': fmtInt(ri(last['rank'])), 'a2': fmtInt(ri(last['players']))}),
                               style: const TextStyle(color: Colors.white54, fontSize: 12)),
                         ])),
-                        Text(AppLang.t('${pts(last['points'] as num?)} pts', '${pts(last['points'] as num?)} نقطة'),
+                        Text(AppLang.tr('profile.arena_spotlight.pts', '{a1} pts', '{a1} نقطة', {'a1': pts(last['points'] as num?)}),
                             style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
                         if (onRound != null) ...[
                           const SizedBox(width: 6),
-                          Text(AppLang.t('Squad', 'التشكيلة'), style: const TextStyle(color: Color(0xFFFF4D4D), fontSize: 12, fontWeight: FontWeight.w800)),
+                          Text(AppLang.tr('profile.arena_spotlight.squad', 'Squad', 'التشكيلة'), style: const TextStyle(color: Color(0xFFFF4D4D), fontSize: 12, fontWeight: FontWeight.w800)),
                           const Icon(Icons.chevron_right, color: Color(0xFFFF4D4D), size: 18),
                         ],
                       ]),

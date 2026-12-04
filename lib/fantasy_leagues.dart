@@ -231,7 +231,7 @@ class _FantasyLeaguesTabState extends State<FantasyLeaguesTab> {
                 if (owner) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: Text('👑', style: TextStyle(fontSize: 13))),
               ]),
               const SizedBox(height: 2),
-              Text('${_catName(l['category'])} · ${t('${l['members']} members', '${l['members']} عضو')}',
+              Text('${_catName(l['category'])} · ${AppLang.tr('fantasy.fantasy_leagues_tab.members', '{a1} members', '{a1} عضو', {'a1': l['members']})}',
                 style: const TextStyle(color: muted, fontSize: 12)),
             ])),
             if (pending > 0) Container(
@@ -593,7 +593,7 @@ class _InboxSheetState extends State<_InboxSheet> {
         for (final i in inv) _card(
           icon: '${i['icon']}',
           title: '${i['league_name']}',
-          sub: t('${i['invited_by'] ?? 'Someone'} invited you · ${i['members']} members', '${i['invited_by'] ?? 'حد'} بعتلك دعوة · ${i['members']} عضو'),
+          sub: AppLang.tr('fantasy.inbox_sheet.invited_you_members', '{a1} invited you · {a2} members', '{a3} بعتلك دعوة · {a2} عضو', {'a1': i['invited_by'] ?? 'Someone', 'a2': i['members'], 'a3': i['invited_by'] ?? 'حد'}),
           busy: _busy == i['invite_id'],
           actions: [
             _btn(AppLang.tr('fantasy.inbox_sheet.join', 'Join', 'ادخل'), Brand.green, () => _act('${i['invite_id']}', () => _sb.rpc('league_invite_respond', params: {'p_invite_id': i['invite_id'], 'p_accept': true}), AppLang.tr('fantasy.inbox_sheet.joined', 'Joined 🎉', 'دخلت 🎉'))),
@@ -603,8 +603,7 @@ class _InboxSheetState extends State<_InboxSheet> {
         for (final r in req) _card(
           icon: '${r['icon']}',
           title: '${r['display_name'] ?? '—'}  ·  ${r['league_name']}',
-          sub: t('Removed ${r['times_removed']}× · declined ${r['times_declined']}× before',
-                 'اتشال ${r['times_removed']} مرة · اترفض ${r['times_declined']} مرة قبل كده'),
+          sub: AppLang.tr('fantasy.inbox_sheet.removed_declined_before', 'Removed {a1}× · declined {a2}× before', 'اتشال {a1} مرة · اترفض {a2} مرة قبل كده', {'a1': r['times_removed'], 'a2': r['times_declined']}),
           busy: _busy == r['request_id'],
           actions: [
             _btn(AppLang.tr('fantasy.inbox_sheet.accept', 'Accept', 'وافق'), Brand.green, () => _act('${r['request_id']}', () => _sb.rpc('league_decide_request', params: {'p_request_id': r['request_id'], 'p_decision': 'approve'}), AppLang.tr('fantasy.inbox_sheet.accepted', 'Accepted', 'اتقبل'))),
@@ -758,7 +757,7 @@ class _LeaguePageState extends State<_LeaguePage> {
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${d['name']}', maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
-                Text('${_visIcon(d['visibility'])} ' + t('${d['members']} members', '${d['members']} عضو') + (_owner ? AppLang.tr('fantasy.league_page.you_own_it', ' · you own it', ' · إنت صاحبها') : ''),
+                Text('${_visIcon(d['visibility'])} ' + AppLang.tr('fantasy.league_page.members_2', '{a1} members', '{a1} عضو', {'a1': d['members']}) + (_owner ? AppLang.tr('fantasy.league_page.you_own_it', ' · you own it', ' · إنت صاحبها') : ''),
                   style: const TextStyle(color: muted, fontSize: 12)),
               ])),
               IconButton(onPressed: _menu, icon: const Icon(Icons.more_vert_rounded, color: Colors.white)),
@@ -1112,7 +1111,7 @@ class _DirLeagueCardState extends State<_DirLeagueCard> {
                   child: Text(_visIcon(l['visibility']), style: const TextStyle(fontSize: 11.5))),
               ]),
               const SizedBox(height: 2),
-              Text('${t('${l['members']} members', '${l['members']} عضو')} · ${widget.catName}${by.isEmpty ? '' : ' · $by'}',
+              Text('${AppLang.tr('fantasy.dir_league_card.members', '{a1} members', '{a1} عضو', {'a1': l['members']})} · ${widget.catName}${by.isEmpty ? '' : ' · $by'}',
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 11.5)),
             ])),
             const SizedBox(width: 8),

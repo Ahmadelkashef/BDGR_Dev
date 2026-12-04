@@ -382,7 +382,7 @@ class _MyStatsState extends State<FantasyMyStatsPage> with TickerProviderStateMi
         child: const Icon(Icons.check_rounded, color: _msUp, size: 22))),
       const SizedBox(width: 14),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t('Your team is in for ${_rLabel(r['round_no'])}', 'فريقك متسجل في ${_rLabel(r['round_no'])}'),
+        Text(AppLang.tr('fantasy.my_stats.your_team_is_in', 'Your team is in for {a1}', 'فريقك متسجل في {a1}', {'a1': _rLabel(r['round_no'])}),
           style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
         Text(AppLang.tr('fantasy.my_stats.your_first_numbers_show', 'Your first numbers show up Thursday at 9 PM, when results are out.', 'أول أرقامك هتظهر هنا الخميس الساعة 9 بالليل لما النتايج تطلع.'),
@@ -400,7 +400,7 @@ class _MyStatsState extends State<FantasyMyStatsPage> with TickerProviderStateMi
     final beat = ((1 - _pct(r)) * 100).round();
     final diff = pts - avg;
     return _panel(glow: diff >= 0 ? _msUp : brandRed, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _label(t('Your first round · ${_rLabel(r['round_no'])}', 'أول جولة ليك · ${_rLabel(r['round_no'])}')),
+      _label(AppLang.tr('fantasy.my_stats.your_first_round', 'Your first round · {a1}', 'أول جولة ليك · {a1}', {'a1': _rLabel(r['round_no'])})),
       const SizedBox(height: 8),
       Text(AppLang.tr('fantasy.my_stats.better_than_of_players', 'Better than {beat}% of players', 'أحسن من {beat}% من اللاعيبة', {'beat': beat}),
         style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
@@ -581,14 +581,12 @@ class _MyStatsState extends State<FantasyMyStatsPage> with TickerProviderStateMi
     final chance = _closestChance();
     if (chance != null) {
       final gap = chance.$2, where = chance.$1, month = chance.$3;
-      out.add(('🎯', t('You are $gap pts behind #1 in $where ${month ? 'this month' : 'this season'}. One good round and you are on top.',
-                       'انت على بعد $gap نقطة بس من الأول في $where ${month ? 'الشهر ده' : 'الموسم ده'}. جولة حلوة وتبقى فوق.')));
+      out.add(('🎯', AppLang.tr('fantasy.my_stats.you_are_pts_behind', 'You are {gap} pts behind #1 in {where} {a3}. One good round and you are on top.', 'انت على بعد {gap} نقطة بس من الأول في {where} {a4}. جولة حلوة وتبقى فوق.', {'gap': gap, 'where': where, 'a3': month ? 'this month' : 'this season', 'a4': month ? 'الشهر ده' : 'الموسم ده'})));
     }
     // 2) جولات فاتته
     final missed = _rounds.where((r) => r['eligible'] == true && r['played'] != true && r['phase'] != 'open').length;
     if (missed > 0) {
-      out.add(('⏰', t('You missed $missed ${missed == 1 ? 'round' : 'rounds'}. Every missed round costs you month and season points. Deadline is 3 hours before the first match.',
-                       'فاتتك $missed ${missed == 1 ? 'جولة' : 'جولات'}. كل جولة بتفوتك بتخسر فيها نقط الشهر والموسم. الديدلاين قبل أول ماتش بـ 3 ساعات.')));
+      out.add(('⏰', AppLang.tr('fantasy.my_stats.you_missed_every_missed', 'You missed {missed} {a2}. Every missed round costs you month and season points. Deadline is 3 hours before the first match.', 'فاتتك {missed} {a3}. كل جولة بتفوتك بتخسر فيها نقط الشهر والموسم. الديدلاين قبل أول ماتش بـ 3 ساعات.', {'missed': missed, 'a2': missed == 1 ? 'round' : 'rounds', 'a3': missed == 1 ? 'جولة' : 'جولات'})));
     }
     // 3) الاتجاه
     if (s.length >= 3) {
@@ -795,7 +793,7 @@ class _MyStatsState extends State<FantasyMyStatsPage> with TickerProviderStateMi
         : !elig
           ? ('🕰️', AppLang.tr('fantasy.my_stats.before_you_joined', 'Before you joined', 'قبل ما تدخل الفانتازي'), AppLang.tr('fantasy.my_stats.this_round_was_played', 'This round was played before you joined.', 'الجولة دي اتلعبت قبل ما تشترك.'))
           : ('😶', AppLang.tr('fantasy.my_stats.you_missed_this_one', 'You missed this one', 'الجولة دي فاتتك'),
-              r['top'] != null ? t('The winner scored ${_pts(_n(r['top']))} pts. Next round you are in.', 'الأول فيها جاب ${_pts(_n(r['top']))} نقطة. الجولة الجاية متفوتكش.')
+              r['top'] != null ? AppLang.tr('fantasy.my_stats.the_winner_scored_pts', 'The winner scored {a1} pts. Next round you are in.', 'الأول فيها جاب {a1} نقطة. الجولة الجاية متفوتكش.', {'a1': _pts(_n(r['top']))})
                                : AppLang.tr('fantasy.my_stats.next_round_do_not', 'Next round, do not miss it.', 'الجولة الجاية متفوتكش.'));
       return _panel(glow: Colors.white, child: Row(children: [
         Text(emoji, style: const TextStyle(fontSize: 26)),
@@ -843,7 +841,7 @@ class _MyStatsState extends State<FantasyMyStatsPage> with TickerProviderStateMi
                 child: Text(diff >= 0 ? AppLang.tr('fantasy.my_stats.vs_avg', '+{diff} vs avg', '+{diff} عن المتوسط', {'diff': diff}) : AppLang.tr('fantasy.my_stats.vs_avg_2', '{diff} vs avg', '{diff} عن المتوسط', {'diff': diff}),
                   style: TextStyle(color: diff >= 0 ? _msUp : _msDown, fontSize: 11.5, fontWeight: FontWeight.w900))),
               if (r['gov_rank'] != null && _govName != null) Padding(padding: const EdgeInsets.only(top: 6),
-                child: Text(t('#${r['gov_rank']} in $_govName', '#${r['gov_rank']} في $_govName'),
+                child: Text(AppLang.tr('fantasy.my_stats.in', '#{a1} in {gov_name}', '#{a1} في {gov_name}', {'a1': r['gov_rank'], 'gov_name': _govName}),
                   style: const TextStyle(color: Colors.white54, fontSize: 11.5, fontWeight: FontWeight.w700))),
             ]),
           ]),

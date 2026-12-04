@@ -91,10 +91,10 @@ class MomentsApi {
 
 /// preset captions (no free text)
 String momentCaption(String? key) => switch (key) {
-      'break' => AppLang.t('Who can beat this? 😏', 'مين يقدر يكسرها؟ 😏'),
-      'first' => AppLang.t('First time up here 🔥', 'أول مرة أوصل هنا 🔥'),
-      'streak' => AppLang.t("Haven't missed a gameweek 🔥", 'ولا جولة فاتتني 🔥'),
-      'proud' => AppLang.t('My best one yet 💪', 'أحسن جولة ليا لحد دلوقتي 💪'),
+      'break' => AppLang.tr('feed.moments_api.who_can_beat_this', 'Who can beat this? 😏', 'مين يقدر يكسرها؟ 😏'),
+      'first' => AppLang.tr('feed.moments_api.first_time_up_here', 'First time up here 🔥', 'أول مرة أوصل هنا 🔥'),
+      'streak' => AppLang.tr('feed.moments_api.haven_t_missed_a', 'Haven\'t missed a gameweek 🔥', 'ولا جولة فاتتني 🔥'),
+      'proud' => AppLang.tr('feed.moments_api.my_best_one_yet', 'My best one yet 💪', 'أحسن جولة ليا لحد دلوقتي 💪'),
       _ => '',
     };
 
@@ -122,17 +122,17 @@ Widget momentBody(Moment m, {double scale = 1}) {
       icon = '🔥';
       big = '${p['current'] ?? p['best'] ?? 0}';
       label = 'GAMEWEEKS IN A ROW';
-      sub = AppLang.t('Streak · best ${p['best'] ?? big}', 'ستريك · الأحسن ${p['best'] ?? big}');
+      sub = AppLang.tr('feed.moments_api.streak_best', 'Streak · best {a1}', 'ستريك · الأحسن {a1}', {'a1': p['best'] ?? big});
     case 'gov1':
       icon = '🥇';
       big = '${_pts(p['points'])} pts';
       label = '#1 ${'${p['gov'] ?? ''}'.toUpperCase()}';
-      sub = AppLang.t('First in the governorate · $round ${_flag(m.arena)}', 'الأول في محافظته · $round ${_flag(m.arena)}');
+      sub = AppLang.tr('feed.moments_api.first_in_the_governorate', 'First in the governorate · {round} {a2}', 'الأول في محافظته · {round} {a2}', {'round': round, 'a2': _flag(m.arena)});
     case 'best':
       icon = '💪';
       big = '${_pts(p['points'])} pts';
       label = 'PERSONAL BEST';
-      sub = AppLang.t('Best round so far · $round ${_flag(m.arena)}', 'أحسن جولة ليه · $round ${_flag(m.arena)}');
+      sub = AppLang.tr('feed.moments_api.best_round_so_far', 'Best round so far · {round} {a2}', 'أحسن جولة ليه · {round} {a2}', {'round': round, 'a2': _flag(m.arena)});
     default: // round
       final rank = (p['rank'] as num?)?.toInt() ?? 0;
       final n = (p['n'] as num?)?.toInt() ?? 0;
@@ -140,8 +140,7 @@ Widget momentBody(Moment m, {double scale = 1}) {
       icon = rank == 1 ? '🏆' : rank == 2 ? '🥈' : rank == 3 ? '🥉' : '⭐';
       big = rank > 0 && rank <= 3 ? '#$rank' : 'TOP ${pct <= 0.01 ? '1' : pct <= 0.05 ? '5' : pct <= 0.10 ? '10' : pct <= 0.25 ? '25' : '50'}%';
       label = '${_pts(p['points'])} PTS';
-      sub = AppLang.t('#${_n(rank)} of ${_n(n)} · $round ${_flag(m.arena)}',
-          '#${_n(rank)} من ${_n(n)} · $round ${_flag(m.arena)}');
+      sub = AppLang.tr('feed.moments_api.of', '#{a1} of {a2} · {round} {a4}', '#{a1} من {a2} · {round} {a4}', {'a1': _n(rank), 'a2': _n(n), 'round': round, 'a4': _flag(m.arena)});
   }
   return Padding(
     padding: EdgeInsets.fromLTRB(14, 6 * scale, 14, 16 * scale),
@@ -233,7 +232,7 @@ Future<void> showMomentChallenge(BuildContext context, Moment m) async {
         Text(u.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
         Text(pts == null ? '—' : '${_pts(pts)}', style: TextStyle(color: win ? const Color(0xFFFFD27A) : Colors.white, fontSize: 32, fontWeight: FontWeight.w900)),
-        Text(rank == null ? AppLang.t("didn't play", 'ما لعبش') : '#${_n((rank as num).toInt())}',
+        Text(rank == null ? AppLang.tr('feed.moment_avatar.didn_t_play', 'didn\'t play', 'ما لعبش') : '#${_n((rank as num).toInt())}',
             style: const TextStyle(color: Colors.white54, fontSize: 12)),
       ]));
   final hp = (his['points'] as num?)?.toDouble();
@@ -255,10 +254,10 @@ Future<void> showMomentChallenge(BuildContext context, Moment m) async {
           side(m.user, his['points'], his['rank'], hp != null && (mp == null || hp > mp)),
         ]),
         const SizedBox(height: 16),
-        Text(mp == null ? AppLang.t("You didn't play this round. Next one is yours 💪", 'إنت مالعبتش الجولة دي. الجاية بتاعتك 💪')
-            : hp != null && mp > hp ? AppLang.t('You beat him this round 😎', 'إنت كسبته الجولة دي 😎')
-            : hp != null && mp == hp ? AppLang.t('Dead even 🤝', 'متعادلين 🤝')
-            : AppLang.t('He beat you this round. Get him next time 🔥', 'هو كسبك الجولة دي. خد حقك الجاية 🔥'),
+        Text(mp == null ? AppLang.tr('feed.moment_avatar.you_didn_t_play', 'You didn\'t play this round. Next one is yours 💪', 'إنت مالعبتش الجولة دي. الجاية بتاعتك 💪')
+            : hp != null && mp > hp ? AppLang.tr('feed.moment_avatar.you_beat_him_this', 'You beat him this round 😎', 'إنت كسبته الجولة دي 😎')
+            : hp != null && mp == hp ? AppLang.tr('feed.moment_avatar.dead_even', 'Dead even 🤝', 'متعادلين 🤝')
+            : AppLang.tr('feed.moment_avatar.he_beat_you_this', 'He beat you this round. Get him next time 🔥', 'هو كسبك الجولة دي. خد حقك الجاية 🔥'),
             textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 13)),
         const SizedBox(height: 14),
         if (hisUid != null && target != null && target['on'] != false) ...[
@@ -267,7 +266,7 @@ Future<void> showMomentChallenge(BuildContext context, Moment m) async {
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF1A1A), foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
             icon: const Text('⚔️', style: TextStyle(fontSize: 16)),
-            label: Text(gender == 'female' ? AppLang.t('I want to challenge her', 'عايز أتحداها') : AppLang.t('I want to challenge him', 'عايز أتحداه'),
+            label: Text(gender == 'female' ? AppLang.tr('feed.moment_avatar.i_want_to_challenge', 'I want to challenge her', 'عايز أتحداها') : AppLang.tr('feed.moment_avatar.i_want_to_challenge_2', 'I want to challenge him', 'عايز أتحداه'),
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)))),
           const SizedBox(height: 10),
         ],
@@ -275,12 +274,12 @@ Future<void> showMomentChallenge(BuildContext context, Moment m) async {
           if (mine != null && me != null) Expanded(child: OutlinedButton(
             onPressed: () { Navigator.pop(ctx); _openSquad(context, m, who: me, row: mine); },
             style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white24)),
-            child: Text(AppLang.t('My team', 'تشكيلتي')))),
+            child: Text(AppLang.tr('feed.moment_avatar.my_team', 'My team', 'تشكيلتي')))),
           if (mine != null) const SizedBox(width: 10),
           Expanded(child: OutlinedButton(
             onPressed: () { Navigator.pop(ctx); _openSquad(context, m); },
             style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white24)),
-            child: Text(gender == 'female' ? AppLang.t('Her team', 'تشكيلتها') : AppLang.t('His team', 'تشكيلته')))),
+            child: Text(gender == 'female' ? AppLang.tr('feed.moment_avatar.her_team', 'Her team', 'تشكيلتها') : AppLang.tr('feed.moment_avatar.his_team', 'His team', 'تشكيلته')))),
         ]),
       ])),
     ),
@@ -366,7 +365,7 @@ class _MomentCardState extends State<MomentCard> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(color: const Color(0xFFFF1A1A), borderRadius: BorderRadius.circular(20)),
-                child: Text(AppLang.t('Follow', 'تابع'), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                child: Text(AppLang.tr('feed.moment_card.follow', 'Follow', 'تابع'), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
               ),
             ),
         ]),
@@ -414,9 +413,9 @@ class _MomentCardState extends State<MomentCard> {
             ),
           ),
           const Spacer(),
-          if (m.eventId != null) _action('👀', AppLang.t('Team', 'تشكيلته'), () => _openSquad(context, m)),
+          if (m.eventId != null) _action('👀', AppLang.tr('feed.moment_card.team', 'Team', 'تشكيلته'), () => _openSquad(context, m)),
           // owner 28 Nov: Challenge on EVERY user's post (followed or not), never on my own
-          if (ChallengeUi.on && !m.isMe && m.user.uid != null) _action('⚔️', AppLang.t('Challenge', 'تحدّاه'), () => showMomentChallenge(context, m),
+          if (ChallengeUi.on && !m.isMe && m.user.uid != null) _action('⚔️', AppLang.tr('feed.moment_card.challenge', 'Challenge', 'تحدّاه'), () => showMomentChallenge(context, m),
               fresh: ChallengeUi.newTag),
         ]),
         const SizedBox(height: 14),

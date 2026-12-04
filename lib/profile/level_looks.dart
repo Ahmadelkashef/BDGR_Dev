@@ -365,7 +365,7 @@ class _LevelUpViewState extends State<_LevelUpView> with SingleTickerProviderSta
       final n = widget.look.en;
       await Share.shareXFiles(
         [XFile.fromData(data.buffer.asUint8List(), mimeType: 'image/png', name: 'bdgr_level.png')],
-        text: AppLang.t("I'm now $n on BDGR 🦡 ${Brand.shareLinkBase}", 'بقيت $n على BDGR 🦡 ${Brand.shareLinkBase}'),
+        text: AppLang.tr('profile.level_up_view.i_m_now_on', 'I\'m now {n} on BDGR 🦡 {share_link_base}', 'بقيت {n} على BDGR 🦡 {share_link_base}', {'n': n, 'share_link_base': Brand.shareLinkBase}),
       );
     } catch (_) {
     } finally {
@@ -426,21 +426,20 @@ class _LevelUpViewState extends State<_LevelUpView> with SingleTickerProviderSta
             builder: (_, child) => Opacity(opacity: calm ? 1 : ((_c.value - 0.55) / 0.25).clamp(0.0, 1.0).toDouble(), child: child),
             child: Column(children: [
               const SizedBox(height: 10),
-              Text(AppLang.t('LEVEL UP', 'مستوى جديد'), style: const TextStyle(color: Colors.white54, fontSize: 12, letterSpacing: 3)),
+              Text(AppLang.tr('profile.level_up_view.level_up', 'LEVEL UP', 'مستوى جديد'), style: const TextStyle(color: Colors.white54, fontSize: 12, letterSpacing: 3)),
               const SizedBox(height: 6),
-              Text(AppLang.t('Congrats! You\'re now ${look.en} 🎉', 'مبروك! بقيت ${look.en} 🎉'), textAlign: TextAlign.center,
+              Text(AppLang.tr('profile.level_up_view.congrats_you_re_now', 'Congrats! You\'re now {en} 🎉', 'مبروك! بقيت {en} 🎉', {'en': look.en}), textAlign: TextAlign.center,
                   style: TextStyle(color: look.accent, fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 6),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 30), child: Text(
-                  AppLang.t('${widget.old.en} → ${look.en}. Your profile has a new frame and a new light, everyone who visits sees it.',
-                      '${widget.old.en} ← ${look.en}. بروفايلك بقى ليه إطار جديد ونور جديد، وكل اللي يزوره هيشوفه.'),
+                  AppLang.tr('profile.level_up_view.your_profile_has_a', '{en} → {en_}. Your profile has a new frame and a new light, everyone who visits sees it.', '{en} ← {en_}. بروفايلك بقى ليه إطار جديد ونور جديد، وكل اللي يزوره هيشوفه.', {'en': widget.old.en, 'en_': look.en}),
                   textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60, fontSize: 13, height: 1.4))),
               const SizedBox(height: 18),
               Row(mainAxisSize: MainAxisSize.min, children: [
                 FilledButton.icon(
                   onPressed: _sharing ? null : _share,
                   icon: const Icon(Icons.ios_share_rounded, size: 18),
-                  label: Text(AppLang.t('Share my card', 'شير كارتي'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                  label: Text(AppLang.tr('profile.level_up_view.share_my_card', 'Share my card', 'شير كارتي'), style: const TextStyle(fontWeight: FontWeight.w800)),
                   style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF0000), foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
@@ -452,12 +451,12 @@ class _LevelUpViewState extends State<_LevelUpView> with SingleTickerProviderSta
                     style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white38),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: Text(AppLang.t('See my profile', 'شوف بروفايلك'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                    child: Text(AppLang.tr('profile.level_up_view.see_my_profile', 'See my profile', 'شوف بروفايلك'), style: const TextStyle(fontWeight: FontWeight.w800)),
                   ),
                 ],
               ]),
               TextButton(onPressed: () => Navigator.of(context).pop(),
-                  child: Text(AppLang.t('Close', 'قفل'), style: const TextStyle(color: Colors.white54))),
+                  child: Text(AppLang.tr('profile.level_up_view.close', 'Close', 'قفل'), style: const TextStyle(color: Colors.white54))),
             ]),
           ),
         ]))),

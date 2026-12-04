@@ -179,9 +179,9 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
       final s = e.toString();
       setState(() {
         _busy = false;
-        _err = s.contains('birth_date_invalid') ? AppLang.t('You must be 13 or older', 'لازم يكون سنك 13 سنة أو أكتر')
-            : s.contains('display_name_too_long') ? AppLang.t('Name is too long (max 50)', 'الاسم طويل (أقصى حاجة 50)')
-            : AppLang.t('Could not save, try again', 'ما اتحفظش، جرّب تاني');
+        _err = s.contains('birth_date_invalid') ? AppLang.tr('profile.first_view.you_must_be_13', 'You must be 13 or older', 'لازم يكون سنك 13 سنة أو أكتر')
+            : s.contains('display_name_too_long') ? AppLang.tr('profile.first_view.name_is_too_long', 'Name is too long (max 50)', 'الاسم طويل (أقصى حاجة 50)')
+            : AppLang.tr('profile.first_view.could_not_save_try', 'Could not save, try again', 'ما اتحفظش، جرّب تاني');
       });
     }
   }
@@ -230,10 +230,10 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
           },
           child: debutTrophyArt(84),
         ),
-        Text(_justDone ? '+${ProfileUi.levelPts['profile'] ?? 30} POINTS' : AppLang.t('YOUR FIRST ACHIEVEMENT', 'أول إنجاز ليك'),
+        Text(_justDone ? '+${ProfileUi.levelPts['profile'] ?? 30} POINTS' : AppLang.tr('profile.first_view.your_first_achievement', 'YOUR FIRST ACHIEVEMENT', 'أول إنجاز ليك'),
             style: const TextStyle(color: Color(0xFFFFD27A), fontSize: 11.5, letterSpacing: 3, fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
-        Text(_justDone ? AppLang.t('Your profile lit up ✨', 'البروفايل نوّر ✨') : 'First round 🎉',
+        Text(_justDone ? AppLang.tr('profile.first_view.your_profile_lit_up', 'Your profile lit up ✨', 'البروفايل نوّر ✨') : 'First round 🎉',
             style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
       ]);
 
@@ -264,20 +264,20 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
                   ),
                   child: Center(child: _govBusy
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
-                      : Text(AppLang.t('💪 Compete for the strongest in my area', '💪 نافس على الأقوى في منطقتي'),
+                      : Text(AppLang.tr('profile.first_view.compete_for_the_strongest', '💪 Compete for the strongest in my area', '💪 نافس على الأقوى في منطقتي'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900))),
                 ),
               )
             else ...[
-              Text(AppLang.t("You'll compete in", 'هتنافس في'),
+              Text(AppLang.tr('profile.first_view.you_ll_compete_in', 'You\'ll compete in', 'هتنافس في'),
                   style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
               const SizedBox(height: 7),
-              _locked(AppLang.t('Country', 'البلد'), _countryLabel(_country)),
+              _locked(AppLang.tr('profile.first_view.country', 'Country', 'البلد'), _countryLabel(_country)),
               const SizedBox(height: 7),
-              _locked(AppLang.t('Governorate', 'المحافظة'), _gov!),
+              _locked(AppLang.tr('profile.first_view.governorate', 'Governorate', 'المحافظة'), _gov!),
               const SizedBox(height: 5),
-              Text(AppLang.t('Set by GPS so the ranking stays fair', 'اتحددت بالـ GPS علشان الترتيب يبقى عادل'),
+              Text(AppLang.tr('profile.first_view.set_by_gps_so', 'Set by GPS so the ranking stays fair', 'اتحددت بالـ GPS علشان الترتيب يبقى عادل'),
                   style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
             ],
             const SizedBox(height: 14),
@@ -285,14 +285,14 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
           if (gpsDone && (_needGender || _needBirth)) ...[
             if (_needGender) ...[
               Row(children: [
-                Expanded(child: _genderPill('male', AppLang.t('Boy', 'ولد'))),
+                Expanded(child: _genderPill('male', AppLang.tr('profile.first_view.boy', 'Boy', 'ولد'))),
                 const SizedBox(width: 8),
-                Expanded(child: _genderPill('female', AppLang.t('Girl', 'بنت'))),
+                Expanded(child: _genderPill('female', AppLang.tr('profile.first_view.girl', 'Girl', 'بنت'))),
               ]),
               const SizedBox(height: 10),
             ],
             if (_needBirth) ...[
-              _drop<int>(AppLang.t('Birth year', 'سنة الميلاد'), _y,
+              _drop<int>(AppLang.tr('profile.first_view.birth_year', 'Birth year', 'سنة الميلاد'), _y,
                   [for (var y = DateTime.now().year - 13; y >= 1930; y--) y], (v) => '$v', (v) => setState(() => _y = v)),
               const SizedBox(height: 12),
             ],
@@ -309,14 +309,14 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
                 child: _busy
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : Text(AppLang.t('Save · get me closer to ${levelName(_lv.level + 1)}', 'حفظ · قرّبني من ${levelName(_lv.level + 1)}'),
+                    : Text(AppLang.tr('profile.first_view.save_get_me_closer', 'Save · get me closer to {a1}', 'حفظ · قرّبني من {a1}', {'a1': levelName(_lv.level + 1)}),
                         style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
               ),
             ),
           ],
           TextButton(
             onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-            child: Text(AppLang.t('Later', 'بعدين'), style: const TextStyle(color: Colors.white38)),
+            child: Text(AppLang.tr('profile.first_view.later', 'Later', 'بعدين'), style: const TextStyle(color: Colors.white38)),
           ),
         ]),
       ),
@@ -343,7 +343,7 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
   }
 
   String _countryLabel(String? c) {
-    if (c == null || c.toLowerCase() == 'egypt') return AppLang.t('🇪🇬 Egypt', '🇪🇬 مصر');
+    if (c == null || c.toLowerCase() == 'egypt') return AppLang.tr('profile.first_view.egypt', '🇪🇬 Egypt', '🇪🇬 مصر');
     return c;
   }
 
@@ -386,8 +386,8 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
     if (next != null) {
       final need = next - lv.points;
       hint = need <= pts
-          ? AppLang.t("Save next gameweek's team → you become $nextName 🔥", 'احفظ فريق الجولة الجاية ← تبقى $nextName 🔥')
-          : AppLang.t('$need pts to $nextName · save your team every gameweek 🔥', 'فاضل $need نقطة لـ $nextName · احفظ فريقك كل جولة 🔥');
+          ? AppLang.tr('profile.first_view.save_next_gameweek_s', 'Save next gameweek\'s team → you become {next_name} 🔥', 'احفظ فريق الجولة الجاية ← تبقى {next_name} 🔥', {'next_name': nextName})
+          : AppLang.tr('profile.first_view.pts_to_save_your', '{need} pts to {next_name} · save your team every gameweek 🔥', 'فاضل {need} نقطة لـ {next_name} · احفظ فريقك كل جولة 🔥', {'need': need, 'next_name': nextName});
     }
     return Column(key: const ValueKey('after'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
@@ -404,7 +404,7 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
             tween: Tween(begin: _justDone ? 0.3 : 1, end: 1), duration: const Duration(milliseconds: 900), curve: Curves.elasticOut,
             builder: (_, v, child) => Transform.scale(scale: v, child: child),
             child: profileTrophyArt(58, lit: done),
-          ), AppLang.t('Complete profile', 'بروفايل كامل'), done ? '+$prof ✓' : '+$prof 🔒', done),
+          ), AppLang.tr('profile.first_view.complete_profile', 'Complete profile', 'بروفايل كامل'), done ? '+$prof ✓' : '+$prof 🔒', done),
         ]),
       ),
       const SizedBox(height: 10),
@@ -440,7 +440,7 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
         style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF1F1F), foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
-        child: Text(AppLang.t('Great 💪', 'تمام 💪'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+        child: Text(AppLang.tr('profile.first_view.great', 'Great 💪', 'تمام 💪'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
       ),
       const SizedBox(height: 8),
       OutlinedButton(
@@ -448,7 +448,7 @@ class _FirstViewState extends State<_FirstView> with SingleTickerProviderStateMi
         style: OutlinedButton.styleFrom(foregroundColor: Colors.white70, side: const BorderSide(color: Color(0xFF3A3B42)),
             padding: const EdgeInsets.symmetric(vertical: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
-        child: Text(AppLang.t('See my profile', 'شوف بروفايلي')),
+        child: Text(AppLang.tr('profile.first_view.see_my_profile', 'See my profile', 'شوف بروفايلي')),
       ),
       // owner 28 Nov: the notification permission is offered here (first save), not at app open
       const PushRemindButton(),
@@ -492,7 +492,7 @@ class FirstAchievementCard extends StatelessWidget {
         Row(children: [
           const Text('🎉', style: TextStyle(fontSize: 18)),
           const SizedBox(width: 8),
-          Expanded(child: Text(AppLang.t('First round · +$rnd points', 'First round · +$rnd نقطة'),
+          Expanded(child: Text(AppLang.tr('profile.first_achievement_card.first_round_points', 'First round · +{rnd} points', 'First round · +{rnd} نقطة', {'rnd': rnd}),
               style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w900))),
           if (onClose != null) GestureDetector(onTap: onClose, child: const Icon(Icons.close, color: Colors.white38, size: 18)),
         ]),
@@ -525,10 +525,8 @@ class FirstAchievementCard extends StatelessWidget {
                 const Text('🎯', style: TextStyle(fontSize: 16)),
                 const SizedBox(width: 8),
                 Expanded(child: Text(after >= next
-                    ? AppLang.t('Complete your profile: +$prof → you become ${levelName(lv.level + 1)}!',
-                        'كمّل بروفايلك: +$prof ← هتبقى ${levelName(lv.level + 1)}!')
-                    : AppLang.t('Complete your profile: +$prof → $after/$next, almost ${levelName(lv.level + 1)}',
-                        'كمّل بروفايلك: +$prof ← $after/$next، قربت جداً من ${levelName(lv.level + 1)}'),
+                    ? AppLang.tr('profile.first_achievement_card.complete_your_profile_you', 'Complete your profile: +{prof} → you become {a2}!', 'كمّل بروفايلك: +{prof} ← هتبقى {a2}!', {'prof': prof, 'a2': levelName(lv.level + 1)})
+                    : AppLang.tr('profile.first_achievement_card.complete_your_profile_almost', 'Complete your profile: +{prof} → {after}/{next}, almost {a4}', 'كمّل بروفايلك: +{prof} ← {after}/{next}، قربت جداً من {a4}', {'prof': prof, 'after': after, 'next': next, 'a4': levelName(lv.level + 1)}),
                     style: const TextStyle(color: Color(0xFFFFD27A), fontSize: 12.5, fontWeight: FontWeight.w800, height: 1.3))),
                 const Icon(Icons.chevron_right, color: Color(0xFFFFD27A)),
               ]),

@@ -226,7 +226,7 @@ class _ExternalPlayerPageState extends State<_ExternalPlayerPage> {
               TextButton.icon(
                 onPressed: () => launchUrl(Uri.parse(externalOpenUrl(_p)), mode: LaunchMode.externalApplication),
                 icon: const Icon(Icons.open_in_new_rounded, size: 16, color: Colors.white70),
-                label: Text(AppLang.t('Open in ${externalLabel(_p)}', 'افتح في ${externalLabel(_p)}'),
+                label: Text(AppLang.tr('feed.external_player_page.open_in', 'Open in {a1}', 'افتح في {a1}', {'a1': externalLabel(_p)}),
                     style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
               ),
               const SizedBox(width: 6),

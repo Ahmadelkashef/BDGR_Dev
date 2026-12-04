@@ -268,10 +268,9 @@ extension _LaunchLobby on _FancyPageState {
                  AppLang.tr('fantasy.launch_lobby.teams_locked', 'Teams locked', 'التشكيلات اتقفلت'),
                  AppLang.tr('fantasy.launch_lobby.matches_are_on_points', 'Matches are on · points come with the results', 'الماتشات شغالة · النقط بتنزل مع النتايج')),
       _      => (Icons.flag_rounded, Colors.white70,
-                 _myRank?['rank'] != null ? t('You finished #${_myRank!['rank']}', 'ترتيبك #${_myRank!['rank']}') : AppLang.tr('fantasy.launch_lobby.round_finished', 'Round finished', 'الجولة خلصت'),
+                 _myRank?['rank'] != null ? AppLang.tr('fantasy.launch_lobby.you_finished', 'You finished #{a1}', 'ترتيبك #{a1}', {'a1': _myRank!['rank']}) : AppLang.tr('fantasy.launch_lobby.round_finished', 'Round finished', 'الجولة خلصت'),
                  _myRank?['rank'] != null
-                   ? t('${(_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0} pts · of ${_myRank!['total_players']} players',
-                       '${(_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0} نقطة · من ${_myRank!['total_players']} لاعب')
+                   ? AppLang.tr('fantasy.launch_lobby.pts_of_players', '{a1} pts · of {a2} players', '{a1} نقطة · من {a2} لاعب', {'a1': (_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0, 'a2': _myRank!['total_players']})
                    : AppLang.tr('fantasy.launch_lobby.the_next_round_is', 'The next round is coming soon', 'الجولة الجاية قريب')),
     };
     const gold = Color(0xFFFFB300);
@@ -350,10 +349,9 @@ extension _LaunchLobby on _FancyPageState {
       title = AppLang.tr('fantasy.launch_lobby.teams_locked', 'Teams locked', 'التشكيلات اتقفلت');
       sub = AppLang.tr('fantasy.launch_lobby.matches_are_on_points', 'Matches are on · points come with the results', 'الماتشات شغالة · النقط بتنزل مع النتايج');
     } else if (ph == 'finished') {
-      title = _myRank?['rank'] != null ? t('You finished #${_myRank!['rank']}', 'ترتيبك #${_myRank!['rank']}') : AppLang.tr('fantasy.launch_lobby.round_finished', 'Round finished', 'الجولة خلصت');
+      title = _myRank?['rank'] != null ? AppLang.tr('fantasy.launch_lobby.you_finished', 'You finished #{a1}', 'ترتيبك #{a1}', {'a1': _myRank!['rank']}) : AppLang.tr('fantasy.launch_lobby.round_finished', 'Round finished', 'الجولة خلصت');
       sub = _myRank?['rank'] != null
-          ? t('${(_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0} pts · of ${_myRank!['total_players']} players',
-              '${(_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0} نقطة · من ${_myRank!['total_players']} لاعب')
+          ? AppLang.tr('fantasy.launch_lobby.pts_of_players', '{a1} pts · of {a2} players', '{a1} نقطة · من {a2} لاعب', {'a1': (_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0, 'a2': _myRank!['total_players']})
           : AppLang.tr('fantasy.launch_lobby.the_next_round_is', 'The next round is coming soon', 'الجولة الجاية قريب');
     } else {
       title = '';
@@ -509,7 +507,7 @@ class _LaunchNudgeLineState extends State<LaunchNudgeLine> {
                        : AppLang.tr('fantasy.launch_nudge_line.make_your_egypt_team', 'Make your Egypt team · Badger League · {month}', 'اعمل فريقك في دوري بادجر مصر · {month}', {'month': month}),
                    const Color(0xFF6B5313), const [Color(0xFF2A2210), cardBg], () => _openBLeague(context)),
       'bl_invite' => (LeagueShield(icon: '${team!['icon']}', color: '${team['color']}', size: 24),
-                   t('${team['name']} is not in the table yet · invite a friend', '${team['name']} لسه مش في الترتيب · اعزم صاحب'),
+                   AppLang.tr('fantasy.launch_nudge_line.is_not_in_the', '{a1} is not in the table yet · invite a friend', '{a1} لسه مش في الترتيب · اعزم صاحب', {'a1': team['name']}),
                    const Color(0xFF6B5313), const [Color(0xFF2A2210), cardBg], () => _openBLeague(context)),
       'league' => (const Text('🛡️', style: TextStyle(fontSize: 17)),
                    AppLang.tr('fantasy.launch_nudge_line.start_a_league_with', 'Start a league with your friends', 'اعمل ليج لصحابك أو الشغل'),
@@ -549,7 +547,6 @@ Future<bool> showLaunchSavedNudge(BuildContext context, bool isArabic, String ev
   if (await LocalStore.getFlag(flag)) return false;
   if (!context.mounted) return false;
   await LocalStore.setFlag(flag);
-  String t(String en, String ar) => isArabic ? ar : en;
   final invite = next == 'bl_invite';
   final badger = next == 'badger' || invite;
   final team = s!.team;
@@ -576,7 +573,7 @@ Future<bool> showLaunchSavedNudge(BuildContext context, bool isArabic, String ev
                   decoration: BoxDecoration(color: const Color(0xFF141C33), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFF2A3A6B))),
                   child: const Text('🛡️', style: TextStyle(fontSize: 30))))),
           const SizedBox(height: 12),
-          Text(invite ? t('${team!['name']} needs one more', '${team!['name']} محتاج واحد كمان')
+          Text(invite ? AppLang.tr('fantasy.launch_nudge_line.needs_one_more', '{a1} needs one more', '{a1} محتاج واحد كمان', {'a1': team!['name']})
               : badger ? (s.arena == 'WORLD' ? AppLang.tr('fantasy.launch_nudge_line.badger_league_world', 'Badger League 🌍 World · {month}', 'دوري بادجر 🌍 العالم · {month}', {'month': month})
                                              : AppLang.tr('fantasy.launch_nudge_line.badger_league_egypt', 'Badger League 🇪🇬 Egypt · {month}', 'دوري بادجر 🇪🇬 مصر · {month}', {'month': month}))
               : AppLang.tr('fantasy.launch_nudge_line.play_with_your_friends', 'Play with your friends', 'العب مع صحابك'),
@@ -695,7 +692,7 @@ class _LaunchHubPageState extends State<_LaunchHubPage> {
           sub: s == null ? const Text('', style: subStyle) : Text.rich(TextSpan(style: subStyle, children: [
             TextSpan(text: s.leagues == 0 ? AppLang.tr('fantasy.launch_hub_page.make_one_or_join', 'Make one or join with a code', 'اعمل ليج أو انضم بكود')
                 : t('${s.leagues} ${s.leagues == 1 ? 'league' : 'leagues'}', '${s.leagues} ${s.leagues == 1 ? 'ليج' : 'ليجز'}')),
-            if (s.invites > 0) TextSpan(text: ' · ${t('${s.invites} invite${s.invites == 1 ? '' : 's'}', '${s.invites} دعوة')}',
+            if (s.invites > 0) TextSpan(text: ' · ${AppLang.tr('fantasy.launch_hub_page.invite', '{invites} invite{a2}', '{invites} دعوة', {'invites': s.invites, 'a2': s.invites == 1 ? '' : 's'})}',
                 style: const TextStyle(color: Color(0xFFFF5C5C), fontWeight: FontWeight.w800)),
           ])),
           i: 1, onTap: () async { await _openLeaguesPage(context, ar); _load(true); }),
@@ -704,7 +701,7 @@ class _LaunchHubPageState extends State<_LaunchHubPage> {
           title: AppLang.tr('fantasy.launch_hub_page.badger_league', 'Badger League', 'دوري بادجر'),
           sub: Text(team != null
               ? (s!.teamTooSmall
-                  ? t('${team['name']} · not in the table yet · invite a friend (${_blMembers(team)}/5)', '${team['name']} · لسه مش في الترتيب · اعزم صاحب (${_blMembers(team)}/5)')
+                  ? AppLang.tr('fantasy.launch_hub_page.not_in_the_table', '{a1} · not in the table yet · invite a friend ({a2}/5)', '{a1} · لسه مش في الترتيب · اعزم صاحب ({a2}/5)', {'a1': team['name'], 'a2': _blMembers(team)})
                   : '${team['name']} · #${team['rank'] ?? '-'} · ${_blPts(team['points'])} ${AppLang.tr('fantasy.launch_hub_page.pts', 'pts', 'نقطة')}${_blMembers(team) < 5 ? ' · ${AppLang.tr('fantasy.launch_hub_page.invite_a_friend', 'invite a friend', 'اعزم صاحب')} (${_blMembers(team)}/5)' : ''}')
               : (s!.bl!.startedIn(s.arena) && s.bl!.ui('next'))
                   ? AppLang.tr('fantasy.launch_hub_page.the_league_is_on', 'The {a1} league is on · get ready for {a2}: make your team now', 'دوري {a3} شغال · جهّز فريقك لدوري {a4} من دلوقتي', {'a1': _blMonthName(s.bl!.month, false), 'a2': _blMonthName(s.bl!.nextMonth, false), 'a3': _blMonthName(s.bl!.month, true), 'a4': _blMonthName(s.bl!.nextMonth, true)})
@@ -717,7 +714,7 @@ class _LaunchHubPageState extends State<_LaunchHubPage> {
         if (ChallengeUi.on) _card(i: 3, icon: const Text('⚔️', style: TextStyle(fontSize: 22)), title: AppLang.tr('fantasy.launch_hub_page.challenges', 'Challenges', 'التحديات'),
           badge: ChallengeUi.newTag ? chNewPill() : null,
           sub: _chIn > 0
-              ? Text(t('$_chIn new challenge${_chIn == 1 ? '' : 's'} waiting for you', '$_chIn تحدي جديد مستني ردك'),
+              ? Text(AppLang.tr('fantasy.launch_hub_page.new_challenge_waiting_for', '{ch_in} new challenge{a2} waiting for you', '{ch_in} تحدي جديد مستني ردك', {'ch_in': _chIn, 'a2': _chIn == 1 ? '' : 's'}),
                   style: const TextStyle(color: Color(0xFFFF5C5C), fontSize: 12.5, fontWeight: FontWeight.w800))
               : Text(AppLang.tr('fantasy.launch_hub_page.1_vs_1_with', '1 vs 1 with anyone · max 5 per gameweek', 'واحد قصاد واحد مع أي حد · 5 بالكتير في الجولة'), style: subStyle),
           onTap: () async { await openChallengesPage(context); _load(true); }),

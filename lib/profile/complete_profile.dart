@@ -96,11 +96,11 @@ class _CompleteSheetState extends State<_CompleteSheet> {
 
   String _errText(Object e) {
     final s = e.toString();
-    if (s.contains('username_taken')) return t('This username is taken, try another', 'اليوزرنيم ده مستخدم، جرّب واحد تاني');
-    if (s.contains('username_invalid')) return t('Username: 3–30 English letters, numbers, . or _', 'اليوزرنيم: من 3 لـ 30 حرف إنجليزي أو أرقام أو . أو _');
-    if (s.contains('display_name_too_long')) return t('Name is too long (max 50)', 'الاسم طويل (أقصى حاجة 50)');
-    if (s.contains('birth_date_invalid')) return t('You must be 13 or older', 'لازم يكون سنك 13 سنة أو أكتر');
-    return t('Could not save, try again', 'ما اتحفظش، جرّب تاني');
+    if (s.contains('username_taken')) return AppLang.tr('profile.complete_sheet.this_username_is_taken', 'This username is taken, try another', 'اليوزرنيم ده مستخدم، جرّب واحد تاني');
+    if (s.contains('username_invalid')) return AppLang.tr('profile.complete_sheet.username_3_30_english', 'Username: 3–30 English letters, numbers, . or _', 'اليوزرنيم: من 3 لـ 30 حرف إنجليزي أو أرقام أو . أو _');
+    if (s.contains('display_name_too_long')) return AppLang.tr('profile.complete_sheet.name_is_too_long', 'Name is too long (max 50)', 'الاسم طويل (أقصى حاجة 50)');
+    if (s.contains('birth_date_invalid')) return AppLang.tr('profile.complete_sheet.you_must_be_13', 'You must be 13 or older', 'لازم يكون سنك 13 سنة أو أكتر');
+    return AppLang.tr('profile.complete_sheet.could_not_save_try', 'Could not save, try again', 'ما اتحفظش، جرّب تاني');
   }
 
   Future<void> _pickGov() async {
@@ -121,7 +121,7 @@ class _CompleteSheetState extends State<_CompleteSheet> {
       initialDate: _birth ?? DateTime(now.year - 20),
       firstDate: DateTime(1920),
       lastDate: last,
-      helpText: t('Your birth date', 'تاريخ ميلادك'),
+      helpText: AppLang.tr('profile.complete_sheet.your_birth_date', 'Your birth date', 'تاريخ ميلادك'),
     );
     if (d != null && mounted) setState(() => _birth = d);
   }
@@ -144,8 +144,8 @@ class _CompleteSheetState extends State<_CompleteSheet> {
       if (complete) Buzz.medium();
       Navigator.of(context).pop(complete);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(complete
-          ? t('Profile complete 🎉 +$_pts level points', 'بروفايلك كمل 🎉 +$_pts نقطة في مستواك')
-          : t('Saved ✓ finish the rest any time from your profile', 'اتحفظ ✓ كمّل الباقي في أي وقت من بروفايلك'))));
+          ? AppLang.tr('profile.complete_sheet.profile_complete_level_points', 'Profile complete 🎉 +{pts} level points', 'بروفايلك كمل 🎉 +{pts} نقطة في مستواك', {'pts': _pts})
+          : AppLang.tr('profile.complete_sheet.saved_finish_the_rest', 'Saved ✓ finish the rest any time from your profile', 'اتحفظ ✓ كمّل الباقي في أي وقت من بروفايلك'))));
     } catch (e) {
       if (mounted) setState(() { _busy = false; _err = _errText(e); });
     }
@@ -165,32 +165,31 @@ class _CompleteSheetState extends State<_CompleteSheet> {
             const Text('🎯', style: TextStyle(fontSize: 26)),
             const SizedBox(width: 10),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t('Complete your profile, get $_pts points', 'كمّل بروفايلك واكسب $_pts نقطة'),
+              Text(AppLang.tr('profile.complete_sheet.complete_your_profile_get', 'Complete your profile, get {pts} points', 'كمّل بروفايلك واكسب {pts} نقطة', {'pts': _pts}),
                   style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
               const SizedBox(height: 2),
-              Text(t('They count toward your level: Rookie → Amateur', 'بتتحسب في مستواك: من مبتدئ لهاوي'),
+              Text(AppLang.tr('profile.complete_sheet.they_count_toward_your', 'They count toward your level: Rookie → Amateur', 'بتتحسب في مستواك: من مبتدئ لهاوي'),
                   style: const TextStyle(color: Color(0xFFFFD27A), fontSize: 12.5, fontWeight: FontWeight.w700)),
             ])),
           ]),
           const SizedBox(height: 16),
           if (_missing.contains('name')) ...[
             TextField(controller: _name, maxLength: 50, style: const TextStyle(color: Colors.white),
-                decoration: _deco(t('Your name', 'اسمك'))),
+                decoration: _deco(AppLang.tr('profile.complete_sheet.your_name', 'Your name', 'اسمك'))),
             const SizedBox(height: 4),
-            Text(t('Your name can be the same as others', 'الاسم ممكن يكون زي ناس تانية'),
+            Text(AppLang.tr('profile.complete_sheet.your_name_can_be', 'Your name can be the same as others', 'الاسم ممكن يكون زي ناس تانية'),
                 style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
             const SizedBox(height: 12),
           ],
           if (_missing.contains('username')) ...[
             TextField(controller: _user, maxLength: 30, autocorrect: false, style: const TextStyle(color: Colors.white),
-                decoration: _deco(t('Username', 'اليوزرنيم'), prefix: '@', hint: 'ahmed_10')),
+                decoration: _deco(AppLang.tr('profile.complete_sheet.username', 'Username', 'اليوزرنيم'), prefix: '@', hint: 'ahmed_10')),
             const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: const Color(0xFF14231B), borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0x552ECC71))),
-              child: Text(t('Your username is yours only: nobody else in the app has it. Share it and anyone finds your profile at once.',
-                  'اليوزرنيم ده بتاعك لوحدك، محدش تاني في التطبيق ليه نفسه. ابعته لأي حد يلاقي بروفايلك على طول.'),
+              child: Text(AppLang.tr('profile.complete_sheet.your_username_is_yours', 'Your username is yours only: nobody else in the app has it. Share it and anyone finds your profile at once.', 'اليوزرنيم ده بتاعك لوحدك، محدش تاني في التطبيق ليه نفسه. ابعته لأي حد يلاقي بروفايلك على طول.'),
                   style: const TextStyle(color: Color(0xFFB9F0D0), fontSize: 12, height: 1.4)),
             ),
             const SizedBox(height: 12),
@@ -198,8 +197,8 @@ class _CompleteSheetState extends State<_CompleteSheet> {
           if (_missing.contains('governorate')) ...[
             _rowButton(
               icon: Icons.location_on_outlined,
-              label: _gov != null ? '📍 $_gov' : t('Find my governorate', 'حدد محافظتي'),
-              sub: t('From your location (GPS), used for the governorate rankings', 'من موقعك (GPS)، وبتتحسب في ترتيب المحافظات'),
+              label: _gov != null ? '📍 $_gov' : AppLang.tr('profile.complete_sheet.find_my_governorate', 'Find my governorate', 'حدد محافظتي'),
+              sub: AppLang.tr('profile.complete_sheet.from_your_location_gps', 'From your location (GPS), used for the governorate rankings', 'من موقعك (GPS)، وبتتحسب في ترتيب المحافظات'),
               busy: _govBusy, done: _gov != null,
               onTap: _govBusy || _gov != null ? null : _pickGov,
             ),
@@ -230,8 +229,8 @@ class _CompleteSheetState extends State<_CompleteSheet> {
           if (_missing.contains('birth_date')) ...[
             _rowButton(
               icon: Icons.cake_outlined,
-              label: _birth != null ? '🎂 ${_birth!.day}/${_birth!.month}/${_birth!.year}' : t('Your birth date', 'تاريخ ميلادك'),
-              sub: t('13 or older', '13 سنة أو أكتر'),
+              label: _birth != null ? '🎂 ${_birth!.day}/${_birth!.month}/${_birth!.year}' : AppLang.tr('profile.complete_sheet.your_birth_date', 'Your birth date', 'تاريخ ميلادك'),
+              sub: AppLang.tr('profile.complete_sheet.13_or_older', '13 or older', '13 سنة أو أكتر'),
               done: _birth != null,
               onTap: _pickBirth,
             ),
@@ -248,11 +247,11 @@ class _CompleteSheetState extends State<_CompleteSheet> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             child: _busy
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                : Text(t('Save', 'حفظ'), style: const TextStyle(fontWeight: FontWeight.w900)),
+                : Text(AppLang.tr('profile.complete_sheet.save', 'Save', 'حفظ'), style: const TextStyle(fontWeight: FontWeight.w900)),
           )),
           TextButton(
             onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-            child: Text(t('Later', 'بعدين'), style: const TextStyle(color: Colors.white54, fontWeight: FontWeight.w700)),
+            child: Text(AppLang.tr('profile.complete_sheet.later', 'Later', 'بعدين'), style: const TextStyle(color: Colors.white54, fontWeight: FontWeight.w700)),
           ),
         ])),
       ),

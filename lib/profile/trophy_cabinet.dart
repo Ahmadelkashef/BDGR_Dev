@@ -285,13 +285,13 @@ class TrophyCabinet extends StatelessWidget {
   Widget _emptyNote(bool played) => Padding(
     padding: const EdgeInsets.fromLTRB(8, 12, 8, 6),
     child: Column(children: [
-      Text(isOwner ? AppLang.t('Your cabinet is waiting 🏆', 'الدولاب مستنيك 🏆')
-                   : AppLang.t('No trophies yet', 'لسه مفيش كاسات'),
+      Text(isOwner ? AppLang.tr('profile.trophy_cabinet.your_cabinet_is_waiting', 'Your cabinet is waiting 🏆', 'الدولاب مستنيك 🏆')
+                   : AppLang.tr('profile.trophy_cabinet.no_trophies_yet', 'No trophies yet', 'لسه مفيش كاسات'),
           style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
       if (isOwner) ...[
         const SizedBox(height: 4),
-        Text(played ? AppLang.t('Your trophies appear after your rounds finish', 'كاساتك هتظهر لما جولاتك تخلص')
-                    : AppLang.t('Play your first round and your first trophy is yours', 'العب أول جولة وأول كاس هيبقى ليك'),
+        Text(played ? AppLang.tr('profile.trophy_cabinet.your_trophies_appear_after', 'Your trophies appear after your rounds finish', 'كاساتك هتظهر لما جولاتك تخلص')
+                    : AppLang.tr('profile.trophy_cabinet.play_your_first_round', 'Play your first round and your first trophy is yours', 'العب أول جولة وأول كاس هيبقى ليك'),
             textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
         if (onPlay != null && !played) ...[
           const SizedBox(height: 10),
@@ -299,7 +299,7 @@ class TrophyCabinet extends StatelessWidget {
             onPressed: onPlay,
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFF0000), foregroundColor: Colors.white,
                 elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-            child: Text(AppLang.t('Play now ›', 'العب دلوقتي ›'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            child: Text(AppLang.tr('profile.trophy_cabinet.play_now', 'Play now ›', 'العب دلوقتي ›'), style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
         ],
       ],
@@ -381,11 +381,10 @@ class TrophyCabinet extends StatelessWidget {
                   fontSize: 13, letterSpacing: 2, fontWeight: FontWeight.w900)),
               const SizedBox(height: 4),
               Text(won ? (x.count > 1 ? '$seasons  ×${x.count}' : seasons)
-                       : AppLang.t('Finish #1 of the whole season', 'خلّص الأول في السيزون كله'),
+                       : AppLang.tr('profile.trophy_cabinet.finish_1_of_the', 'Finish #1 of the whole season', 'خلّص الأول في السيزون كله'),
                   style: TextStyle(color: won ? Colors.white : Colors.white54, fontSize: 12.5, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text(AppLang.t('The biggest title in BDGR · +${ProfileUi.levelPts['season1'] ?? 500} pts',
-                  'أكبر لقب في BDGR · +${ProfileUi.levelPts['season1'] ?? 500} نقطة'),
+              Text(AppLang.tr('profile.trophy_cabinet.the_biggest_title_in', 'The biggest title in BDGR · +{a1} pts', 'أكبر لقب في BDGR · +{a1} نقطة', {'a1': ProfileUi.levelPts['season1'] ?? 500}),
                   style: const TextStyle(color: Colors.white38, fontSize: 11)),
             ])),
           ]),
@@ -412,10 +411,10 @@ class TrophyCabinet extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
             decoration: BoxDecoration(color: const Color(0x33FFD27A), borderRadius: BorderRadius.circular(3),
                 border: Border.all(color: const Color(0x88FFD27A))),
-            child: FittedBox(fit: BoxFit.scaleDown, child: Text(AppLang.t('Complete profile', 'كمّل بروفايلك'), maxLines: 1,
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text(AppLang.tr('profile.trophy_cabinet.complete_profile', 'Complete profile', 'كمّل بروفايلك'), maxLines: 1,
                 style: const TextStyle(color: Color(0xFFFFD27A), fontSize: 9.5, fontWeight: FontWeight.w800))),
           ),
-          SizedBox(height: 14, child: Text(AppLang.t('+30 pts', '+30 نقطة'),
+          SizedBox(height: 14, child: Text(AppLang.tr('profile.trophy_cabinet.30_pts', '+30 pts', '+30 نقطة'),
               style: const TextStyle(color: Color(0xFFFFD27A), fontSize: 10.5, fontWeight: FontWeight.w900))),
         ])),
       ));
@@ -469,7 +468,7 @@ class TrophyCabinet extends StatelessWidget {
             Text(AppLang.t(x.en, x.ar) + (x.countable && !x.locked ? '  ×${x.count}' : ''),
                 style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 4),
-            Text(x.locked ? AppLang.t('How to get it: ${x.howEn}', 'إزاي تاخده: ${x.howAr}') : AppLang.t(x.howEn, x.howAr),
+            Text(x.locked ? AppLang.tr('profile.trophy_cabinet.how_to_get_it', 'How to get it: {how_en}', 'إزاي تاخده: {how_ar}', {'how_en': x.howEn, 'how_ar': x.howAr}) : AppLang.t(x.howEn, x.howAr),
                 textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60, fontSize: 13)),
             if (x.rounds.isNotEmpty) ...[
               const SizedBox(height: 14),
@@ -495,7 +494,7 @@ class TrophyCabinet extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(child: Text(AppLang.t('${r['name_en'] ?? ''}', '${r['name_ar'] ?? ''}'),
             style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600))),
-        Text(AppLang.t('$ptsTxt pts', '$ptsTxt نقطة'), style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        Text(AppLang.tr('profile.trophy_cabinet.pts', '{pts_txt} pts', '{pts_txt} نقطة', {'pts_txt': ptsTxt}), style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
         const SizedBox(width: 10),
         Text('#${fmtInt(_i(r['rank']))}', style: const TextStyle(color: Colors.white54, fontSize: 12)),
         if (onRound != null && r['event_id'] != null) const Icon(Icons.chevron_right, color: Colors.white38, size: 18),
@@ -773,12 +772,12 @@ class _ArenaLevelCardState extends State<ArenaLevelCard> {
           SizedBox(width: 44, height: 56, child: CustomPaint(painter: TrophyPainter(TrophyShape.medal, metal, _roman[lv.level]))),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(AppLang.t('LEVEL', 'المستوى'), style: const TextStyle(color: Colors.white38, fontSize: 10.5, letterSpacing: 1.5)),
+            Text(AppLang.tr('profile.arena_level_card.level', 'LEVEL', 'المستوى'), style: const TextStyle(color: Colors.white38, fontSize: 10.5, letterSpacing: 1.5)),
             Text(lv.name, style: TextStyle(color: accent, fontSize: 20, fontWeight: FontWeight.w900)),
           ])),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(fmtInt(lv.points), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
-            Text(AppLang.t('points', 'نقطة'), style: const TextStyle(color: Colors.white38, fontSize: 11)),
+            Text(AppLang.tr('profile.arena_level_card.points', 'points', 'نقطة'), style: const TextStyle(color: Colors.white38, fontSize: 11)),
           ]),
         ]),
         const SizedBox(height: 10),
@@ -789,15 +788,15 @@ class _ArenaLevelCardState extends State<ArenaLevelCard> {
         ]))),
         const SizedBox(height: 6),
         Row(children: [
-          Expanded(child: Text(next == null ? AppLang.t('Top level 👑', 'أعلى مستوى 👑')
-              : AppLang.t('${fmtInt(next - lv.points)} pts to ${levelName(lv.level + 1)}', 'فاضل ${fmtInt(next - lv.points)} نقطة لـ ${levelName(lv.level + 1)}'),
+          Expanded(child: Text(next == null ? AppLang.tr('profile.arena_level_card.top_level', 'Top level 👑', 'أعلى مستوى 👑')
+              : AppLang.tr('profile.arena_level_card.pts_to', '{a1} pts to {a2}', 'فاضل {a1} نقطة لـ {a2}', {'a1': fmtInt(next - lv.points), 'a2': levelName(lv.level + 1)}),
               style: const TextStyle(color: Colors.white54, fontSize: 11.5))),
           if (lv.rows.isNotEmpty)
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => _open = !_open),
               child: Row(children: [
-                Text(AppLang.t('How?', 'اتحسبت إزاي؟'), style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                Text(AppLang.tr('profile.arena_level_card.how', 'How?', 'اتحسبت إزاي؟'), style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w700)),
                 Icon(_open ? Icons.expand_less : Icons.expand_more, color: Colors.white54, size: 18),
               ]),
             ),
@@ -814,7 +813,7 @@ class _ArenaLevelCardState extends State<ArenaLevelCard> {
               ])),
             const Divider(color: Colors.white10, height: 12),
             Row(children: [
-              Expanded(child: Text(AppLang.t('Levels: ', 'المستويات: ') + List.generate(_lvl.length, levelName).join(' › '),
+              Expanded(child: Text(AppLang.tr('profile.arena_level_card.levels', 'Levels: ', 'المستويات: ') + List.generate(_lvl.length, levelName).join(' › '),
                   style: const TextStyle(color: Colors.white38, fontSize: 10.5))),
             ]),
           ]),
@@ -863,9 +862,8 @@ class CabinetLevelLine extends StatelessWidget {
               if (next != null) Icon(AppLang.isArabic ? Icons.chevron_left : Icons.chevron_right, color: Colors.white38, size: 16),
             ]),
             const SizedBox(height: 3),
-            Text(next == null ? AppLang.t('Top level 👑', 'أعلى مستوى 👑')
-                : AppLang.t('${fmtInt(lv.points)} / ${fmtInt(next)} · ${fmtInt(next - lv.points)} pts to go',
-                    '${fmtInt(lv.points)} / ${fmtInt(next)} · فاضل ${fmtInt(next - lv.points)} نقطة'),
+            Text(next == null ? AppLang.tr('profile.cabinet_level_line.top_level', 'Top level 👑', 'أعلى مستوى 👑')
+                : AppLang.tr('profile.cabinet_level_line.pts_to_go', '{a1} / {a2} · {a3} pts to go', '{a1} / {a2} · فاضل {a3} نقطة', {'a1': fmtInt(lv.points), 'a2': fmtInt(next), 'a3': fmtInt(next - lv.points)}),
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white54, fontSize: 10.5)),
           ])),

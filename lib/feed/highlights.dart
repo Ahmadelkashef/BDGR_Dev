@@ -34,7 +34,7 @@ List<Map<String, dynamic>> _list(dynamic v) => [for (final x in (v as List? ?? c
 String _n(num v) => v.toInt().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
 String _pts(dynamic p) => p is num ? (p == p.roundToDouble() ? _n(p) : '$p') : '${p ?? 0}';
 String _flag(String? a) => a == 'WORLD' ? '🌍' : '🇪🇬';
-String _arena(String? a) => a == 'WORLD' ? AppLang.t('World', 'العالم') : AppLang.t('Egypt', 'مصر');
+String _arena(String? a) => a == 'WORLD' ? AppLang.tr('feed.feed_highlights.world', 'World', 'العالم') : AppLang.tr('feed.feed_highlights.egypt', 'Egypt', 'مصر');
 String _round(Map<String, dynamic> m) => AppLang.t('${m['name_en'] ?? ''}', '${m['name_ar'] ?? m['name_en'] ?? ''}');
 
 const _gold = (Color(0xFFFFE9A8), Color(0xFFE0A93A), Color(0xFF9A6A12));
@@ -347,10 +347,10 @@ _Slide _championSlide(Map<String, dynamic> r, Map<String, dynamic> t) {
           const SizedBox(width: 6),
           Text('PTS', style: TextStyle(color: ring.$2, fontSize: 16, fontWeight: FontWeight.w900)),
         ]),
-        Text(AppLang.t('#$rank of ${_n((r['n'] as num?) ?? 0)} players', '#$rank من ${_n((r['n'] as num?) ?? 0)} لاعب'),
+        Text(AppLang.tr('feed.highlight_stories_row.of_players', '#{rank} of {a2} players', '#{rank} من {a2} لاعب', {'rank': rank, 'a2': _n((r['n'] as num?) ?? 0)}),
             style: const TextStyle(color: Colors.white54, fontSize: 12)),
         const SizedBox(height: 18),
-        _pill(AppLang.t('👀 See the team', '👀 شوف التشكيلة'), onTap: () => _openTeam(ctx, r, t, u)),
+        _pill(AppLang.tr('feed.highlight_stories_row.see_the_team', '👀 See the team', '👀 شوف التشكيلة'), onTap: () => _openTeam(ctx, r, t, u)),
       ]));
 }
 
@@ -368,7 +368,7 @@ _Slide _monthSlide(Map<String, dynamic> m, Map<String, dynamic> w) {
         if (u.username != null) Text('@${u.username}', style: const TextStyle(color: Colors.white54, fontSize: 13)),
         const SizedBox(height: 14),
         Text('${_pts(w['points'])} PTS', style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w900)),
-        Text(AppLang.t('Best of the whole month', 'الأحسن في الشهر كله'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
+        Text(AppLang.tr('feed.highlight_stories_row.best_of_the_whole', 'Best of the whole month', 'الأحسن في الشهر كله'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
       ]));
 }
 
@@ -380,7 +380,7 @@ _Slide _govSlide(Map<String, dynamic> g) {
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           _label('TOP GOVERNORATES', const Color(0xFFFF8A8A)),
           const SizedBox(height: 4),
-          Text('${_round(g)} ${_flag('${g['arena']}')} · ${AppLang.t('average points', 'متوسط النقط')}',
+          Text('${_round(g)} ${_flag('${g['arena']}')} · ${AppLang.tr('feed.highlight_stories_row.average_points', 'average points', 'متوسط النقط')}',
               style: const TextStyle(color: Colors.white60, fontSize: 12)),
           const SizedBox(height: 22),
           for (final c in list) Container(
@@ -399,16 +399,16 @@ _Slide _govSlide(Map<String, dynamic> g) {
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15))),
               Text('${c['avg']}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
               const SizedBox(width: 4),
-              Text(AppLang.t('avg', 'متوسط'), style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
+              Text(AppLang.tr('feed.highlight_stories_row.avg', 'avg', 'متوسط'), style: const TextStyle(color: Colors.white38, fontSize: 10.5)),
             ]),
           ),
           const SizedBox(height: 6),
-          Text(AppLang.t('${g['govs']} governorates · min 5 players each', '${g['govs']} محافظة · 5 لعيبة على الأقل في كل واحدة'),
+          Text(AppLang.tr('feed.highlight_stories_row.governorates_min_5_players', '{a1} governorates · min 5 players each', '{a1} محافظة · 5 لعيبة على الأقل في كل واحدة', {'a1': g['govs']}),
               style: const TextStyle(color: Colors.white38, fontSize: 11)),
           const SizedBox(height: 16),
-          if (mine != null) _pill(AppLang.t('📍 Your governorate: ${mine['gov']} · #${mine['rank']}', '📍 محافظتك: ${mine['gov']} · #${mine['rank']}')),
+          if (mine != null) _pill(AppLang.tr('feed.highlight_stories_row.your_governorate', '📍 Your governorate: {a1} · #{a2}', '📍 محافظتك: {a1} · #{a2}', {'a1': mine['gov'], 'a2': mine['rank']})),
           const SizedBox(height: 10),
-          Text(AppLang.t('Next: the champion of each one →', 'الجاي: بطل كل محافظة ←'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          Text(AppLang.tr('feed.highlight_stories_row.next_the_champion_of', 'Next: the champion of each one →', 'الجاي: بطل كل محافظة ←'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
         ]),
       ));
 }
@@ -420,7 +420,7 @@ _Slide _govChampSlide(Map<String, dynamic> g, Map<String, dynamic> c) {
   return _Slide(const Color(0xFF4A1414), (ctx) => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         _label('#1 IN ${'${c['gov']}'.toUpperCase()}', const Color(0xFFFF8A8A)),
         const SizedBox(height: 4),
-        Text(AppLang.t('Governorate #${c['rank']} · ${_round(g)} ${_flag('${g['arena']}')}', 'المحافظة رقم ${c['rank']} · ${_round(g)} ${_flag('${g['arena']}')}'),
+        Text(AppLang.tr('feed.highlight_stories_row.governorate', 'Governorate #{a1} · {a2} {a3}', 'المحافظة رقم {a1} · {a2} {a3}', {'a1': c['rank'], 'a2': _round(g), 'a3': _flag('${g['arena']}')}),
             style: const TextStyle(color: Colors.white60, fontSize: 12)),
         const SizedBox(height: 24),
         GestureDetector(onTap: () => _openUser(ctx, u), child: _bigAvatar(u, ring, size: 140)),
@@ -430,7 +430,7 @@ _Slide _govChampSlide(Map<String, dynamic> g, Map<String, dynamic> c) {
         const SizedBox(height: 12),
         Text('${_pts(ch['points'])} PTS', style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w900)),
         const SizedBox(height: 16),
-        _pill(AppLang.t('👀 See the team', '👀 شوف التشكيلة'), onTap: () => _openTeam(ctx, g, ch, u)),
+        _pill(AppLang.tr('feed.highlight_stories_row.see_the_team', '👀 See the team', '👀 شوف التشكيلة'), onTap: () => _openTeam(ctx, g, ch, u)),
       ]));
 }
 
@@ -441,7 +441,7 @@ _Slide _prizeSlide(Map<String, dynamic> p, Map<String, dynamic> it) {
   final photo = '${it['photo'] ?? ''}';
   final prize = AppLang.t('${it['prize_en'] ?? ''}', '${it['prize_ar'] ?? it['prize_en'] ?? ''}');
   final ring = _medal(rank);
-  final place = rank == 1 ? AppLang.t('🥇 1ST PLACE', '🥇 المركز الأول') : rank == 2 ? AppLang.t('🥈 2ND PLACE', '🥈 المركز التاني') : AppLang.t('🥉 3RD PLACE', '🥉 المركز التالت');
+  final place = rank == 1 ? AppLang.tr('feed.highlight_stories_row.1st_place', '🥇 1ST PLACE', '🥇 المركز الأول') : rank == 2 ? AppLang.tr('feed.highlight_stories_row.2nd_place', '🥈 2ND PLACE', '🥈 المركز التاني') : AppLang.tr('feed.highlight_stories_row.3rd_place', '🥉 3RD PLACE', '🥉 المركز التالت');
   final bottom = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
     Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -451,10 +451,10 @@ _Slide _prizeSlide(Map<String, dynamic> p, Map<String, dynamic> it) {
     const SizedBox(height: 10),
     Text(u.name, style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900)),
     const SizedBox(height: 4),
-    Text(AppLang.t('Won $prize · ${_round(p)} ${_flag('${p['arena']}')}', 'كسب $prize · ${_round(p)} ${_flag('${p['arena']}')}'),
+    Text(AppLang.tr('feed.highlight_stories_row.won', 'Won {prize} · {a2} {a3}', 'كسب {prize} · {a2} {a3}', {'prize': prize, 'a2': _round(p), 'a3': _flag('${p['arena']}')}),
         style: const TextStyle(color: Colors.white, fontSize: 14.5)),
     const SizedBox(height: 4),
-    Text(AppLang.t('${_pts(it['points'])} pts', '${_pts(it['points'])} نقطة'), style: const TextStyle(color: Colors.white54, fontSize: 12.5)),
+    Text(AppLang.tr('feed.highlight_stories_row.pts', '{a1} pts', '{a1} نقطة', {'a1': _pts(it['points'])}), style: const TextStyle(color: Colors.white54, fontSize: 12.5)),
   ]);
   // 1) the dashboard photo (winner holding the prize)
   if (photo.startsWith('https://')) {

@@ -506,7 +506,7 @@ class _PlayerCardState extends State<_PlayerCard> {
               color: vals[i] == null ? surface2 : (vals[i]! < 0 ? const Color(0xFFB0605A) : brandRed),
               borderRadius: BorderRadius.circular(4))),
           const SizedBox(height: 4),
-          Text(t('R${hist[i]['round_no']}', 'ج${hist[i]['round_no']}'), style: const TextStyle(color: muted, fontSize: 9.5)),
+          Text(AppLang.tr('fantasy.player_card.r', 'R{a1}', 'ج{a1}', {'a1': hist[i]['round_no']}), style: const TextStyle(color: muted, fontSize: 9.5)),
         ]))),
     ]));
   }

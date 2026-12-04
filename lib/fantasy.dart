@@ -1632,7 +1632,7 @@ class _FancyPageState extends State<FancyPage> {
                   textAlign: TextAlign.center, style: const TextStyle(color: muted)))
               else for (final r in list) ...[
                 Row(children: [
-                  Text(t('Round ${r['round_no']}', 'الجولة ${r['round_no']}'), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                  Text(AppLang.tr('fantasy.fancy_page.round', 'Round {a1}', 'الجولة {a1}', {'a1': r['round_no']}), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
                   const SizedBox(width: 8),
                   Expanded(child: Text(() {
                     final o = DateTime.tryParse('${r['opens_at']}')?.toLocal();
@@ -1672,16 +1672,19 @@ class _FancyPageState extends State<FancyPage> {
                  AppLang.tr('fantasy.fancy_page.teams_locked_matches_on', 'Teams locked · matches on', 'التشكيلات اتقفلت · الماتشات شغالة'),
                  AppLang.tr('fantasy.fancy_page.results_on_thursday_night', 'Results on Thursday night', 'النتايج يوم الخميس بالليل')),
       _      => (Icons.flag_rounded, Colors.white70,
-                 _myRank?['rank'] != null ? t('You finished #${_myRank!['rank']}', 'ترتيبك #${_myRank!['rank']}') : AppLang.tr('fantasy.fancy_page.round_finished', 'Round finished', 'الجولة خلصت'),
+                 _myRank?['rank'] != null ? AppLang.tr('fantasy.fancy_page.you_finished', 'You finished #{a1}', 'ترتيبك #{a1}', {'a1': _myRank!['rank']}) : AppLang.tr('fantasy.fancy_page.round_finished', 'Round finished', 'الجولة خلصت'),
                  _myRank?['rank'] != null
-                   ? t('${(_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0} pts · of ${_myRank!['total_players']} players', '${(_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0} نقطة · من ${_myRank!['total_players']} لاعب')
+                   ? AppLang.tr('fantasy.fancy_page.pts_of_players', '{a1} pts · of {a2} players', '{a1} نقطة · من {a2} لاعب', {'a1': (_myRank!['total_points'] as num?)?.toStringAsFixed(0) ?? 0, 'a2': _myRank!['total_players']})
                    : AppLang.tr('fantasy.fancy_page.the_next_round_opens', 'The next round opens on Friday', 'الجولة الجاية بتفتح يوم الجمعة')),
     };
     const medals = {1: '🥇', 2: '🥈', 3: '🥉'};
     const gold = Color(0xFFFFB300);
-    String place(int r) => isArabic
-        ? (const {1: 'الأول', 2: 'التاني', 3: 'التالت'}[r] ?? 'رقم $r')
-        : (const {1: '1st', 2: '2nd', 3: '3rd'}[r] ?? '${r}th');
+    String place(int r) => switch (r) {
+          1 => AppLang.tr('fantasy.fancy_page.place_1', '1st', 'الأول'),
+          2 => AppLang.tr('fantasy.fancy_page.place_2', '2nd', 'التاني'),
+          3 => AppLang.tr('fantasy.fancy_page.place_3', '3rd', 'التالت'),
+          _ => AppLang.tr('fantasy.fancy_page.place_n', '{r}th', 'رقم {r}', {'r': r}),
+        };
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(color: cardBg, borderRadius: BorderRadius.circular(16), border: Border.all(color: c.withOpacity(0.35))),
@@ -2984,7 +2987,11 @@ class _FantasyTopTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = isArabic ? ['فريقي', 'الترتيب', 'الليجز'] : ['My team', 'Ranking', 'Leagues'];
+    final items = [
+      AppLang.tr('fantasy.fantasy_top_tabs.my_team', 'My team', 'فريقي'),
+      AppLang.tr('fantasy.fantasy_top_tabs.ranking', 'Ranking', 'الترتيب'),
+      AppLang.tr('fantasy.fantasy_top_tabs.leagues', 'Leagues', 'الليجز'),
+    ];
     return Container(
       height: 40,
       padding: const EdgeInsets.all(3),

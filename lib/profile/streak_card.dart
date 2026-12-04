@@ -52,11 +52,11 @@ class StreakCard extends StatelessWidget {
             Text('$cur', style: TextStyle(color: hot ? Colors.white : Colors.white54, fontSize: 34, fontWeight: FontWeight.w900, height: 1)),
             const SizedBox(width: 8),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(AppLang.t('STREAK', 'الستريك'), style: const TextStyle(color: _flameA, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w900)),
-              Text(AppLang.t('gameweeks in a row', 'جولات ورا بعض'), style: const TextStyle(color: Colors.white60, fontSize: 12)),
+              Text(AppLang.tr('profile.streak_card.streak', 'STREAK', 'الستريك'), style: const TextStyle(color: _flameA, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w900)),
+              Text(AppLang.tr('profile.streak_card.gameweeks_in_a_row', 'gameweeks in a row', 'جولات ورا بعض'), style: const TextStyle(color: Colors.white60, fontSize: 12)),
             ])),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(AppLang.t('BEST', 'الأحسن'), style: const TextStyle(color: Colors.white38, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w800)),
+              Text(AppLang.tr('profile.streak_card.best', 'BEST', 'الأحسن'), style: const TextStyle(color: Colors.white38, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w800)),
               Text('$best', style: const TextStyle(color: _gold, fontSize: 18, fontWeight: FontWeight.w900)),
             ]),
             const SizedBox(width: 6),
@@ -77,15 +77,15 @@ class StreakCard extends StatelessWidget {
   }
 
   static String _hint(int cur, int best, int? next, Map<int, int> steps) {
-    if (next == null) return AppLang.t('All milestones done 👑 keep the fire going', 'خلّصت كل المراحل 👑 خلّي النار والعة');
+    if (next == null) return AppLang.tr('profile.streak_card.all_milestones_done_keep', 'All milestones done 👑 keep the fire going', 'خلّصت كل المراحل 👑 خلّي النار والعة');
     final need = next - cur;
     final p = steps[next] ?? 0;
     if (cur == 0) {
-      return AppLang.t('Save your team $need gameweeks in a row → +$p pts', 'احفظ تشكيلتك $need جولات ورا بعض ← +$p نقطة');
+      return AppLang.tr('profile.streak_card.save_your_team_gameweeks', 'Save your team {need} gameweeks in a row → +{p} pts', 'احفظ تشكيلتك {need} جولات ورا بعض ← +{p} نقطة', {'need': need, 'p': p});
     }
     return need == 1
-        ? AppLang.t('Next gameweek = $next in a row → +$p pts', 'الجولة الجاية = $next ورا بعض ← +$p نقطة')
-        : AppLang.t('$need more gameweeks → $next in a row (+$p pts)', 'فاضل $need جولات ← $next ورا بعض (+$p نقطة)');
+        ? AppLang.tr('profile.streak_card.next_gameweek_in_a', 'Next gameweek = {next} in a row → +{p} pts', 'الجولة الجاية = {next} ورا بعض ← +{p} نقطة', {'next': next, 'p': p})
+        : AppLang.tr('profile.streak_card.more_gameweeks_in_a', '{need} more gameweeks → {next} in a row (+{p} pts)', 'فاضل {need} جولات ← {next} ورا بعض (+{p} نقطة)', {'need': need, 'next': next, 'p': p});
   }
 }
 
@@ -164,7 +164,7 @@ Future<void> showStreakExplainer(BuildContext context, {required int best, requi
         crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)))),
           const SizedBox(height: 14),
-          Text(AppLang.t('How the streak works 🔥', 'الستريك بيتحسب إزاي؟ 🔥'),
+          Text(AppLang.tr('profile.flame_painter.how_the_streak_works', 'How the streak works 🔥', 'الستريك بيتحسب إزاي؟ 🔥'),
               style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
           const SizedBox(height: 12),
           for (final (e, en, ar) in const [
@@ -181,7 +181,7 @@ Future<void> showStreakExplainer(BuildContext context, {required int best, requi
           Container(
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white12)),
             child: Column(children: [
-              _row(AppLang.t('In a row', 'ورا بعض'), AppLang.t('Points', 'نقط'), AppLang.t('Total', 'المجموع'), head: true),
+              _row(AppLang.tr('profile.flame_painter.in_a_row', 'In a row', 'ورا بعض'), AppLang.tr('profile.flame_painter.points', 'Points', 'نقط'), AppLang.tr('profile.flame_painter.total', 'Total', 'المجموع'), head: true),
               ...() {
                 var sum = 0;
                 return [
@@ -192,8 +192,7 @@ Future<void> showStreakExplainer(BuildContext context, {required int best, requi
             ]),
           ),
           const SizedBox(height: 12),
-          Text(AppLang.t('Now: $current in a row · best $best → ${streakPointsFor(best)} pts in both arenas',
-              'دلوقتي: $current ورا بعض · أحسن $best ← ${streakPointsFor(best)} نقطة في الاتنين'),
+          Text(AppLang.tr('profile.flame_painter.now_in_a_row', 'Now: {current} in a row · best {best} → {a3} pts in both arenas', 'دلوقتي: {current} ورا بعض · أحسن {best} ← {a3} نقطة في الاتنين', {'current': current, 'best': best, 'a3': streakPointsFor(best)}),
               style: const TextStyle(color: _gold, fontSize: 13, fontWeight: FontWeight.w800)),
         ])),
     ),
@@ -254,15 +253,14 @@ class _StreakLobbyLineState extends State<StreakLobbyLine> {
     String text;
     if (widget.saved) {
       if (cur < 1) return const SizedBox.shrink();
-      text = AppLang.t('🔥 $cur in a row · keep it going next gameweek', '🔥 $cur ورا بعض · كمّل الجولة الجاية');
+      text = AppLang.tr('profile.streak_lobby_line.in_a_row_keep', '🔥 {cur} in a row · keep it going next gameweek', '🔥 {cur} ورا بعض · كمّل الجولة الجاية', {'cur': cur});
     } else {
       final after = cur + 1;
       final p = after > best ? (steps[after] ?? 0) : 0;
-      final plus = p > 0 ? AppLang.t(' (+$p pts)', ' (+$p نقطة)') : '';
+      final plus = p > 0 ? AppLang.tr('profile.streak_lobby_line.pts', ' (+{p} pts)', ' (+{p} نقطة)', {'p': p}) : '';
       text = cur == 0
-          ? AppLang.t('🔥 Save this gameweek\'s team and start your streak$plus', '🔥 احفظ تشكيلة الجولة دي وابدأ الستريك$plus')
-          : AppLang.t('🔥 $cur in a row · save this gameweek\'s team → $after$plus',
-              '🔥 $cur ورا بعض · احفظ تشكيلة الجولة دي وتبقى $after$plus');
+          ? AppLang.tr('profile.streak_lobby_line.save_this_gameweek_s', '🔥 Save this gameweek\'s team and start your streak{plus}', '🔥 احفظ تشكيلة الجولة دي وابدأ الستريك{plus}', {'plus': plus})
+          : AppLang.tr('profile.streak_lobby_line.in_a_row_save', '🔥 {cur} in a row · save this gameweek\'s team → {after}{plus}', '🔥 {cur} ورا بعض · احفظ تشكيلة الجولة دي وتبقى {after}{plus}', {'cur': cur, 'after': after, 'plus': plus});
     }
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

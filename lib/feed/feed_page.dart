@@ -65,7 +65,6 @@ class _FeedPageState extends State<FeedPage> {
   DateTime? _lastLoad;
 
   bool get _ar => AppLang.isArabic;
-  String _t(String en, String ar) => AppLang.t(en, ar);
 
   @override
   void initState() {
@@ -183,7 +182,7 @@ class _FeedPageState extends State<FeedPage> {
       if (!mounted) return;
       if (it == null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(_t('This post is no longer available', 'البوست ده مبقاش موجود'))));
+            content: Text(AppLang.tr('feed.feed_page.this_post_is_no', 'This post is no longer available', 'البوست ده مبقاش موجود'))));
         return;
       }
       await openUgcViewer(context, items: [it], start: 0, isOwner: false, ownerName: '');
@@ -197,7 +196,7 @@ class _FeedPageState extends State<FeedPage> {
     if (!mounted) return;
     if (p == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(_t('This post is no longer available', 'البوست ده مبقاش موجود'))));
+          content: Text(AppLang.tr('feed.feed_page.this_post_is_no', 'This post is no longer available', 'البوست ده مبقاش موجود'))));
       return;
     }
     _open(p, list: [p]);
@@ -261,7 +260,7 @@ class _FeedPageState extends State<FeedPage> {
                           const SizedBox(width: 6),
                           const Text('BDGR', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
                           const SizedBox(width: 6),
-                          Text('📌 ${_t('Pinned', 'متثبّت')}', style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
+                          Text('📌 ${AppLang.tr('feed.feed_page.pinned', 'Pinned', 'متثبّت')}', style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
                         ])),
                         ChAnnounceCard(onTap: () => showChallengeAnnouncement(context)),
                       ]),
@@ -275,7 +274,7 @@ class _FeedPageState extends State<FeedPage> {
                           const SizedBox(width: 6),
                           const Text('BDGR', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
                           const SizedBox(width: 6),
-                          Text('📌 ${_t('Pinned', 'متثبّت')}', style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
+                          Text('📌 ${AppLang.tr('feed.feed_page.pinned', 'Pinned', 'متثبّت')}', style: const TextStyle(color: Colors.white38, fontSize: 11.5)),
                         ])),
                         BLAnnounceCard(info: _bl!, onTap: _openBLAnnounce),
                       ]),
@@ -286,13 +285,13 @@ class _FeedPageState extends State<FeedPage> {
                   else if (_failed)
                     SliverFillRemaining(hasScrollBody: false, child: _message(
                         Icons.wifi_off_rounded,
-                        _t("Couldn't load the feed", 'مقدرناش نحمّل الفيد'),
+                        AppLang.tr('feed.feed_page.couldn_t_load_the', 'Couldn\'t load the feed', 'مقدرناش نحمّل الفيد'),
                         action: TextButton(onPressed: _refresh,
-                            child: Text(_t('Try again', 'جرّب تاني'), style: const TextStyle(color: _gold)))))
+                            child: Text(AppLang.tr('feed.feed_page.try_again', 'Try again', 'جرّب تاني'), style: const TextStyle(color: _gold)))))
                   else if (_posts.isEmpty && _ugc.isEmpty && _moments.isEmpty)
                     SliverFillRemaining(hasScrollBody: false, child: _message(
                         Icons.dynamic_feed_outlined,
-                        _t('Posts from BDGR and the BDGR community show up here', 'بوستات BDGR وكل الناس على BDGR هتظهر هنا')))
+                        AppLang.tr('feed.feed_page.posts_from_bdgr_and', 'Posts from BDGR and the BDGR community show up here', 'بوستات BDGR وكل الناس على BDGR هتظهر هنا')))
                   else ...[
                     ValueListenableBuilder<int>(valueListenable: Ads.version, builder: (_, __, ___) {
                       final entries = _withAds(_entries);
@@ -333,7 +332,7 @@ class _FeedPageState extends State<FeedPage> {
                       child: Center(child: _loadingMore
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: _gold, strokeWidth: 2))
                           : _end && _ugcEnd && _momEnd && (_posts.length + _ugc.length + _moments.length) > 3
-                              ? Text(_t("You're all caught up", 'كده شفت كل حاجة'),
+                              ? Text(AppLang.tr('feed.feed_page.you_re_all_caught', 'You\'re all caught up', 'كده شفت كل حاجة'),
                                   style: const TextStyle(color: Colors.white38, fontSize: 12))
                               : const SizedBox.shrink()),
                     )),
@@ -361,7 +360,7 @@ class _FeedPageState extends State<FeedPage> {
   Widget _headerText() => Padding(
         padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
         child: Row(children: [
-          Text(_t('Feed', 'الفيد'),
+          Text(AppLang.tr('feed.feed_page.feed', 'Feed', 'الفيد'),
               style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
           const Spacer(),
           const Text('B D G R', style: TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w700)),
@@ -392,7 +391,7 @@ class _FeedPageState extends State<FeedPage> {
 
   /// first circle in HIGHLIGHTS: the mascot + NEW → the Badger League announcement
   Widget _blStoryCircle() => !TeaserTexts.classic
-      ? TeaserStoryCircle(feature: 'badger_league', onTap: _openBLAnnounce, label: _t('Badger\nLeague', 'دوري\nبادجر'),
+      ? TeaserStoryCircle(feature: 'badger_league', onTap: _openBLAnnounce, label: AppLang.tr('feed.feed_page.badger_league', 'Badger\nLeague', 'دوري\nبادجر'),
           badge: TeaserTexts.s('badger_league', _bl?.state == 'on' ? 'badge_new' : 'badge_soon'))
       : Padding(
         padding: const EdgeInsetsDirectional.only(end: 12),
@@ -415,11 +414,11 @@ class _FeedPageState extends State<FeedPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
                 decoration: BoxDecoration(color: const Color(0xFFE53935), borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFF0B0B0D), width: 1.5)),
-                child: Text(_t('NEW', 'جديد'), style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
+                child: Text(AppLang.tr('feed.feed_page.new', 'NEW', 'جديد'), style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
               )),
             ]),
             const SizedBox(height: 10),
-            Text(_t('Badger\nLeague', 'دوري\nبادجر'), maxLines: 2, textAlign: TextAlign.center,
+            Text(AppLang.tr('feed.feed_page.badger_league', 'Badger\nLeague', 'دوري\nبادجر'), maxLines: 2, textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.15)),
           ])),
         ),
@@ -485,7 +484,6 @@ class _PostCardState extends State<_PostCard> {
   static const _gold = Brand.navAccent;   // أحمر BDGR (الدهبي للتوثيق بس)
   bool _expanded = false;
 
-  String _t(String en, String ar) => AppLang.t(en, ar);
 
   String _dur(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
@@ -514,14 +512,14 @@ class _PostCardState extends State<_PostCard> {
                 SizedBox(width: 4),
                 OfficialBadge(size: 15),
               ]),
-              Text(p.views > 0 ? '${FeedApi.ago(p.createdAt)} · ${FeedApi.count(p.views)} ${_t('views', 'مشاهدة')}' : FeedApi.ago(p.createdAt),
+              Text(p.views > 0 ? '${FeedApi.ago(p.createdAt)} · ${FeedApi.count(p.views)} ${AppLang.tr('feed.post_card.views', 'views', 'مشاهدة')}' : FeedApi.ago(p.createdAt),
                   style: const TextStyle(color: Colors.white38, fontSize: 11)),
             ])),
             if (p.isPinned)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(color: const Color(0x26FF0000), borderRadius: BorderRadius.circular(20)),
-                child: Text(_t('📌 Pinned', '📌 مثبّت'),
+                child: Text(AppLang.tr('feed.post_card.pinned', '📌 Pinned', '📌 مثبّت'),
                     style: const TextStyle(color: Color(0xFFFF5A5A), fontSize: 11, fontWeight: FontWeight.w700)),
               ),
           ]),

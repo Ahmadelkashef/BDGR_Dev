@@ -278,7 +278,7 @@ class _HighlightsGalleryState extends State<_HighlightsGallery> with SingleTicke
                     const SizedBox(height: 8),
                     Wrap(spacing: 8, runSpacing: 6, children: [
                       if ((h['prize'] ?? '').toString().isNotEmpty) _pill('🏆 ${h['prize']}', _gold),
-                      if (h['points'] != null) _pill(t('${h['points']} pts', '${h['points']} نقطة'), Colors.white),
+                      if (h['points'] != null) _pill(AppLang.tr('fantasy.highlights_gallery.pts', '{a1} pts', '{a1} نقطة', {'a1': h['points']}), Colors.white),
                     ]),
                   ]))),
               ]);

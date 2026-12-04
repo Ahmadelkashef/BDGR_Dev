@@ -154,11 +154,11 @@ class FeedApi {
 
   static String ago(DateTime t) {
     final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return AppLang.t('now', 'دلوقتي');
-    if (d.inMinutes < 60) return AppLang.t('${d.inMinutes}m', 'من ${d.inMinutes} د');
-    if (d.inHours < 24) return AppLang.t('${d.inHours}h', 'من ${d.inHours} س');
-    if (d.inDays == 1) return AppLang.t('yesterday', 'امبارح');
-    if (d.inDays < 7) return AppLang.t('${d.inDays}d', 'من ${d.inDays} أيام');
+    if (d.inMinutes < 1) return AppLang.tr('feed.feed_api.now', 'now', 'دلوقتي');
+    if (d.inMinutes < 60) return AppLang.tr('feed.feed_api.m', '{in_minutes}m', 'من {in_minutes} د', {'in_minutes': d.inMinutes});
+    if (d.inHours < 24) return AppLang.tr('feed.feed_api.h', '{in_hours}h', 'من {in_hours} س', {'in_hours': d.inHours});
+    if (d.inDays == 1) return AppLang.tr('feed.feed_api.yesterday', 'yesterday', 'امبارح');
+    if (d.inDays < 7) return AppLang.tr('feed.feed_api.d', '{in_days}d', 'من {in_days} أيام', {'in_days': d.inDays});
     return '${t.day}/${t.month}/${t.year}';
   }
 

@@ -49,7 +49,7 @@ class _OfficialPostsGridState extends State<OfficialPostsGrid> {
     if (_posts.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 30, 16, 0),
-        child: Center(child: Text(AppLang.t('BDGR posts show up here', 'بوستات BDGR هتظهر هنا'),
+        child: Center(child: Text(AppLang.tr('feed.official_posts_grid.bdgr_posts_show_up', 'BDGR posts show up here', 'بوستات BDGR هتظهر هنا'),
             style: const TextStyle(color: Colors.white38, fontSize: 13))),
       );
     }
@@ -58,7 +58,7 @@ class _OfficialPostsGridState extends State<OfficialPostsGrid> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-          child: Text(AppLang.t('Posts', 'البوستات'),
+          child: Text(AppLang.tr('feed.official_posts_grid.posts', 'Posts', 'البوستات'),
               style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
         ),
         GridView.builder(

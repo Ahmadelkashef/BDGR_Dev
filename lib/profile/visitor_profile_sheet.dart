@@ -223,8 +223,8 @@ class _VisitorProfileSheetState extends State<VisitorProfileSheet> {
                 const SizedBox(height: 12),
                 Text(
                   _iBlocked
-                      ? AppLang.t('You blocked this user', 'إنت عامل بلوك لليوزر ده')
-                      : AppLang.t('This profile is not available', 'البروفايل ده مش متاح'),
+                      ? AppLang.tr('profile.visitor_profile_sheet.you_blocked_this_user', 'You blocked this user', 'إنت عامل بلوك لليوزر ده')
+                      : AppLang.tr('profile.visitor_profile_sheet.this_profile_is_not', 'This profile is not available', 'البروفايل ده مش متاح'),
                   style: const TextStyle(color: Colors.white70, fontSize: 15,
                       fontWeight: FontWeight.w700),
                 ),
@@ -238,7 +238,7 @@ class _VisitorProfileSheetState extends State<VisitorProfileSheet> {
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: Text(AppLang.t('Unblock', 'شيل البلوك')),
+                    child: Text(AppLang.tr('profile.visitor_profile_sheet.unblock', 'Unblock', 'شيل البلوك')),
                   ),
                 ],
               ]),
@@ -315,9 +315,9 @@ class _VisitorProfileSheetState extends State<VisitorProfileSheet> {
                   // stats row — نفس شكل البروفايل
                   Row(
                     children: [
-                      _stat(_fmt(_followersCount), AppLang.t('Followers', 'متابعون')),
-                      _stat(_fmt(_followingCount), AppLang.t('Following', 'يتابع')),
-                      _stat(_fmt(_trophiesCount), AppLang.t('Trophies', 'إنجازات')),
+                      _stat(_fmt(_followersCount), AppLang.tr('profile.visitor_profile_sheet.followers', 'Followers', 'متابعون')),
+                      _stat(_fmt(_followingCount), AppLang.tr('profile.visitor_profile_sheet.following', 'Following', 'يتابع')),
+                      _stat(_fmt(_trophiesCount), AppLang.tr('profile.visitor_profile_sheet.trophies', 'Trophies', 'إنجازات')),
                     ],
                   ),
 
@@ -346,7 +346,7 @@ class _VisitorProfileSheetState extends State<VisitorProfileSheet> {
                                   color: Colors.white, strokeWidth: 2),
                             )
                           : Text(
-                              _isFollowing ? AppLang.t('Following', 'متابَع') : AppLang.t('Follow', 'تابِع'),
+                              _isFollowing ? AppLang.tr('profile.visitor_profile_sheet.following_2', 'Following', 'متابَع') : AppLang.tr('profile.visitor_profile_sheet.follow', 'Follow', 'تابِع'),
                               style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700),
@@ -361,8 +361,7 @@ class _VisitorProfileSheetState extends State<VisitorProfileSheet> {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        AppLang.t('Follow @$_username to view their profile',
-                            'تابِع @$_username عشان تشوف البروفايل'),
+                        AppLang.tr('profile.visitor_profile_sheet.follow_to_view_their', 'Follow @{username} to view their profile', 'تابِع @{username} عشان تشوف البروفايل', {'username': _username}),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                             color: Colors.white38, fontSize: 13),
@@ -382,7 +381,7 @@ class _VisitorProfileSheetState extends State<VisitorProfileSheet> {
                         children: [
                           const Icon(Icons.remove_red_eye_outlined, size: 18),
                           const SizedBox(width: 8),
-                          Text(AppLang.t('See Profile', 'شوف البروفايل'),
+                          Text(AppLang.tr('profile.visitor_profile_sheet.see_profile', 'See Profile', 'شوف البروفايل'),
                               style: const TextStyle(
                                   fontSize: 14, fontWeight: FontWeight.w600)),
                           const SizedBox(width: 4),

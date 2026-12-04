@@ -162,7 +162,7 @@ Future<void> showChallengeInvite(BuildContext context, {required String uid, Map
                   final ok = res.where((x) => x['ok'] == true).map((x) => _arena('${x['arena']}')).toList();
                   final bad = res.where((x) => x['ok'] != true).toList();
                   msg = ok.isNotEmpty
-                      ? AppLang.t('⚔️ Challenge sent · ${ok.join(' · ')} · waiting for the answer', '⚔️ التحدي اتبعت · ${ok.join(' · ')} · مستنيين رده')
+                      ? AppLang.tr('fantasy.challenge_api.challenge_sent_waiting_for', '⚔️ Challenge sent · {a1} · waiting for the answer', '⚔️ التحدي اتبعت · {a1} · مستنيين رده', {'a1': ok.join(' · ')})
                       : _errText(bad.isEmpty ? null : '${bad.first['error']}');
                   if (ok.isNotEmpty) HapticFeedback.mediumImpact();
                 }
@@ -368,7 +368,7 @@ class _ChallengesPageState extends State<ChallengesPage> {
     switch (st) {
       case 'pending':
         if (dir == 'in') {
-          sub = AppLang.t('Challenges you · answer before ${chDeadline(ev?['deadline'])}', 'بيتحداك · رد قبل ${chDeadline(ev?['deadline'])}');
+          sub = AppLang.tr('fantasy.challenges_page.challenges_you_answer_before', 'Challenges you · answer before {a1}', 'بيتحداك · رد قبل {a1}', {'a1': chDeadline(ev?['deadline'])});
           subC = _gold;
           trail = busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
               : Row(mainAxisSize: MainAxisSize.min, children: [
@@ -377,7 +377,7 @@ class _ChallengesPageState extends State<ChallengesPage> {
                   _btn(AppLang.tr('fantasy.challenges_page.accept', 'Accept', 'وافق'), _red, () => _accept(x)),
                 ]);
         } else {
-          sub = AppLang.t('⏳ Waiting · until ${chDeadline(ev?['deadline'])}', '⏳ مستني رده · لحد ${chDeadline(ev?['deadline'])}');
+          sub = AppLang.tr('fantasy.challenges_page.waiting_until', '⏳ Waiting · until {a1}', '⏳ مستني رده · لحد {a1}', {'a1': chDeadline(ev?['deadline'])});
           trail = busy ? null : TextButton(onPressed: () => _cancel(x),
               child: Text(AppLang.tr('fantasy.challenges_page.cancel', 'Cancel', 'إلغاء'), style: const TextStyle(color: Colors.white54)));
         }
@@ -412,7 +412,7 @@ class _ChallengesPageState extends State<ChallengesPage> {
             style: TextStyle(color: res == 'win' ? _gold : res == 'loss' ? Colors.white54 : Colors.white70, fontWeight: FontWeight.w900));
       case 'declined':
         sub = dir == 'out'
-            ? AppLang.t('❌ Declined${x['reason'] != null ? ' · ${_reason(x['reason'])}' : ''}', '❌ رفض${x['reason'] != null ? ' · ${_reason(x['reason'])}' : ''}')
+            ? AppLang.tr('fantasy.challenges_page.declined', '❌ Declined{a1}', '❌ رفض{a1}', {'a1': x['reason'] != null ? ' · ${_reason(x['reason'])}' : ''})
             : AppLang.tr('fantasy.challenges_page.you_declined', 'You declined', 'إنت رفضت');
       case 'cancelled':
         sub = AppLang.tr('fantasy.challenges_page.cancelled', 'Cancelled', 'اتلغى');

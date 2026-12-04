@@ -1901,7 +1901,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                   border: Border.all(color: const Color(0x8CFFB300)),
                 ),
                 child: Text(
-                  AppLang.t('🏆 Badger Cup champion', '🏆 بطل كاس بادجر') + (_cupTitles > 1 ? ' ×$_cupTitles' : ''),
+                  AppLang.tr('profile.profile_page.badger_cup_champion', '🏆 Badger Cup champion', '🏆 بطل كاس بادجر') + (_cupTitles > 1 ? ' ×$_cupTitles' : ''),
                   style: const TextStyle(color: Color(0xFFFFB300), fontSize: 12, fontWeight: FontWeight.w800)),
               ),
             ],
@@ -3859,13 +3859,13 @@ class _MomentViewerSheetState extends State<_MomentViewerSheet> {
                 const SizedBox(height: 18),
                 _engBtn(
                   icon: Icons.mode_comment_outlined,
-                  label: _commentsCount > 0 ? _short(_commentsCount) : AppLang.t('Comment', 'تعليق'),
+                  label: _commentsCount > 0 ? _short(_commentsCount) : AppLang.tr('profile.moment_viewer_sheet.comment', 'Comment', 'تعليق'),
                   onTap: _openComments,
                 ),
                 const SizedBox(height: 18),
                 _engBtn(
                   icon: _sharing ? Icons.hourglass_top : Icons.ios_share,
-                  label: _sharing ? '...' : AppLang.t('Share', 'شارك'),
+                  label: _sharing ? '...' : AppLang.tr('profile.moment_viewer_sheet.share', 'Share', 'شارك'),
                   onTap: _share,
                 ),
               ],
@@ -3880,7 +3880,7 @@ class _MomentViewerSheetState extends State<_MomentViewerSheet> {
                   color: Colors.white70, size: 16,
                   shadows: [Shadow(color: Colors.black54, blurRadius: 4)]),
               const SizedBox(width: 6),
-              Text(AppLang.t('${_short(_viewsCount)} views', '${_short(_viewsCount)} مشاهدة'),
+              Text(AppLang.tr('profile.moment_viewer_sheet.views', '{a1} views', '{a1} مشاهدة', {'a1': _short(_viewsCount)}),
                   style: const TextStyle(
                       color: Colors.white70, fontSize: 12.5,
                       fontWeight: FontWeight.w600,
@@ -3896,12 +3896,12 @@ class _MomentViewerSheetState extends State<_MomentViewerSheet> {
           padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + bottom),
           child: Row(children: [
             Expanded(child: _actionBtn(
-              Icons.swap_horiz, AppLang.t('Replace', 'استبدال'),
+              Icons.swap_horiz, AppLang.tr('profile.moment_viewer_sheet.replace', 'Replace', 'استبدال'),
               Colors.white60, widget.onReplace,
             )),
             const SizedBox(width: 8),
             Expanded(child: _actionBtn(
-              Icons.delete_outline, AppLang.t('Delete', 'مسح'),
+              Icons.delete_outline, AppLang.tr('profile.moment_viewer_sheet.delete', 'Delete', 'مسح'),
               Colors.white38, widget.onDelete,
             )),
           ]),
@@ -3982,7 +3982,7 @@ class _MomentViewerSheetState extends State<_MomentViewerSheet> {
       builder: (ctx) => SafeArea(
         child: ListTile(
           leading: const Icon(Icons.flag_outlined, color: Colors.white70),
-          title: Text(AppLang.t('Report', 'إبلاغ'), style: const TextStyle(color: Colors.white)),
+          title: Text(AppLang.tr('profile.moment_viewer_sheet.report', 'Report', 'إبلاغ'), style: const TextStyle(color: Colors.white)),
           onTap: () {
             Navigator.pop(ctx);
             _openReport();
@@ -4062,7 +4062,6 @@ class _ImageViewSheet extends StatelessWidget {
     final mq     = MediaQuery.of(context);
     final bottom = mq.padding.bottom;
     final imgH   = (mq.size.height * 0.62).clamp(220.0, 760.0).toDouble();
-    final ar     = AppLang.isArabic;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Stack(children: [
         Container(height: imgH, width: double.infinity,
@@ -4089,10 +4088,10 @@ class _ImageViewSheet extends StatelessWidget {
         color: const Color(0xFF1A1A1A),
         padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottom),
         child: Row(children: [
-          Expanded(child: _btn(Icons.edit_outlined, ar ? 'غيّر الصورة' : 'Change',
+          Expanded(child: _btn(Icons.edit_outlined, AppLang.tr('profile.image_view_sheet.change', 'Change', 'غيّر الصورة'),
               const Color(0xFFFF0000), onEdit)),
           const SizedBox(width: 10),
-          Expanded(child: _btn(Icons.delete_outline, ar ? 'شيل الصورة' : 'Remove',
+          Expanded(child: _btn(Icons.delete_outline, AppLang.tr('profile.image_view_sheet.remove', 'Remove', 'شيل الصورة'),
               Colors.white70, onRemove)),
         ]),
       ),
@@ -5557,13 +5556,13 @@ class _CommentsSheetState extends State<_CommentsSheet> {
           if (canDelete)
             ListTile(
               leading: const Icon(Icons.delete_outline, color: Color(0xFFFF5C5C)),
-              title: Text(AppLang.t('Delete', 'مسح'), style: const TextStyle(color: Color(0xFFFF5C5C))),
+              title: Text(AppLang.tr('profile.comments_sheet.delete', 'Delete', 'مسح'), style: const TextStyle(color: Color(0xFFFF5C5C))),
               onTap: () { Navigator.pop(ctx); _deleteComment(c); },
             ),
           if (!mine)
             ListTile(
               leading: const Icon(Icons.flag_outlined, color: Colors.white70),
-              title: Text(AppLang.t('Report', 'إبلاغ'), style: const TextStyle(color: Colors.white)),
+              title: Text(AppLang.tr('profile.comments_sheet.report', 'Report', 'إبلاغ'), style: const TextStyle(color: Colors.white)),
               onTap: () {
                 Navigator.pop(ctx);
                 showModalBottomSheet<void>(
@@ -5587,13 +5586,13 @@ class _CommentsSheetState extends State<_CommentsSheet> {
       context: context,
       builder: (d) => AlertDialog(
         backgroundColor: const Color(0xFF1A1A1A),
-        title: Text(AppLang.t('Delete comment?', 'تمسح التعليق ده؟'),
+        title: Text(AppLang.tr('profile.comments_sheet.delete_comment', 'Delete comment?', 'تمسح التعليق ده؟'),
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(d, false),
-              child: Text(AppLang.t('Cancel', 'إلغاء'), style: const TextStyle(color: Colors.white70))),
+              child: Text(AppLang.tr('profile.comments_sheet.cancel', 'Cancel', 'إلغاء'), style: const TextStyle(color: Colors.white70))),
           TextButton(onPressed: () => Navigator.pop(d, true),
-              child: Text(AppLang.t('Delete', 'امسح'), style: const TextStyle(
+              child: Text(AppLang.tr('profile.comments_sheet.delete_2', 'Delete', 'امسح'), style: const TextStyle(
                   color: Color(0xFFFF5C5C), fontWeight: FontWeight.w800))),
         ],
       ),
@@ -5716,7 +5715,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
           height: 46,
           child: Stack(alignment: Alignment.center, children: [
             Text(
-              _loading ? AppLang.t('Comments', 'التعليقات')
+              _loading ? AppLang.tr('profile.comments_sheet.comments', 'Comments', 'التعليقات')
                   : AppLang.t(n == 1 ? '1 comment' : '${_short(n)} comments',
                               '${_short(n)} تعليق'),
               style: const TextStyle(color: Colors.white, fontSize: 15.5,
@@ -5738,7 +5737,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Icons.mode_comment_outlined, color: Colors.white24, size: 40),
                       const SizedBox(height: 10),
-                      Text(AppLang.t('No comments yet. Be the first!', 'مفيش تعليقات لسه. خليك أول واحد!'),
+                      Text(AppLang.tr('profile.comments_sheet.no_comments_yet_be', 'No comments yet. Be the first!', 'مفيش تعليقات لسه. خليك أول واحد!'),
                           style: const TextStyle(color: Colors.white38, fontSize: 13.5)),
                     ]))
                   : ListView.builder(
@@ -5766,7 +5765,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   minLines:   1,
                   style: const TextStyle(color: Colors.white, fontSize: 14),
                   decoration: InputDecoration(
-                    hintText: AppLang.t('Add a comment…', 'اكتب تعليق…'),
+                    hintText: AppLang.tr('profile.comments_sheet.add_a_comment', 'Add a comment…', 'اكتب تعليق…'),
                     hintStyle: const TextStyle(color: Colors.white38),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
@@ -5869,20 +5868,20 @@ class _ReportSheetState extends State<_ReportSheet> {
           const Icon(Icons.check_circle_outline,
               color: Color(0xFFFF0000), size: 48),
           const SizedBox(height: 12),
-          Text(AppLang.t('Report submitted', 'البلاغ اتبعت'),
+          Text(AppLang.tr('profile.report_sheet.report_submitted', 'Report submitted', 'البلاغ اتبعت'),
               style: const TextStyle(color: Colors.white, fontSize: 16,
                   fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
-          Text(AppLang.t("We'll review this content shortly.", 'هنراجع المحتوى ده قريب.'),
+          Text(AppLang.tr('profile.report_sheet.we_ll_review_this', 'We\'ll review this content shortly.', 'هنراجع المحتوى ده قريب.'),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white54, fontSize: 13)),
           const SizedBox(height: 20),
         ] else ...[
-          Text(AppLang.t('Report Content', 'إبلاغ عن محتوى'),
+          Text(AppLang.tr('profile.report_sheet.report_content', 'Report Content', 'إبلاغ عن محتوى'),
               style: const TextStyle(color: Colors.white, fontSize: 16,
                   fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text(AppLang.t('Why are you reporting this?', 'ليه بتبلّغ عن ده؟'),
+          Text(AppLang.tr('profile.report_sheet.why_are_you_reporting', 'Why are you reporting this?', 'ليه بتبلّغ عن ده؟'),
               style: const TextStyle(color: Colors.white54, fontSize: 13)),
           const SizedBox(height: 16),
           // Reasons list
@@ -5941,7 +5940,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                   ? const SizedBox(width: 20, height: 20,
                       child: CircularProgressIndicator(
                           color: Colors.white, strokeWidth: 2))
-                  : Text(AppLang.t('Submit Report', 'ابعت البلاغ'),
+                  : Text(AppLang.tr('profile.report_sheet.submit_report', 'Submit Report', 'ابعت البلاغ'),
                       style: const TextStyle(fontWeight: FontWeight.w700,
                           fontSize: 15)),
             ),

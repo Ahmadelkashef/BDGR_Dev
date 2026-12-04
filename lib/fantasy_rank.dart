@@ -127,7 +127,7 @@ class _FantasyRankTabState extends State<FantasyRankTab> {
     if (b == null) return '';
     switch (_period) {
       case 'round':  return widget.isArabic ? '${b['label_ar']}' : '${b['label_en']}';
-      case 'month':  return t('${_monthLabel(_key ?? '')} month', 'شهر ${_monthLabel(_key ?? '')}');
+      case 'month':  return AppLang.tr('fantasy.fantasy_rank_tab.month_2', '{a1} month', 'شهر {a1}', {'a1': _monthLabel(_key ?? '')});
       default:       return widget.isArabic ? '${b['label_ar']}' : '${b['label_en']}';
     }
   }
@@ -310,7 +310,7 @@ class _FantasyRankTabState extends State<FantasyRankTab> {
             if (_leagues.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
               child: Text(AppLang.tr('fantasy.fantasy_rank_tab.my_leagues', 'MY LEAGUES', 'ليجزي'), style: const TextStyle(color: muted, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 1))),
             for (final l in _leagues)
-              tile('${l['icon']}', '${l['name']}', t('${l['members']} members', '${l['members']} عضو'), ('league', l['league_id'] as String)),
+              tile('${l['icon']}', '${l['name']}', AppLang.tr('fantasy.fantasy_rank_tab.members', '{a1} members', '{a1} عضو', {'a1': l['members']}), ('league', l['league_id'] as String)),
           ]),
         ));
       },
@@ -405,7 +405,7 @@ class _FantasyRankTabState extends State<FantasyRankTab> {
           child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 16), children: [
             head(AppLang.tr('fantasy.fantasy_rank_tab.week', 'WEEK', 'الأسبوع')),
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final r in _roundList) chip('round', '${r['key']}', t('Round ${r['key']}', 'الجولة ${r['key']}'),
+              for (final r in _roundList) chip('round', '${r['key']}', AppLang.tr('fantasy.fantasy_rank_tab.round_2', 'Round {a1}', 'الجولة {a1}', {'a1': r['key']}),
                 tag: r['state'] == 'finished' ? null : (r['state'] == 'live' ? '🔴' : '🟢')),
             ])),
             if (_monthList.isNotEmpty) ...[
@@ -470,7 +470,7 @@ class _FantasyRankTabState extends State<FantasyRankTab> {
         Text(me ? AppLang.tr('fantasy.fantasy_rank_tab.you', 'You', 'إنت') : '${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
           style: TextStyle(color: me ? Brand.green : Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
         const SizedBox(height: 1),
-        Text(t('${r['points']} pts', '${r['points']} نقطة'),
+        Text(AppLang.tr('fantasy.fantasy_rank_tab.pts', '{a1} pts', '{a1} نقطة', {'a1': r['points']}),
           style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w600)),
         const SizedBox(height: 10),
         Container(
@@ -606,8 +606,8 @@ class _FantasyRankTabState extends State<FantasyRankTab> {
               style: TextStyle(color: me ? Brand.green : Colors.white, fontSize: 14.5, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Row(children: [
-              Text(_period == 'round' ? t('${r['points']} pts', '${r['points']} نقطة')
-                  : t('${r['points']} pts · ${r['rounds']} rds', '${r['points']} نقطة · ${r['rounds']} جولة'),
+              Text(_period == 'round' ? AppLang.tr('fantasy.fantasy_rank_tab.pts', '{a1} pts', '{a1} نقطة', {'a1': r['points']})
+                  : AppLang.tr('fantasy.fantasy_rank_tab.pts_rds', '{a1} pts · {a2} rds', '{a1} نقطة · {a2} جولة', {'a1': r['points'], 'a2': r['rounds']}),
                 style: const TextStyle(color: muted, fontSize: 12)),
               if (r['tied'] == true) GestureDetector(
                 onTap: () => showTieBreakSheet(context, widget.isArabic, period: _period, draft: _boardDraft, tb: r['tb'] as Map?, name: me ? AppLang.tr('fantasy.fantasy_rank_tab.you', 'You', 'إنت') : '${r['name']}'),
@@ -744,13 +744,13 @@ class FantasyTieRules extends StatelessWidget {
       ('💰', AppLang.tr('fantasy.fantasy_tie_rules.more_money_left', 'More money left', 'فلوس متبقية أكتر'), AppLang.tr('fantasy.fantasy_tie_rules.same_points_with_a', 'Same points with a cheaper squad = smarter team.', 'نفس النقط بفلوس أقل = فريق أذكى.'),
         tb == null || tb!['remaining'] == null ? null : '${tb!['remaining']}M'),
       ('©️', AppLang.tr('fantasy.fantasy_tie_rules.higher_captain_points', 'Higher captain points', 'نقط الكابتن أعلى'), AppLang.tr('fantasy.fantasy_tie_rules.your_captain_scored_more', 'Your captain scored more.', 'الكابتن بتاعك جاب نقط أكتر.'),
-        tb == null || tb!['captain_points'] == null ? null : t('${tb!['captain_points']} pts', '${tb!['captain_points']} نقطة')),
+        tb == null || tb!['captain_points'] == null ? null : AppLang.tr('fantasy.fantasy_tie_rules.pts', '{a1} pts', '{a1} نقطة', {'a1': tb!['captain_points']})),
       ('⏱️', AppLang.tr('fantasy.fantasy_tie_rules.saved_earlier', 'Saved earlier', 'حفظ التشكيلة بدري'), AppLang.tr('fantasy.fantasy_tie_rules.your_final_squad_was', 'Your final squad was saved earlier (to the second).', 'آخر حفظ لتشكيلتك كان أبدر (بالثانية).'),
         tb == null || tb!['saved_at'] == null ? null : _fmtTime(DateTime.tryParse('${tb!['saved_at']}')?.toLocal())),
     ];
     final cumulative = [
       ('🔥', AppLang.tr('fantasy.fantasy_tie_rules.best_single_week', 'Best single week', 'أعلى أسبوع لوحده'), AppLang.tr('fantasy.fantasy_tie_rules.your_best_week_in', 'Your best week in the period.', 'أحسن أسبوع ليك في الفترة.'),
-        tb == null || tb!['best_week'] == null ? null : t('${tb!['best_week']} pts', '${tb!['best_week']} نقطة')),
+        tb == null || tb!['best_week'] == null ? null : AppLang.tr('fantasy.fantasy_tie_rules.pts', '{a1} pts', '{a1} نقطة', {'a1': tb!['best_week']})),
       ('🔟', AppLang.tr('fantasy.fantasy_tie_rules.more_top_10_finishes', 'More top-10 finishes', 'مرات أكتر في التوب 10'), AppLang.tr('fantasy.fantasy_tie_rules.how_many_weeks_you', 'How many weeks you finished in the top 10.', 'كام أسبوع طلعت فيه في التوب 10.'),
         tb == null || tb!['top10'] == null ? null : '${tb!['top10']}'),
       ('📈', AppLang.tr('fantasy.fantasy_tie_rules.higher_participation', 'Higher participation', 'نسبة مشاركة أعلى'), AppLang.tr('fantasy.fantasy_tie_rules.weeks_you_played_weeks', 'Weeks you played ÷ weeks available since you joined Fantasy.', 'الأسابيع اللي لعبتها ÷ الأسابيع اللي كانت متاحة لك من ساعة ما دخلت الفانتازي.'),

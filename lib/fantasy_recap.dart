@@ -231,8 +231,7 @@ class _RecapSheetState extends State<_RecapSheet> {
       final m = _m;
       await Share.shareXFiles(
         [XFile.fromData(data.buffer.asUint8List(), mimeType: 'image/png', name: 'bdgr_round.png')],
-        text: t('I got ${_fmtInt(m['points'] as num?)} pts in $_roundName on BDGR Fantasy ⚽ beat me: ${Brand.shareLinkBase}',
-            'جبت ${_fmtInt(m['points'] as num?)} نقطة في $_roundName على BDGR فانتازي ⚽ تعالى اغلبني: ${Brand.shareLinkBase}'),
+        text: AppLang.tr('fantasy.recap_sheet.i_got_pts_in', 'I got {a1} pts in {round_name} on BDGR Fantasy ⚽ beat me: {share_link_base}', 'جبت {a1} نقطة في {round_name} على BDGR فانتازي ⚽ تعالى اغلبني: {share_link_base}', {'a1': _fmtInt(m['points'] as num?), 'round_name': _roundName, 'share_link_base': Brand.shareLinkBase}),
       );
     } catch (e) {
       debugPrint('recap share error: $e');
@@ -393,7 +392,7 @@ class _RecapSheetState extends State<_RecapSheet> {
           // الترتيب بيتحرك من ترتيبك اللي فات للجديد (موشن المرحلة ١)
           CountBetween(from: prev ?? rank ?? 0, to: rank ?? 0, ms: 1400, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900,
             fontFeatures: [FontFeature.tabularFigures()]), format: (v) => _fmtInt(v)),
-          Text(t('  of ${_fmtInt(m['total'] as num?)}', '  من ${_fmtInt(m['total'] as num?)}'),
+          Text(AppLang.tr('fantasy.recap_sheet.of', '  of {a1}', '  من {a1}', {'a1': _fmtInt(m['total'] as num?)}),
             style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w700)),
           if (up != null && up != 0) ...[
             const SizedBox(width: 8),
@@ -462,7 +461,7 @@ class _RecapSheetState extends State<_RecapSheet> {
             style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
           Text(rank == null
               ? AppLang.tr('fantasy.recap_sheet.not_in_the_table', 'Not in the table yet · invite a friend', 'لسه مش في الترتيب · اعزم صاحب')
-              : t('#${_fmtInt(rank)} of ${_fmtInt(bl['teams'] as num?)} teams this month', '#${_fmtInt(rank)} من ${_fmtInt(bl['teams'] as num?)} فريق الشهر ده'),
+              : AppLang.tr('fantasy.recap_sheet.of_teams_this_month', '#{a1} of {a2} teams this month', '#{a1} من {a2} فريق الشهر ده', {'a1': _fmtInt(rank), 'a2': _fmtInt(bl['teams'] as num?)}),
             style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
         ])),
         Text('+${_fmtInt(bl['round_points'] as num?)}', style: const TextStyle(color: _gold, fontSize: 15, fontWeight: FontWeight.w900)),
@@ -479,8 +478,7 @@ class _RecapSheetState extends State<_RecapSheet> {
       Text(AppLang.tr('fantasy.recap_sheet.you_missed', 'You missed {round_name}', 'فاتتك {round_name}', {'round_name': _roundName}),
         style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
       const SizedBox(height: 6),
-      Text(t('The top player got ${_fmtInt(m['top'] as num?)} pts · ${_fmtInt(m['total'] as num?)} played',
-             'الأول جاب ${_fmtInt(m['top'] as num?)} نقطة · لعب ${_fmtInt(m['total'] as num?)} لاعب'),
+      Text(AppLang.tr('fantasy.recap_sheet.the_top_player_got', 'The top player got {a1} pts · {a2} played', 'الأول جاب {a1} نقطة · لعب {a2} لاعب', {'a1': _fmtInt(m['top'] as num?), 'a2': _fmtInt(m['total'] as num?)}),
         textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 13)),
     ]),
   );
