@@ -111,6 +111,7 @@ class LangSwitch extends StatelessWidget {
             value: l.code,
             height: 42,
             child: Row(children: [
+              ..._flag(l),
               Expanded(
                 child: Text(l.name,
                     textDirection: l.rtl ? TextDirection.rtl : TextDirection.ltr,
@@ -125,6 +126,11 @@ class LangSwitch extends StatelessWidget {
     );
     if (picked != null) await _choose(picked);
   }
+
+  /// علم اللغة جوه القايمة بس (الزرار نفسه من غير علم). سويتش lang_menu_flags، واللغة اللي ملهاش علم بتظهر عادي
+  List<Widget> _flag(AppLangInfo l) => (!AppLang.menuFlags || l.flag == null)
+      ? const <Widget>[]
+      : [Text(l.flag!, style: const TextStyle(fontSize: 18, height: 1.1)), const SizedBox(width: 10)];
 
   // ── الشكل القديم (lang_picker_style = toggle) ─────────────────────────────
   BoxDecoration get _box => BoxDecoration(
@@ -212,6 +218,7 @@ class LangSwitch extends StatelessWidget {
               for (final l in langs)
                 ListTile(
                   onTap: () => Navigator.of(ctx).pop(l.code),
+                  leading: _flag(l).isEmpty ? null : _flag(l).first,
                   title: Text(l.name,
                       textDirection: l.rtl ? TextDirection.rtl : TextDirection.ltr,
                       style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),

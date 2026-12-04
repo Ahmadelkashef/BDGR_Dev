@@ -15,17 +15,20 @@ class AppLangInfo {
   final String code;
   final String name;
   final bool rtl;
-  const AppLangInfo(this.code, this.name, this.rtl);
+  /// علم اللغة (emoji) من الداشبورد — بيظهر جوه قايمة اللغات بس (سويتش lang_menu_flags). null = من غير علم
+  final String? flag;
+  const AppLangInfo(this.code, this.name, this.rtl, [this.flag]);
   /// اللي بيتكتب على الزرار: EN للإنجليزي، والباقي اسمه بلغته (عربي، Français…)
   String get label => code == 'en' ? 'EN' : name;
   /// الحروف الصغيرة على زرار 🌐: EN / ع / FR …
   String get short => code == 'en' ? 'EN' : code == 'ar' ? 'ع' : code.toUpperCase();
-  Map<String, Object> toJson() => {'code': code, 'name': name, 'rtl': rtl};
+  Map<String, Object> toJson() => {'code': code, 'name': name, 'rtl': rtl, if (flag != null) 'flag': flag!};
   static AppLangInfo? fromJson(Object? j) {
     if (j is! Map) return null;
     final c = '${j['code'] ?? ''}';
     if (c.isEmpty) return null;
-    return AppLangInfo(c, '${j['name'] ?? c}', j['rtl'] == true);
+    final f = '${j['flag'] ?? ''}'.trim();
+    return AppLangInfo(c, '${j['name'] ?? c}', j['rtl'] == true, f.isEmpty ? null : f);
   }
 }
 
@@ -62,6 +65,8 @@ class AppLang {
   static bool pickerMenu = true;
   /// دايرة 🌐 تالتة في هيدر الفانتازي جنب 👤 و ؟ — سويتش fantasy_lang_icon = show | hide
   static bool fantasyIcon = true;
+  /// أعلام جنب أسماء اللغات جوه القايمة — سويتش lang_menu_flags = show | hide
+  static bool menuFlags = true;
   /// سويتش الطوارئ app_texts_source: db = نصوص الداشبورد، code = نصوص الكود بس
   static bool _useDb = true;
 
@@ -232,6 +237,7 @@ class AppLang {
         'fantasy_button': fantasyButton ? 'show' : 'hide',
         'picker_style': pickerMenu ? 'menu' : 'toggle',
         'fantasy_icon': fantasyIcon ? 'show' : 'hide',
+        'menu_flags': menuFlags ? 'show' : 'hide',
       }));
       if (want != code) return; // اليوزر غيّر اللغة في النص
       final got = '${r['lang'] ?? want}';
@@ -268,6 +274,7 @@ class AppLang {
     if (r['fantasy_button'] != null) fantasyButton = '${r['fantasy_button']}' != 'hide';
     if (r['picker_style'] != null) pickerMenu = '${r['picker_style']}' != 'toggle';
     if (r['fantasy_icon'] != null) fantasyIcon = '${r['fantasy_icon']}' != 'hide';
+    if (r['menu_flags'] != null) menuFlags = '${r['menu_flags']}' != 'hide';
   }
 
   static Future<void> _loadMeta() async {
