@@ -131,9 +131,12 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
   @override
   void initState() {
     super.initState();
-    final secs = (widget.ad.durationS ?? 3).clamp(2, 15).toInt();
-    // 3 أوضاع من الداشبورد: auto = بيتقفل لوحده · x = بيفضل لحد ✕ · x_after = ✕ بعد المدة وبيفضل
-    final mode = widget.ad.closeMode ?? 'auto';
+    // 3 أوضاع من الداشبورد (الأونر 4 ديسمبر):
+    //  auto    = بيقعد 2–5 ثواني ويتقفل لوحده، والفيديو بيتقطع عندها
+    //  x       = بيفضل لحد ✕ (ظاهرة على طول)، الفيديو بيكمّل لآخره ويقف على آخر لقطة
+    //  x_after = الثواني = إمتى ✕ تظهر بس، والفيديو بيكمّل لآخره ويقف على آخر لقطة
+    final mode = _mode;
+    final secs = mode == 'auto' ? (widget.ad.durationS ?? 3).clamp(2, 5).toInt() : (widget.ad.durationS ?? 3).clamp(1, 15).toInt();
     _p = AnimationController(vsync: this, duration: Duration(seconds: secs))
       ..addStatusListener((s) {
         if (s != AnimationStatus.completed) return;
@@ -160,6 +163,13 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
       _closeTimer = Timer(Duration(seconds: after), () { if (mounted) setState(() => _canClose = true); });
     }
   }
+
+  String get _mode => const {'x', 'x_after'}.contains(widget.ad.closeMode) ? widget.ad.closeMode! : 'auto';
+
+  /// الصورة / الفيديو حسب الوضع
+  Widget _media(AdItem ad) => _mode == 'auto'
+      ? AdMedia(ad, videoMax: _p.duration?.inSeconds)
+      : AdMedia(ad, videoLoop: false, useDurationCap: false);
 
   bool _foreground = true;
   void _sync() {
@@ -229,14 +239,15 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
                 borderRadius: BorderRadius.circular(24),
                 child: Stack(fit: StackFit.expand, children: [
                   if (widget.dock)
-                    Hero(tag: takeoverHeroTag(ad), flightShuttleBuilder: takeoverShuttle, child: AdMedia(ad))
+                    Hero(tag: takeoverHeroTag(ad), flightShuttleBuilder: takeoverShuttle, child: _media(ad))
                   else
-                    AdMedia(ad),
+                    _media(ad),
                   const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
                       begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, 0.2, 0.55, 1],
                       colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0xDD000000)]))),
                   Positioned(left: 12, right: 12, top: 10, child: Column(children: [
-                    AnimatedBuilder(animation: _p, builder: (_, __) => ClipRRect(
+                    // الشريط: في auto = المدة، في x_after = لحد ما ✕ تظهر، في x = مفيش شريط
+                    AnimatedBuilder(animation: _p, builder: (_, __) => (_mode == 'x' || (_mode == 'x_after' && _canClose)) ? const SizedBox(height: 2.5) : ClipRRect(
                       borderRadius: BorderRadius.circular(2),
                       child: LinearProgressIndicator(value: _p.value, minHeight: 2.5,
                           backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(Colors.white)))),

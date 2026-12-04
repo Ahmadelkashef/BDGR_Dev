@@ -271,9 +271,15 @@ class AdTextLine extends StatelessWidget {
 
 /// صورة أو فيديو الإعلان (الفيديو صامت ومتكرر، بيتكاش على الموبايل)
 class AdMedia extends StatelessWidget {
-  const AdMedia(this.ad, {super.key, this.fit = BoxFit.cover});
+  const AdMedia(this.ad, {super.key, this.fit = BoxFit.cover, this.videoMax, this.videoLoop = true, this.useDurationCap = true});
   final AdItem ad;
   final BoxFit fit;
+  /// الفيديو بيقف عند الثانية دي (null + useDurationCap = مدة الإعلان durationS)
+  final int? videoMax;
+  /// false = الفيديو بيشتغل مرة لحد آخره ويقف على آخر لقطة
+  final bool videoLoop;
+  /// false = مفيش حد للفيديو خالص (بيكمّل لآخر مدته الحقيقية)
+  final bool useDurationCap;
   @override
   Widget build(BuildContext context) {
     final url = ad.media;
@@ -282,7 +288,10 @@ class AdMedia extends StatelessWidget {
           alignment: Alignment.center, child: AdLogo(ad, size: 44));
     }
     // لو للإعلان مدة (زي الكارت الكبير)، الفيديو بيقف عندها
-    if (ad.isVideo) return AdVideo(url: url, poster: ad.poster, fit: fit, maxSeconds: ad.durationS);
+    if (ad.isVideo) {
+      return AdVideo(url: url, poster: ad.poster, fit: fit, loop: videoLoop,
+          maxSeconds: useDurationCap ? (videoMax ?? ad.durationS) : null);
+    }
     return Image(
       image: MediaCache.image(url), fit: fit,
       errorBuilder: (_, __, ___) => Container(color: const Color(0xFF15151B)),
