@@ -72,10 +72,12 @@ Future<void> _openRankingPage(BuildContext context, bool isArabic, VoidCallback?
 
 /// full page with a back arrow around a fantasy tab (ranking / leagues)
 class _LaunchSubPage extends StatelessWidget {
-  const _LaunchSubPage({required this.isArabic, required this.title, required this.child});
+  const _LaunchSubPage({required this.isArabic, required this.title, required this.child, this.trailing});
   final bool isArabic;
   final String title;
   final Widget child;
+  /// owner 4 Dec: زرار اللغة EN | عربي فوق في "فانتازي بتاعي" (سويتش fantasy_lang_button)
+  final Widget? trailing;
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -86,6 +88,7 @@ class _LaunchSubPage extends StatelessWidget {
           icon: Icon(isArabic ? Icons.arrow_forward : Icons.arrow_back, color: Colors.white)),
         const SizedBox(width: 10),
         Expanded(child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900))),
+        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
       ])),
       Expanded(child: child),
     ]))),
@@ -682,7 +685,8 @@ class _LaunchHubPageState extends State<_LaunchHubPage> {
     final s = _s;
     final team = s?.team;
     const subStyle = TextStyle(color: muted, fontSize: 12.5);
-    return _LaunchSubPage(isArabic: ar, title: AppLang.tr('fantasy.launch_hub_page.my_fantasy', 'My Fantasy', 'أنا في الفانتازي'), child: ListView(
+    return _LaunchSubPage(isArabic: ar, title: AppLang.tr('fantasy.launch_hub_page.my_fantasy', 'My Fantasy', 'أنا في الفانتازي'),
+        trailing: AppLang.fantasyButton ? const LangSwitch(dense: true) : null, child: ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
         _card(icon: const Text('📊', style: TextStyle(fontSize: 22)), title: AppLang.tr('fantasy.launch_hub_page.ranking', 'Ranking', 'الترتيب'),

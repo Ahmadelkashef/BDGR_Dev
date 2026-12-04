@@ -379,7 +379,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   String? get _prizeText {
     // الهيرو كله إنجليزي، فالجايزة بالإنجليزي برضو (1750 EGP)
     final p = AppLang.isArabic ? (_hero?['prize_ar'] ?? _hero?['prize_en']) : (_hero?['prize_en'] ?? _hero?['prize_ar']);
-    return (p == null || '$p'.isEmpty) ? null : '$p';
+    return (p == null || '$p'.isEmpty) ? null : AppLang.prizeText('$p');
   }
 
   Future<void> _loadHero() async {
@@ -783,12 +783,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               child: Image.asset(Brand.badger, fit: BoxFit.contain),
             ),
             const SizedBox(width: 10),
-            const Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('HOME', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5, height: 1.1)),
-                Text('B D G R', style: TextStyle(color: Color(0xFF9A9A9A), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2)),
+                // owner 4 Dec: HOME بتتترجم (B D G R تحتها لوجو ثابت). مفيش تباعد حروف في العربي (بيفك الحروف)
+                Text(AppLang.tr('home.header.title', 'HOME', 'الرئيسية'), style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: AppLang.isArabic ? 0 : 1.5, height: 1.1)),
+                const Text('B D G R', style: TextStyle(color: Color(0xFF9A9A9A), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2)),
               ],
             ),
           ],

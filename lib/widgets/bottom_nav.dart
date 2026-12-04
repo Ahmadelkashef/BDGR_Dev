@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../app_lang.dart';
 import '../brand.dart';
 
 // ============================================================
@@ -40,7 +41,11 @@ class BottomNav extends StatelessWidget {
     final inset       = MediaQuery.of(context).padding.bottom;
     final totalHeight = _overflow + _barHeight + inset;
 
-    return SizedBox(
+    // owner 4 Dec: البار بيتعكس في العربي زي باقي التطبيق (Home يمين)
+    final rtl = AppLang.isRtl;
+    return Directionality(
+      textDirection: AppLang.dir,
+      child: SizedBox(
       height: totalHeight,
       child: Align(
         alignment: Alignment.bottomCenter,
@@ -53,7 +58,8 @@ class BottomNav extends StatelessWidget {
               builder: (_, constraints) {
                 final w       = constraints.maxWidth;
                 final itemW   = (w - _sidePad * 2) / items.length;
-                final targetX = _sidePad + itemW * (selectedIndex + 0.5);
+                final slot    = rtl ? items.length - 1 - selectedIndex : selectedIndex;
+                final targetX = _sidePad + itemW * (slot + 0.5);
 
                 final buttonsRow = Positioned(
                   left: _sidePad, right: _sidePad,
@@ -128,7 +134,7 @@ class BottomNav extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

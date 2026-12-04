@@ -159,7 +159,7 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
   // ── my status at the top ──
   Widget _hero() {
     final name = ar ? '${_cup['name_ar']}' : '${_cup['name_en']}';
-    final prize = ar ? _cup['prize_ar'] : _cup['prize_en'];
+    final prize = AppLang.prizeText('${(ar ? _cup['prize_ar'] : _cup['prize_en']) ?? ''}');
     final status = _cup['status'] as String? ?? 'scheduled';
     final stage = (_cup['stage'] as num?)?.toInt() ?? 0;
     final inCup = _me['in'] == true;
@@ -188,7 +188,7 @@ class _BadgerCupPageState extends State<_BadgerCupPage> {
         const Text('🏆', style: TextStyle(fontSize: 40)),
         const SizedBox(height: 4),
         Text(name, textAlign: TextAlign.center, style: const TextStyle(color: _cupGold, fontSize: 20, fontWeight: FontWeight.w900)),
-        if (prize != null && '$prize'.isNotEmpty) ...[
+        if (prize.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text('🎁 $prize', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
         ],

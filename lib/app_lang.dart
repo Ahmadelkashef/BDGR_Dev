@@ -54,6 +54,8 @@ class AppLang {
   static List<AppLangInfo> languages = _defaultLangs;
   /// زرار اللغة فوق في الهوم (سويتش app_lang_home_button = show | hide)
   static bool homeButton = true;
+  /// زرار اللغة جوه الفانتازي (شيت "فانتازي بتاعي" + شيت المساعدة) — سويتش fantasy_lang_button = show | hide
+  static bool fantasyButton = true;
   /// سويتش الطوارئ app_texts_source: db = نصوص الداشبورد، code = نصوص الكود بس
   static bool _useDb = true;
 
@@ -111,6 +113,15 @@ class AppLang {
   static String t(String en, String ar) => isArabic ? ar : en;
 
   /// نص من النظام المركزي. args بتملا {n} / {name} في النص.
+  /// owner 4 Dec: مبلغ الجايزة بنفس الشكل في كل اللغات (1000 جنيه → 1,000 جنيه).
+  /// بيلمس بس الرقم اللي جنبه عملة (جنيه / EGP / LE / ج.م) — السنين والتليفونات وأي رقم تاني زي ما هم.
+  static final RegExp _moneyAfter = RegExp(r'(?<![\d.,])(\d{4,})(?=\s*(?:جنيه|ج\.م|EGP|LE\b|L\.E))', caseSensitive: false);
+  static final RegExp _moneyBefore = RegExp(r'((?:EGP|LE|L\.E\.?)\s*)(\d{4,})(?![\d.,])', caseSensitive: false);
+  static String _commas(String d) => d.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+  static String prizeText(String text) => text
+      .replaceAllMapped(_moneyAfter, (m) => _commas(m[1]!))
+      .replaceAllMapped(_moneyBefore, (m) => '${m[1]}${_commas(m[2]!)}');
+
   static String tr(String key, String en, String ar, [Map<String, Object?> args = const {}]) {
     String? s;
     if (_useDb) {
@@ -140,6 +151,7 @@ class AppLang {
         'languages': languages.map((l) => l.toJson()).toList(),
         'source': _useDb ? 'db' : 'code',
         'home_button': homeButton ? 'show' : 'hide',
+        'fantasy_button': fantasyButton ? 'show' : 'hide',
       }));
       if (want != code) return; // اليوزر غيّر اللغة في النص
       final got = '${r['lang'] ?? want}';
@@ -173,6 +185,7 @@ class AppLang {
     }
     if (r['source'] != null) _useDb = '${r['source']}' != 'code';
     if (r['home_button'] != null) homeButton = '${r['home_button']}' != 'hide';
+    if (r['fantasy_button'] != null) fantasyButton = '${r['fantasy_button']}' != 'hide';
   }
 
   static Future<void> _loadMeta() async {

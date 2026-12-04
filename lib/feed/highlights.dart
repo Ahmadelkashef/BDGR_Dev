@@ -439,7 +439,7 @@ _Slide _prizeSlide(Map<String, dynamic> p, Map<String, dynamic> it) {
   final u = MomentUser(Map<String, dynamic>.from(it['user'] as Map? ?? {}));
   final x = Map<String, dynamic>.from(it['x'] as Map? ?? {});
   final photo = '${it['photo'] ?? ''}';
-  final prize = AppLang.t('${it['prize_en'] ?? ''}', '${it['prize_ar'] ?? it['prize_en'] ?? ''}');
+  final prize = AppLang.prizeText(AppLang.t('${it['prize_en'] ?? ''}', '${it['prize_ar'] ?? it['prize_en'] ?? ''}'));
   final ring = _medal(rank);
   final place = rank == 1 ? AppLang.tr('feed.highlight_stories_row.1st_place', '🥇 1ST PLACE', '🥇 المركز الأول') : rank == 2 ? AppLang.tr('feed.highlight_stories_row.2nd_place', '🥈 2ND PLACE', '🥈 المركز التاني') : AppLang.tr('feed.highlight_stories_row.3rd_place', '🥉 3RD PLACE', '🥉 المركز التالت');
   final bottom = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

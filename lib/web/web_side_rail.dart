@@ -69,7 +69,7 @@ class _WebSideRailState extends State<WebSideRail> {
 
   @override
   Widget build(BuildContext context) {
-    final prize = _hero == null ? null : '${_hero![_ar ? 'prize_ar' : 'prize_en'] ?? ''}';
+    final prize = _hero == null ? null : AppLang.prizeText('${_hero![_ar ? 'prize_ar' : 'prize_en'] ?? ''}');
     final cd = _countdown;
     return SizedBox(
       width: WebSideRail.width,

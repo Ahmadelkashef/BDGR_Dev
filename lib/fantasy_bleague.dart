@@ -430,7 +430,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
     final per = (_home?['per_member'] as num?)?.toInt();
     final prize = per != null
         ? AppLang.tr('fantasy.b_league_page.egp_for_every_member', '{a1} EGP for every member of the #1 team', '{a1} جنيه لكل عضو في الفريق الأول', {'a1': blMoney(per)})
-        : (ar ? (_home?['prize_ar']) : (_home?['prize_en']));
+        : AppLang.prizeText('${(ar ? (_home?['prize_ar']) : (_home?['prize_en'])) ?? ''}');
     final started = _home?['started'] != false;
     return Scaffold(
       backgroundColor: bg,
@@ -478,7 +478,7 @@ class _BLeaguePageState extends State<_BLeaguePage> {
                       ))),
                     ],
                   ])),
-                  if (prize != null && '$prize'.isNotEmpty)
+                  if (prize.isNotEmpty)
                     Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: Container(
                       width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                       decoration: BoxDecoration(color: _blGold.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(12),

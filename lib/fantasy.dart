@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'ads/ad_widgets.dart';
 import 'ads/ad_takeover.dart' show showAdModal, onAdBannerTap;
 import 'app_lang.dart';
+import 'lang_switch.dart';
 import 'brand.dart';
 import 'local_store.dart';
 import 'location_prompt.dart';
@@ -227,7 +228,7 @@ String? prizeIconOf(Map j) {
   return (i is String && i.trim().isNotEmpty) ? i.trim() : null;
 }
 
-String withPrizeIcon(String? icon, String text) => icon == null ? text : '$icon $text';
+String withPrizeIcon(String? icon, String text) { final t = AppLang.prizeText(text); return icon == null ? t : '$icon $t'; }   // owner 4 Dec: 1,000 في اللغتين
 
 class FantasyEvent {
   final String        eventId, eventCode, nameAr, nameEn, status;
@@ -5299,7 +5300,9 @@ class _FantasyHelpSheetState extends State<FantasyHelpSheet> {
             child: Row(children: [
               Expanded(child: Text(AppLang.tr('fantasy.fantasy_help_sheet.how_do_you_play', 'How do you play?', 'إزاي بتلعب؟'),
                   style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900))),
-              FantasyLangToggle(isArabic: _ar, onTap: _toggle),
+              // owner 4 Dec: EN | عربي (سويتش fantasy_lang_button) — المخفي القديم 🌐 فاضل ورا app_lang_toggles
+              if (AppLang.fantasyButton) LangSwitch(dense: true, onChanged: () { if (mounted) setState(() {}); })
+              else FantasyLangToggle(isArabic: _ar, onTap: _toggle),
               IconButton(onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close, color: Colors.white)),
             ]),

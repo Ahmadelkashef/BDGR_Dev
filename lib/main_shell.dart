@@ -33,26 +33,27 @@ import 'fantasy_challenges.dart';
 import 'fantasy_pool_changes.dart';
 
 // ── أيقونات التابات ──────────────────────────────────────────────────────────
-const _navItems = [
+// owner 4 Dec: كلمات البار بتتترجم (getter علشان تتقري من AppLang كل build)
+List<NavItem> get _navItems => [
   NavItem(
-    label: 'Home',
+    label: AppLang.tr('shell.nav.home', 'Home', 'الرئيسية'),
     svgInner: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
         '<polyline points="9 22 9 12 15 12 15 22"/>',
   ),
   NavItem(
-    label: 'Fantasy',
+    label: AppLang.tr('shell.nav.fantasy', 'Fantasy', 'الفانتازي'),
     svgInner: '<circle cx="12" cy="12" r="10"/>'
         '<path d="M12 7l4.5 3.3-1.7 5.2H9.2L7.5 10.3z"/>'
         '<path d="M12 7V2M16.5 10.3l4.8-1.6M14.8 15.5l3 4M9.2 15.5l-3 4M7.5 10.3L2.7 8.7"/>',
   ),
   NavItem(
-    label: 'Feed',
+    label: AppLang.tr('shell.nav.feed', 'Feed', 'الفيد'),
     svgInner: '<path d="M4 11a9 9 0 0 1 9 9"/>'
         '<path d="M4 4a16 16 0 0 1 16 16"/>'
         '<circle cx="5" cy="19" r="1"/>',
   ),
   NavItem(
-    label: 'Competitions',
+    label: AppLang.tr('shell.nav.competitions', 'Competitions', 'المسابقات'),
     svgInner: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>'
         '<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>'
         '<path d="M4 22h16"/>'
@@ -61,7 +62,7 @@ const _navItems = [
         '<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
   ),
   NavItem(
-    label: 'Profile',
+    label: AppLang.tr('shell.nav.profile', 'Profile', 'البروفايل'),
     svgInner: '<circle cx="12" cy="8" r="3.5"/>'
         '<path d="M5 20c.7-3.5 3.1-5.5 7-5.5s6.3 2 7 5.5"/>',
   ),
