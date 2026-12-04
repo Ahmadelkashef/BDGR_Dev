@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../app_lang.dart';
 import 'ad_widgets.dart';
+import '../media_cache.dart';
 
 
 /// الإعلان الكبير في 5 أماكن (الأونر 4 ديسمبر): تاب 0 الهوم · 1 الفانتازي (بعد الأنيميشن) · 2 الفيد · 3 المسابقات · 4 البروفايل.
@@ -153,6 +154,9 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
   late final AnimationController _p;
   Timer? _closeTimer;
   bool _canClose = false, _closing = false, _counted = false;
+  /// ب / ج: تقدّم الفيديو الحقيقي (الشريط) + الفيديو خلص (شاشة النهاية)
+  final ValueNotifier<double> _vp = ValueNotifier<double>(0);
+  bool _ended = false;
 
   @override
   void initState() {
@@ -195,7 +199,52 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
   /// الصورة / الفيديو حسب الوضع
   Widget _media(AdItem ad) => _mode == 'auto'
       ? AdMedia(ad, videoMax: _p.duration?.inSeconds)
-      : AdMedia(ad, videoLoop: false, useDurationCap: false);
+      : AdMedia(ad, videoLoop: false, useDurationCap: false, videoProgress: _vp, onVideoEnded: _onVideoEnded);
+
+  /// ب / ج: الفيديو خلص → يتقفل لوحده، أو شاشة النهاية (صورة النهاية أو اللوجو) لحد ✕
+  void _onVideoEnded() {
+    if (!mounted || _closing) return;
+    _vp.value = 1;
+    if (widget.ad.endAction == 'close') {
+      _close();
+    } else {
+      setState(() { _ended = true; _canClose = true; });
+    }
+  }
+
+  /// شاشة النهاية: مش سودا أبداً
+  Widget _endScreen(AdItem ad) {
+    final img = ad.endMedia;
+    if (img != null) {
+      return Image(image: MediaCache.image(img), fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _logoEnd(ad));
+    }
+    return _logoEnd(ad);
+  }
+
+  Widget _logoEnd(AdItem ad) => DecoratedBox(
+        decoration: BoxDecoration(gradient: LinearGradient(
+            begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [ad.bg ?? const Color(0xFF1B1C24), const Color(0xFF0D0E12)])),
+        child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          AdLogo(ad, size: 96),
+          const SizedBox(height: 14),
+          Text(ad.sponsorName ?? '', textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+        ])),
+      );
+
+  /// الشريط: أ = الثواني · ب / ج فيديو = تقدّم الفيديو الحقيقي · ج صورة = لحد ما ✕ تظهر · ب صورة = مفيش
+  Widget _bar() {
+    Widget line(double v) => ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: LinearProgressIndicator(value: v, minHeight: 2.5,
+              backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(Colors.white)));
+    if (_mode == 'auto') return AnimatedBuilder(animation: _p, builder: (_, __) => line(_p.value));
+    if (widget.ad.isVideo) return ValueListenableBuilder<double>(valueListenable: _vp, builder: (_, v, __) => line(v));
+    if (_mode == 'x_after' && !_canClose) return AnimatedBuilder(animation: _p, builder: (_, __) => line(_p.value));
+    return const SizedBox(height: 2.5);
+  }
 
   bool _foreground = true;
   void _sync() {
@@ -219,6 +268,7 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
     AdsRouteGuard.popups.removeListener(_sync);
     WidgetsBinding.instance.removeObserver(this);
     _p.dispose();
+    // _vp مش بيتعمله dispose: الفيديو ممكن يبعت آخر تقدّم وهو بيتقفل (خفيف ومفيش listeners بعد القفل)
     _closeTimer?.cancel();
     super.dispose();
   }
@@ -268,15 +318,12 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
                     Hero(tag: takeoverHeroTag(ad), flightShuttleBuilder: takeoverShuttle, child: _media(ad))
                   else
                     _media(ad),
+                  if (_ended) _endScreen(ad),
                   const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
                       begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, 0.2, 0.55, 1],
                       colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0xDD000000)]))),
                   Positioned(left: 12, right: 12, top: 10, child: Column(children: [
-                    // الشريط: في auto = المدة، في x_after = لحد ما ✕ تظهر، في x = مفيش شريط
-                    AnimatedBuilder(animation: _p, builder: (_, __) => (_mode == 'x' || (_mode == 'x_after' && _canClose)) ? const SizedBox(height: 2.5) : ClipRRect(
-                      borderRadius: BorderRadius.circular(2),
-                      child: LinearProgressIndicator(value: _p.value, minHeight: 2.5,
-                          backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(Colors.white)))),
+                    _bar(),
                     const SizedBox(height: 8),
                     Row(children: [
                       AdLogo(ad, size: 28),
@@ -299,12 +346,13 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
                     crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     if (ad.title != null)
                       Text(ad.title!, style: TextStyle(color: ad.fg ?? Colors.white, fontSize: 20, fontWeight: FontWeight.w900, height: 1.25)),
-                    if (ad.body != null) ...[
+                    if (ad.body != null && !_ended) ...[
                       const SizedBox(height: 6),
                       Text(ad.body!, maxLines: 3, overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.45)),
                     ],
-                    if (ad.hasLink || ad.details != null) ...[
+                    // شاشة النهاية: الزرار بس لو فيه لينك (من غير لينك = إعلان انتشار من غير زرار)
+                    if (_ended ? ad.hasLink : (ad.hasLink || ad.details != null)) ...[
                       const SizedBox(height: 14),
                       SizedBox(width: double.infinity, height: 46, child: ElevatedButton(
                         onPressed: () => _close(thenDetails: true),

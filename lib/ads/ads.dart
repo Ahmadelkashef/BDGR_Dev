@@ -26,6 +26,10 @@ class AdItem {
   final String? details;
   /// takeover: auto = بيتقفل لوحده بعد durationS · x = بيفضل لحد ما اليوزر يدوس ✕ · x_after = ✕ بتظهر بعد durationS
   final String? closeMode;
+  /// takeover ب / ج: لما الفيديو يخلص → close = يتقفل لوحده · stay = شاشة النهاية لحد ✕
+  final String? endAction;
+  /// takeover: صورة شاشة النهاية (اختياري؛ من غيرها = اللوجو في النص)
+  final String? endMedia;
   final bool demo;
   final List<String>? sports, eventIds;
 
@@ -33,7 +37,7 @@ class AdItem {
     required this.id, required this.campaignId, required this.placement, required this.template,
     required this.lang, this.title, this.body, this.cta, this.media, this.poster, this.linkType,
     this.link, this.sponsorName, this.sponsorLogo, this.bg, this.fg, this.weight = 1,
-    this.priority = 0, this.durationS, this.boardS, this.closeAfterS, this.details, this.closeMode, this.demo = false, this.sports, this.eventIds,
+    this.priority = 0, this.durationS, this.boardS, this.closeAfterS, this.details, this.closeMode, this.endAction, this.endMedia, this.demo = false, this.sports, this.eventIds,
   });
 
   static Color? _color(dynamic v) {
@@ -63,7 +67,7 @@ class AdItem {
       bg: _color(j['bg']), fg: _color(j['fg']),
       weight: (j['weight'] as num?)?.toInt() ?? 1, priority: (j['priority'] as num?)?.toInt() ?? 0,
       durationS: (j['duration_s'] as num?)?.toInt(), boardS: (j['board_s'] as num?)?.toInt(), demo: j['demo'] == true,
-      closeAfterS: (j['close_after_s'] as num?)?.toInt(), details: s('details'), closeMode: s('close_mode'),
+      closeAfterS: (j['close_after_s'] as num?)?.toInt(), details: s('details'), closeMode: s('close_mode'), endAction: s('end_action'), endMedia: s('end_media'),
       sports: _list(j['sports']), eventIds: _list(j['event_ids']),
     );
   }

@@ -271,7 +271,11 @@ class AdTextLine extends StatelessWidget {
 
 /// صورة أو فيديو الإعلان (الفيديو صامت ومتكرر، بيتكاش على الموبايل)
 class AdMedia extends StatelessWidget {
-  const AdMedia(this.ad, {super.key, this.fit = BoxFit.cover, this.videoMax, this.videoLoop = true, this.useDurationCap = true});
+  const AdMedia(this.ad, {super.key, this.fit = BoxFit.cover, this.videoMax, this.videoLoop = true, this.useDurationCap = true,
+      this.videoProgress, this.onVideoEnded});
+  /// تقدّم الفيديو الحقيقي 0..1 (شريط الإعلان الكبير)
+  final ValueNotifier<double>? videoProgress;
+  final VoidCallback? onVideoEnded;
   final AdItem ad;
   final BoxFit fit;
   /// الفيديو بيقف عند الثانية دي (null + useDurationCap = مدة الإعلان durationS)
@@ -290,7 +294,8 @@ class AdMedia extends StatelessWidget {
     // لو للإعلان مدة (زي الكارت الكبير)، الفيديو بيقف عندها
     if (ad.isVideo) {
       return AdVideo(url: url, poster: ad.poster, fit: fit, loop: videoLoop,
-          maxSeconds: useDurationCap ? (videoMax ?? ad.durationS) : null);
+          maxSeconds: useDurationCap ? (videoMax ?? ad.durationS) : null,
+          progress: videoProgress, onEnded: onVideoEnded);
     }
     return Image(
       image: MediaCache.image(url), fit: fit,
@@ -300,7 +305,9 @@ class AdMedia extends StatelessWidget {
 }
 
 class AdVideo extends StatefulWidget {
-  const AdVideo({super.key, required this.url, this.poster, this.fit = BoxFit.cover, this.onEnded, this.loop = true, this.maxSeconds});
+  const AdVideo({super.key, required this.url, this.poster, this.fit = BoxFit.cover, this.onEnded, this.loop = true, this.maxSeconds, this.progress});
+  /// position / duration (0..1)
+  final ValueNotifier<double>? progress;
   final String url;
   /// الفيديو بيقف (pause) لما يوصل للثانية دي، حتى لو أطول
   final int? maxSeconds;
@@ -345,6 +352,10 @@ class _AdVideoState extends State<AdVideo> {
     if (c == null || _ended) return;
     final v = c.value;
     if (!v.isInitialized) return;
+    final pr = widget.progress;
+    if (pr != null && v.duration > Duration.zero) {
+      pr.value = (v.position.inMilliseconds / v.duration.inMilliseconds).clamp(0.0, 1.0).toDouble();
+    }
     // الوقت اللي اتعرض فعلاً (مع التكرار) — يقف عند المدة
     if (v.isPlaying && !_played.isRunning) _played.start();
     if (!v.isPlaying && _played.isRunning) _played.stop();
