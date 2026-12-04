@@ -66,8 +66,7 @@ String _periodName(String k) {
   if (m == null) return k;
   final y = int.parse(m.group(1)!), n = int.parse(m.group(2)!);
   if (n > 12) return '$y/${m.group(2)}';
-  const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return '${names[n - 1]} $y';
+  return '${AppLang.month(n)} $y';
 }
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;

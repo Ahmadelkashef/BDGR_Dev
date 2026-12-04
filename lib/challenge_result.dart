@@ -52,7 +52,7 @@ String chFill(String s, Map<String, dynamic> x, Map<String, dynamic> me, bool ar
     'me': myN, 'him': hisN,
     'winner': won ? myN : hisN, 'loser': won ? hisN : myN,
     'my_pts': _num(x['my_pts']), 'his_pts': _num(x['his_pts']),
-    'arena': x['arena'] == 'WORLD' ? (ar ? 'العالم 🌍' : 'World 🌍') : (ar ? 'مصر 🇪🇬' : 'Egypt 🇪🇬'),
+    'arena': x['arena'] == 'WORLD' ? (AppLang.tr('challenges.main.world', 'World 🌍', 'العالم 🌍')) : (AppLang.tr('challenges.main.egypt', 'Egypt 🇪🇬', 'مصر 🇪🇬')),
     'gw': '${ar ? (ev['name_ar'] ?? ev['name_en'] ?? '') : (ev['name_en'] ?? '')}',
   };
   v.forEach((k, val) => s = s.replaceAll('{$k}', val));
@@ -139,15 +139,15 @@ class _ResultViewState extends State<_ResultView> {
           const SizedBox(height: 16),
           SizedBox(width: cw, child: Column(children: [
             if (lost && widget.onRevenge != null) ...[
-              SizedBox(width: double.infinity, child: btn(AppLang.t('Revenge ⚔️', 'خد حقك ⚔️'), _red, Colors.white,
+              SizedBox(width: double.infinity, child: btn(AppLang.tr('challenges.result_view.revenge', 'Revenge ⚔️', 'خد حقك ⚔️'), _red, Colors.white,
                   () { Navigator.of(context).pop(); widget.onRevenge!(); })),
               const SizedBox(height: 8),
             ],
             SizedBox(width: double.infinity, child: btn(
-                _sharing ? '…' : (lost ? AppLang.t('Share', 'شيّر') : AppLang.t('Share 😎', 'شيّرها 😎')),
+                _sharing ? '…' : (lost ? AppLang.tr('challenges.result_view.share', 'Share', 'شيّر') : AppLang.tr('challenges.result_view.share_2', 'Share 😎', 'شيّرها 😎')),
                 lost ? Colors.white12 : _gold, lost ? Colors.white : Colors.black, _share)),
             TextButton(onPressed: () => Navigator.of(context).pop(),
-                child: Text(AppLang.t('Close', 'قفل'), style: const TextStyle(color: Colors.white54))),
+                child: Text(AppLang.tr('challenges.result_view.close', 'Close', 'قفل'), style: const TextStyle(color: Colors.white54))),
           ])),
         ]),
       ))),
@@ -190,7 +190,7 @@ class ChallengeCard extends StatelessWidget {
         Text('${u['name'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis,
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13 * s)),
         Text(pts, style: TextStyle(color: winner && !draw ? _gold : Colors.white70, fontWeight: FontWeight.w900, fontSize: 26 * s, height: 1.15)),
-        Text(AppLang.t('pts', 'نقطة'), style: TextStyle(color: Colors.white38, fontSize: 10 * s)),
+        Text(AppLang.tr('challenges.challenge_card.pts', 'pts', 'نقطة'), style: TextStyle(color: Colors.white38, fontSize: 10 * s)),
       ]));
     }
 
@@ -210,7 +210,7 @@ class ChallengeCard extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 9 * s, vertical: 4 * s),
             decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(20)),
-            child: Text('⚔️ ${AppLang.t('CHALLENGE', 'تحدي')} · ${arena == 'WORLD' ? '🌍' : '🇪🇬'}',
+            child: Text('⚔️ ${AppLang.tr('challenges.challenge_card.challenge', 'CHALLENGE', 'تحدي')} · ${arena == 'WORLD' ? '🌍' : '🇪🇬'}',
                 style: TextStyle(color: Colors.white, fontSize: 10.5 * s, fontWeight: FontWeight.w800, letterSpacing: 0.4)),
           ),
         ]),

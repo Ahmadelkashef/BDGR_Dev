@@ -194,28 +194,25 @@ class UgcError implements Exception {
   String get message {
     switch (code) {
       case 'private_account':
-        return AppLang.t("This account is followers-only, so its posts can't be reposted.",
-            'الحساب ده للمتابعين بس، فمينفعش تعمل ريبوست لبوستاته.');
+        return AppLang.tr('ugc.ugc_error.this_account_is_followers', 'This account is followers-only, so its posts can\'t be reposted.', 'الحساب ده للمتابعين بس، فمينفعش تعمل ريبوست لبوستاته.');
       case 'own_post':
-        return AppLang.t("You can't repost your own post.", 'مينفعش تعمل ريبوست لبوستك.');
+        return AppLang.tr('ugc.ugc_error.you_can_t_repost', 'You can\'t repost your own post.', 'مينفعش تعمل ريبوست لبوستك.');
       case 'quota_full':
-        return AppLang.t('Your 100 MB space is full. Delete an old post to make room.',
-            'مساحتك (100 ميجا) خلصت. امسح بوست قديم علشان تفضّي مكان.');
+        return AppLang.tr('ugc.ugc_error.your_100_mb_space', 'Your 100 MB space is full. Delete an old post to make room.', 'مساحتك (100 ميجا) خلصت. امسح بوست قديم علشان تفضّي مكان.');
       case 'post_too_big':
-        return AppLang.t('The post is bigger than 50 MB.', 'البوست أكبر من 50 ميجا.');
+        return AppLang.tr('ugc.ugc_error.the_post_is_bigger', 'The post is bigger than 50 MB.', 'البوست أكبر من 50 ميجا.');
       case 'video_too_long':
-        return AppLang.t('The video is too long.', 'الفيديو أطول من المسموح.');
+        return AppLang.tr('ugc.ugc_error.the_video_is_too', 'The video is too long.', 'الفيديو أطول من المسموح.');
       case 'one_video_max':
-        return AppLang.t('Only one video per post.', 'فيديو واحد بس في البوست.');
+        return AppLang.tr('ugc.ugc_error.only_one_video_per', 'Only one video per post.', 'فيديو واحد بس في البوست.');
       case 'ugc_banned':
-        return AppLang.t('Posting is turned off for your account. Contact support.',
-            'الرفع متوقف لحسابك. كلّم الدعم.');
+        return AppLang.tr('ugc.ugc_error.posting_is_turned_off', 'Posting is turned off for your account. Contact support.', 'الرفع متوقف لحسابك. كلّم الدعم.');
       case 'too_many_reports':
-        return AppLang.t('Too many reports today. Try again tomorrow.', 'بلاغات كتير النهارده. جرّب بكرة.');
+        return AppLang.tr('ugc.ugc_error.too_many_reports_today', 'Too many reports today. Try again tomorrow.', 'بلاغات كتير النهارده. جرّب بكرة.');
       case 'own_content':
-        return AppLang.t("You can't report your own post.", 'مينفعش تبلّغ عن بوستك.');
+        return AppLang.tr('ugc.ugc_error.you_can_t_report', 'You can\'t report your own post.', 'مينفعش تبلّغ عن بوستك.');
       default:
-        return AppLang.t('Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.');
+        return AppLang.tr('ugc.ugc_error.something_went_wrong_try', 'Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.');
     }
   }
 
@@ -304,7 +301,7 @@ class UgcApi {
   static String shareText(UgcItem it) {
     final who = it.owner?.label ?? 'BDGR';
     final cap = (it.caption ?? '').trim();
-    return '${cap.isNotEmpty ? '$cap\n\n' : ''}${AppLang.t('A post by $who on BDGR', 'بوست من $who على BDGR')} 🦡\n${Brand.ugcShareLink(it.id)}';
+    return '${cap.isNotEmpty ? '$cap\n\n' : ''}${AppLang.tr('ugc.ugc_api.a_post_by_on', 'A post by {who} on BDGR', 'بوست من {who} على BDGR', {'who': who})} 🦡\n${Brand.ugcShareLink(it.id)}';
   }
 
   /// متابعة صاحب البوست من الفيد مباشرة

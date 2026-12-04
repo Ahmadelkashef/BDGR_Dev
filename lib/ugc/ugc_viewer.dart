@@ -108,8 +108,6 @@ class UgcReelPage extends StatefulWidget {
 
 class _UgcReelPageState extends State<UgcReelPage> {
   int _sub = 0; // الملف الظاهر جوه البوست
-  bool get _ar => AppLang.isArabic;
-  String _t(String en, String ar) => _ar ? ar : en;
 
   // بوستي أنا: امسح بدل ابلّغ، ومفيش ريبوست
   bool _own(UgcItem it) => widget.isOwner || it.mine;
@@ -119,12 +117,12 @@ class _UgcReelPageState extends State<UgcReelPage> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1A1B20),
-        title: Text(_t('Delete this post?', 'تمسح البوست ده؟'), style: const TextStyle(color: Colors.white, fontSize: 16)),
-        content: Text(_t("It's removed for everyone and its space comes back to you.", 'هيتشال عند الكل، ومساحته هترجعلك.'),
+        title: Text(AppLang.tr('ugc.ugc_reel_page.delete_this_post', 'Delete this post?', 'تمسح البوست ده؟'), style: const TextStyle(color: Colors.white, fontSize: 16)),
+        content: Text(AppLang.tr('ugc.ugc_reel_page.it_s_removed_for', 'It\'s removed for everyone and its space comes back to you.', 'هيتشال عند الكل، ومساحته هترجعلك.'),
             style: const TextStyle(color: Colors.white70, fontSize: 13)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(_t('Cancel', 'لأ'), style: const TextStyle(color: Colors.white70))),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(_t('Delete', 'امسح'), style: const TextStyle(color: Brand.navAccent))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLang.tr('ugc.ugc_reel_page.cancel', 'Cancel', 'لأ'), style: const TextStyle(color: Colors.white70))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLang.tr('ugc.ugc_reel_page.delete', 'Delete', 'امسح'), style: const TextStyle(color: Brand.navAccent))),
         ],
       ),
     );
@@ -148,13 +146,13 @@ class _UgcReelPageState extends State<UgcReelPage> {
           if (_own(it))
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded, color: Brand.navAccent),
-              title: Text(_t('Delete post', 'امسح البوست'), style: const TextStyle(color: Brand.navAccent)),
+              title: Text(AppLang.tr('ugc.ugc_reel_page.delete_post', 'Delete post', 'امسح البوست'), style: const TextStyle(color: Brand.navAccent)),
               onTap: () { Navigator.pop(c); _delete(it); },
             )
           else
             ListTile(
               leading: const Icon(Icons.flag_outlined, color: Colors.white),
-              title: Text(_t('Report', 'ابلّغ'), style: const TextStyle(color: Colors.white)),
+              title: Text(AppLang.tr('ugc.ugc_reel_page.report', 'Report', 'ابلّغ'), style: const TextStyle(color: Colors.white)),
               onTap: () { Navigator.pop(c); showUgcReportSheet(context, it); },
             ),
           const SizedBox(height: 8),
@@ -234,13 +232,13 @@ class _UgcReelPageState extends State<UgcReelPage> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(10)),
-                child: Text(_t('Under review — hidden from others for now', 'قيد المراجعة — مستخبي عن الناس دلوقتي'),
+                child: Text(AppLang.tr('ugc.ugc_reel_page.under_review_hidden_from', 'Under review — hidden from others for now', 'قيد المراجعة — مستخبي عن الناس دلوقتي'),
                     style: const TextStyle(color: Color(0xFFFFC857), fontSize: 11.5, fontWeight: FontWeight.w700)),
               ),
             if (it.repostedBy != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text(_t('🔁 ${it.repostedBy!.label} reposted', '🔁 ${it.repostedBy!.label} عمل ريبوست'),
+                child: Text(AppLang.tr('ugc.ugc_reel_page.reposted', '🔁 {label} reposted', '🔁 {label} عمل ريبوست', {'label': it.repostedBy!.label}),
                     style: const TextStyle(color: Colors.white60, fontSize: 12, fontWeight: FontWeight.w600)),
               ),
             GestureDetector(
@@ -379,13 +377,13 @@ class _ReportSheetState extends State<_ReportSheet> {
   String? _sel;
   bool _sending = false, _done = false;
 
-  static const _reasons = [
-    ('nudity', '🔞', 'Nudity or sexual content', 'عري أو محتوى جنسي'),
-    ('violence', '⚠️', 'Violence or harmful content', 'عنف أو محتوى مؤذي'),
-    ('harassment', '💬', 'Harassment or bullying', 'تحرش أو تنمّر'),
-    ('spam', '🚫', 'Spam or misleading', 'سبام أو محتوى مضلل'),
-    ('child_safety', '👶', 'Child safety', 'سلامة الأطفال'),
-    ('other', '📋', 'Something else', 'حاجة تانية'),
+  static List<(String, String, String)> get _reasons => [
+    ('nudity', '🔞', AppLang.tr('ugc.report_reason.nudity', 'Nudity or sexual content', 'عري أو محتوى جنسي')),
+    ('violence', '⚠️', AppLang.tr('ugc.report_reason.violence', 'Violence or harmful content', 'عنف أو محتوى مؤذي')),
+    ('harassment', '💬', AppLang.tr('ugc.report_reason.harassment', 'Harassment or bullying', 'تحرش أو تنمّر')),
+    ('spam', '🚫', AppLang.tr('ugc.report_reason.spam', 'Spam or misleading', 'سبام أو محتوى مضلل')),
+    ('child_safety', '👶', AppLang.tr('ugc.report_reason.child_safety', 'Child safety', 'سلامة الأطفال')),
+    ('other', '📋', AppLang.tr('ugc.report_reason.other', 'Something else', 'حاجة تانية')),
   ];
 
   Future<void> _send() async {
@@ -416,15 +414,15 @@ class _ReportSheetState extends State<_ReportSheet> {
               ? Column(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.check_circle_rounded, color: Colors.white, size: 40),
                   const SizedBox(height: 10),
-                  Text(AppLang.t('Thanks. We will review it.', 'شكرًا. هنراجعه.'),
+                  Text(AppLang.tr('ugc.report_sheet.thanks_we_will_review', 'Thanks. We will review it.', 'شكرًا. هنراجعه.'),
                       style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 12),
                 ])
               : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(AppLang.t('Why are you reporting this?', 'بتبلّغ عن ده ليه؟'),
+                  Text(AppLang.tr('ugc.report_sheet.why_are_you_reporting', 'Why are you reporting this?', 'بتبلّغ عن ده ليه؟'),
                       style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  Text(AppLang.t("The owner won't know who reported.", 'صاحب البوست مش هيعرف مين بلّغ.'),
+                  Text(AppLang.tr('ugc.report_sheet.the_owner_won_t', 'The owner won\'t know who reported.', 'صاحب البوست مش هيعرف مين بلّغ.'),
                       style: const TextStyle(color: Colors.white54, fontSize: 12)),
                   const SizedBox(height: 10),
                   for (final r in _reasons)
@@ -436,7 +434,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                         child: Row(children: [
                           Text(r.$2, style: const TextStyle(fontSize: 18)),
                           const SizedBox(width: 12),
-                          Expanded(child: Text(ar ? r.$4 : r.$3,
+                          Expanded(child: Text(r.$3,
                               style: const TextStyle(color: Colors.white, fontSize: 14))),
                           Icon(_sel == r.$1 ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
                               color: _sel == r.$1 ? Brand.navAccent : Colors.white30, size: 20),
@@ -453,7 +451,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                       child: _sending
                           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                          : Text(AppLang.t('Send report', 'ابعت البلاغ'),
+                          : Text(AppLang.tr('ugc.report_sheet.send_report', 'Send report', 'ابعت البلاغ'),
                               style: const TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ),

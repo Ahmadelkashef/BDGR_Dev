@@ -143,12 +143,10 @@ class _MyStatsState extends State<FantasyMyStatsPage> with TickerProviderStateMi
   }
   static String _pts(num? v) => v == null ? '—' : (v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1));
 
-  static const _mAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  static const _mEn = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   String _date(dynamic iso) {
     final d = iso == null ? null : DateTime.tryParse('$iso')?.toLocal();
     if (d == null) return '—';
-    return AppLang.tr('fantasy.my_stats.text_2', '{a1} {day}', '{day} {a3}', {'a1': _mEn[d.month - 1], 'day': d.day, 'a3': _mAr[d.month - 1]});
+    return AppLang.tr('fantasy.my_stats.text_2', '{a1} {day}', '{day} {a3}', {'a1': AppLang.month(d.month), 'day': d.day, 'a3': AppLang.month(d.month)});
   }
   String _rLabel(dynamic no) => AppLang.tr('fantasy.my_stats.round', 'Round {no}', 'الجولة {no}', {'no': no});
   String get _arenaName => _type == 'LOCAL' ? AppLang.tr('fantasy.my_stats.fantasy_egypt', 'Fantasy Egypt', 'فانتازي مصر') : AppLang.tr('fantasy.my_stats.fantasy_world', 'Fantasy World', 'فانتازي العالم');
@@ -264,7 +262,9 @@ class _MyStatsState extends State<FantasyMyStatsPage> with TickerProviderStateMi
           if (season != null && season.isNotEmpty && season != 'null')
             Text(season, style: const TextStyle(color: Colors.white38, fontSize: 11.5, fontWeight: FontWeight.w600)),
         ])),
-        FantasyLangToggle(isArabic: ar, onTap: _toggleLang),
+        // owner 4 Dec: دايرة 🌐 الموحدة (fantasy_lang_icon) — القديمة ورا lang_picker_style = toggle
+        if (AppLang.pickerMenu && AppLang.fantasyIcon) const LangSwitch(circle: true)
+        else FantasyLangToggle(isArabic: ar, onTap: _toggleLang),
       ]),
     );
   }
@@ -442,8 +442,6 @@ class _MyStatsState extends State<FantasyMyStatsPage> with TickerProviderStateMi
   // ═════════════════════════════════════════════════════════════════════════
   // طريقك للقمة (التشارت)
   // ═════════════════════════════════════════════════════════════════════════
-  static const _mShortAr = ['ينا','فبر','مارس','أبر','مايو','يون','يول','أغس','سبت','أكت','نوف','ديس'];
-  static const _mShortEn = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
   /// الشهور بنفس شكل الجولات علشان نفس الرسمة تشتغل عليها
   List<Map<String, dynamic>> get _monthPoints {
@@ -451,7 +449,7 @@ class _MyStatsState extends State<FantasyMyStatsPage> with TickerProviderStateMi
     return [
       for (var i = 0; i < ms.length; i++) {
         'round_no': 1000 + i,
-        'label': () { final m = int.tryParse('${ms[i]['month']}'.split('-').last) ?? 1; return ar ? _mShortAr[m - 1] : _mShortEn[m - 1]; }(),
+        'label': () { final m = int.tryParse('${ms[i]['month']}'.split('-').last) ?? 1; return AppLang.month(m, tiny: true); }(),
         'points': ms[i]['points'], 'rank': ms[i]['rank'], 'total': ms[i]['total'], 'avg': ms[i]['avg'],
         'played': ms[i]['rank'] != null, 'eligible': true, 'phase': 'finished',
       },

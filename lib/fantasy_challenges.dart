@@ -63,10 +63,8 @@ String _errText(String? e) => switch (e) {
 String chDeadline(dynamic iso) {
   final d = DateTime.tryParse('${iso ?? ''}')?.toLocal();
   if (d == null) return '';
-  const en = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const ar = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
   String two(int n) => n.toString().padLeft(2, '0');
-  return '${AppLang.t(en[d.weekday - 1], ar[d.weekday - 1])} ${d.day}/${d.month} · ${two(d.hour)}:${two(d.minute)}';
+  return '${AppLang.weekday(d.weekday)} ${d.day}/${d.month} · ${two(d.hour)}:${two(d.minute)}';
 }
 
 Widget _handle() => Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)));

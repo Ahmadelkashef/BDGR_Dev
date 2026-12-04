@@ -8,8 +8,6 @@ part of 'fantasy.dart';
 // - أول مرة اليوزر يدخل الفانتازي والصور موجودة ← بيفتح لوحده مرة واحدة
 // ═══════════════════════════════════════════════════════════════════════════
 
-const _hlMonthsAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const _hlMonthsEn = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 class _HlGroup {
   final String period, key;
@@ -57,7 +55,7 @@ String _hlGroupLabel(_HlGroup g, bool ar) {
     case 'week':  return g.lastWeek ? (AppLang.tr('fantasy.hl_group.last_week', 'Last week', 'آخر أسبوع')) : (AppLang.tr('fantasy.hl_group.round', 'Round {key}', 'الجولة {key}', {'key': g.key}));
     case 'month':
       final m = int.tryParse(g.key.split('-').last) ?? 1;
-      return ar ? _hlMonthsAr[m - 1] : _hlMonthsEn[m - 1];
+      return AppLang.month(m, long: true);
     default:      return AppLang.tr('fantasy.hl_group.season', 'Season', 'الموسم');
   }
 }
@@ -218,7 +216,7 @@ class _HighlightsGalleryState extends State<_HighlightsGallery> with SingleTicke
       case 'week':  return AppLang.tr('fantasy.highlights_gallery.bdgr_of_the_week', 'BDGR of the week · Round {k} · {type}', 'بادجر الأسبوع · الجولة {k} · {type}', {'k': k, 'type': type});
       case 'month':
         final m = int.tryParse(k.split('-').last) ?? 1;
-        return AppLang.tr('fantasy.highlights_gallery.bdgr_of_the_month', 'BDGR of the month · {a1} · {type}', 'بادجر الشهر · {a3} · {type}', {'a1': _hlMonthsEn[m - 1], 'type': type, 'a3': _hlMonthsAr[m - 1]});
+        return AppLang.tr('fantasy.highlights_gallery.bdgr_of_the_month', 'BDGR of the month · {a1} · {type}', 'بادجر الشهر · {a3} · {type}', {'a1': AppLang.month(m, long: true), 'type': type, 'a3': AppLang.month(m, long: true)});
       default:      return AppLang.tr('fantasy.highlights_gallery.bdgr_of_the_season', 'BDGR of the season · {type}', 'بادجر الموسم · {type}', {'type': type});
     }
   }

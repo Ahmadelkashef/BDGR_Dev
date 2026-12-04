@@ -227,11 +227,10 @@ class _MainShellState extends State<MainShell> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Icon(Icons.notifications_active_outlined, color: Colors.white70, size: 32),
             const SizedBox(height: 12),
-            Text(AppLang.t("Don't miss the deadline", 'ماتفوّتش الديدلاين'), textAlign: TextAlign.center,
+            Text(AppLang.tr('shell.main_shell.don_t_miss_the', 'Don\'t miss the deadline', 'ماتفوّتش الديدلاين'), textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text(AppLang.t('Turn on notifications and BDGR will remind you before the round closes, and tell you when your points are out. You choose what you get in Settings.',
-                    'شغّل الإشعارات وBDGR هيفكّرك قبل ما الجولة تقفل، ويبلّغك لما نقطك تنزل. وانت بتختار يوصلك إيه من الإعدادات.'),
+            Text(AppLang.tr('shell.main_shell.turn_on_notifications_and', 'Turn on notifications and BDGR will remind you before the round closes, and tell you when your points are out. You choose what you get in Settings.', 'شغّل الإشعارات وBDGR هيفكّرك قبل ما الجولة تقفل، ويبلّغك لما نقطك تنزل. وانت بتختار يوصلك إيه من الإعدادات.'),
                 textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFA6AAB5), fontSize: 13, height: 1.7)),
             const SizedBox(height: 18),
             ElevatedButton(
@@ -239,11 +238,11 @@ class _MainShellState extends State<MainShell> {
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFF1A1A), foregroundColor: Colors.white,
                   elevation: 0, padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: Text(AppLang.t('Turn on', 'شغّلها'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              child: Text(AppLang.tr('shell.main_shell.turn_on', 'Turn on', 'شغّلها'), style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(AppLang.t('Not now', 'بعدين'), style: const TextStyle(color: Color(0xFFA6AAB5))),
+              child: Text(AppLang.tr('shell.main_shell.not_now', 'Not now', 'بعدين'), style: const TextStyle(color: Color(0xFFA6AAB5))),
             ),
           ]),
         )),
@@ -258,8 +257,7 @@ class _MainShellState extends State<MainShell> {
       final cancelled = await Supabase.instance.client.rpc('account_cancel_deletion');
       if (cancelled == true && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(AppLang.t('Welcome back! Your account deletion request was cancelled.',
-              'أهلاً بيك تاني! طلب مسح حسابك اتلغى.')),
+          content: Text(AppLang.tr('shell.main_shell.welcome_back_your_account', 'Welcome back! Your account deletion request was cancelled.', 'أهلاً بيك تاني! طلب مسح حسابك اتلغى.')),
           duration: const Duration(seconds: 5),
         ));
       }
@@ -412,27 +410,26 @@ class _MainShellState extends State<MainShell> {
       final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1A1A1A),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(AppLang.t('Join league?', 'تدخل الليج؟'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-        content: Text(AppLang.t('You were invited to a BDGR Fantasy league with code $code.',
-            'اتعزمت على ليج في BDGR فانتازي بالكود $code.'), style: const TextStyle(color: Colors.white70, height: 1.5)),
+        title: Text(AppLang.tr('shell.main_shell.join_league', 'Join league?', 'تدخل الليج؟'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+        content: Text(AppLang.tr('shell.main_shell.you_were_invited_to', 'You were invited to a BDGR Fantasy league with code {code}.', 'اتعزمت على ليج في BDGR فانتازي بالكود {code}.', {'code': code}), style: const TextStyle(color: Colors.white70, height: 1.5)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLang.t('Not now', 'مش دلوقتي'), style: const TextStyle(color: Colors.white38))),
+            child: Text(AppLang.tr('shell.main_shell.not_now_2', 'Not now', 'مش دلوقتي'), style: const TextStyle(color: Colors.white38))),
           TextButton(onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLang.t('Join', 'ادخل'), style: const TextStyle(color: Color(0xFF00FF87), fontWeight: FontWeight.w900))),
+            child: Text(AppLang.tr('shell.main_shell.join', 'Join', 'ادخل'), style: const TextStyle(color: Color(0xFF00FF87), fontWeight: FontWeight.w900))),
         ],
       ));
       if (ok != true || !mounted) return;
       final r = Map<String, dynamic>.from(await supa.rpc('join_fantasy_league', params: {'p_code': code}) as Map);
       final st = r['status']?.toString();
       final msg = switch (st) {
-        'joined' => AppLang.t('You joined the league! 🎉', 'دخلت الليج! 🎉'),
-        'already_member' => AppLang.t("You're already in this league.", 'إنت في الليج دي بالفعل.'),
-        'requested' => AppLang.t('A request was sent to the league owner.', 'اتبعت طلب لصاحب الليج.'),
-        'pending' => AppLang.t('Your request is still waiting for the owner.', 'طلبك لسه مستني رد صاحب الليج.'),
-        'blocked' => AppLang.t("You can't join this league.", 'مش هتقدر تدخل الليج دي.'),
-        'league_full' => AppLang.t('This league is full.', 'الليج دي مليانة.'),
-        _ => AppLang.t('This invite link is not valid anymore.', 'لينك الدعوة ده مبقاش شغال.'),
+        'joined' => AppLang.tr('shell.main_shell.you_joined_the_league', 'You joined the league! 🎉', 'دخلت الليج! 🎉'),
+        'already_member' => AppLang.tr('shell.main_shell.you_re_already_in', 'You\'re already in this league.', 'إنت في الليج دي بالفعل.'),
+        'requested' => AppLang.tr('shell.main_shell.a_request_was_sent', 'A request was sent to the league owner.', 'اتبعت طلب لصاحب الليج.'),
+        'pending' => AppLang.tr('shell.main_shell.your_request_is_still', 'Your request is still waiting for the owner.', 'طلبك لسه مستني رد صاحب الليج.'),
+        'blocked' => AppLang.tr('shell.main_shell.you_can_t_join', 'You can\'t join this league.', 'مش هتقدر تدخل الليج دي.'),
+        'league_full' => AppLang.tr('shell.main_shell.this_league_is_full', 'This league is full.', 'الليج دي مليانة.'),
+        _ => AppLang.tr('shell.main_shell.this_invite_link_is', 'This invite link is not valid anymore.', 'لينك الدعوة ده مبقاش شغال.'),
       };
       if (!mounted) return;
       setState(() => _index = 1);   // الفانتازي
@@ -464,21 +461,18 @@ class _MainShellState extends State<MainShell> {
       final changes = ((data['changes'] as List?) ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
       if (changes.isEmpty) return;
       final ar = AppLang.isArabic;
-      String t(String en, String a) => ar ? a : en;
       String fmt(num? v) => v == null ? '—' : (v == v.roundToDouble() ? v.toInt().toString() : v.toString());
       String hm(String? iso) {
         final d = DateTime.tryParse(iso ?? '')?.toLocal();
         if (d == null) return '';
         final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
-        return '$h:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? t('AM', 'ص') : t('PM', 'م')}';
+        return '$h:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? AppLang.tr('shell.main_shell.am', 'AM', 'ص') : AppLang.tr('shell.main_shell.pm', 'PM', 'م')}';
       }
       final openSquad = data['has_open_squad'] == true;
       String day(String? iso) {
         final d = DateTime.tryParse(iso ?? '')?.toLocal();
         if (d == null) return '';
-        const ma = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-        const me = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        return ar ? '${d.day} ${ma[d.month - 1]}' : '${me[d.month - 1]} ${d.day}';
+        return AppLang.code == 'en' ? '${AppLang.month(d.month)} ${d.day}' : '${d.day} ${AppLang.month(d.month)}';
       }
       final when = '${day(data['from'] as String?)} ${hm(data['from'] as String?)}'
           '${data['from'] != data['to'] ? ' – ${hm(data['to'] as String?)}' : ''}';
@@ -493,18 +487,17 @@ class _MainShellState extends State<MainShell> {
           child: Padding(padding: const EdgeInsets.fromLTRB(18, 18, 18, 12), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Text(openSquad ? '⚠️' : '📢', style: const TextStyle(fontSize: 22)), const SizedBox(width: 10),
-              Expanded(child: Text(openSquad ? t('Heads up: player prices changed', 'خلي بالك: أسعار لاعيبة اتغيّرت')
-                                             : t('Player prices updated', 'تحديث أسعار اللاعيبة'),
+              Expanded(child: Text(openSquad ? AppLang.tr('shell.main_shell.heads_up_player_prices', 'Heads up: player prices changed', 'خلي بالك: أسعار لاعيبة اتغيّرت')
+                                             : AppLang.tr('shell.main_shell.player_prices_updated', 'Player prices updated', 'تحديث أسعار اللاعيبة'),
                 style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900))),
             ]),
             const SizedBox(height: 6),
             Text(openSquad
-                ? t('Players already in your team keep the price you paid. New picks use the new price.',
-                    'اللاعيبة اللي في فريقك بتفضل بالسعر اللي اشتريتهم بيه. أي لاعب جديد هتاخده بالسعر الجديد.')
-                : t('The new prices apply from the next round.', 'الأسعار الجديدة هتتطبق من الجولة الجاية.'),
+                ? AppLang.tr('shell.main_shell.players_already_in_your', 'Players already in your team keep the price you paid. New picks use the new price.', 'اللاعيبة اللي في فريقك بتفضل بالسعر اللي اشتريتهم بيه. أي لاعب جديد هتاخده بالسعر الجديد.')
+                : AppLang.tr('shell.main_shell.the_new_prices_apply', 'The new prices apply from the next round.', 'الأسعار الجديدة هتتطبق من الجولة الجاية.'),
               style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.45)),
             const SizedBox(height: 4),
-            Text('${t('Updated', 'اتعدّلت')} $when', style: const TextStyle(color: Colors.white38, fontSize: 12)),
+            Text('${AppLang.tr('shell.main_shell.updated', 'Updated', 'اتعدّلت')} $when', style: const TextStyle(color: Colors.white38, fontSize: 12)),
             const SizedBox(height: 12),
             ConstrainedBox(constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.45), child: SingleChildScrollView(child: Column(children: [
               for (final c in changes) Container(
@@ -519,10 +512,10 @@ class _MainShellState extends State<MainShell> {
                     Text('${(ar ? c['name_ar'] : c['name_en']) ?? c['name_en'] ?? ''}',
                       style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
                     if (c['in_squad'] == true) Padding(padding: const EdgeInsets.only(top: 2), child: Text(
-                      t('In your team · you keep it at ${fmt(c['paid'] as num?)}', 'في فريقك · بيفضل بالسعر اللي اشتريته بيه ${fmt(c['paid'] as num?)}'),
+                      AppLang.tr('shell.main_shell.in_your_team_you', 'In your team · you keep it at {a1}', 'في فريقك · بيفضل بالسعر اللي اشتريته بيه {a1}', {'a1': fmt(c['paid'] as num?)}),
                       style: const TextStyle(color: Color(0xFF00FF87), fontSize: 11.5, fontWeight: FontWeight.w700)))
                     else if (c['in_last'] == true) Padding(padding: const EdgeInsets.only(top: 2), child: Text(
-                      t('Was in your last team', 'كان في فريقك آخر جولة'),
+                      AppLang.tr('shell.main_shell.was_in_your_last', 'Was in your last team', 'كان في فريقك آخر جولة'),
                       style: const TextStyle(color: Colors.white54, fontSize: 11.5, fontWeight: FontWeight.w700))),
                   ])),
                   Text('${fmt(c['old'] as num?)} → ', style: const TextStyle(color: Colors.white54, fontSize: 13.5)),
@@ -537,7 +530,7 @@ class _MainShellState extends State<MainShell> {
               onPressed: () => Navigator.pop(ctx),
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFF1A1A), foregroundColor: Colors.white, elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: Text(t('Got it', 'تمام'), style: const TextStyle(fontWeight: FontWeight.w900)))),
+              child: Text(AppLang.tr('shell.main_shell.got_it', 'Got it', 'تمام'), style: const TextStyle(fontWeight: FontWeight.w900)))),
           ])),
         )),
       );
@@ -559,8 +552,7 @@ class _MainShellState extends State<MainShell> {
       if (!mounted) return;
       if (rows.isEmpty || rows.first is! Map) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(AppLang.t('This moment is no longer available',
-                'المومنت ده مبقاش موجود'))));
+            content: Text(AppLang.tr('shell.main_shell.this_moment_is_no', 'This moment is no longer available', 'المومنت ده مبقاش موجود'))));
         return;
       }
       final row = rows.first as Map;
@@ -640,6 +632,7 @@ class _MainShellState extends State<MainShell> {
             compact: compact,
             onSearch: () => HomeActions.search?.call(),
             onToggleLang: () { HomeActions.toggleLang?.call(); setState(() {}); },
+            onToggleLangChanged: () { if (mounted) setState(() {}); },
             settingsButton: HomeActions.menu,
           ),
           Expanded(
@@ -709,7 +702,7 @@ class _LegalUpdateSheetState extends State<_LegalUpdateSheet> {
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(AppLang.t('Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.'))));
+          content: Text(AppLang.tr('shell.legal_update_sheet.something_went_wrong_try', 'Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.'))));
     }
   }
 
@@ -724,13 +717,11 @@ class _LegalUpdateSheetState extends State<_LegalUpdateSheet> {
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const Icon(Icons.description_outlined, color: Colors.white70, size: 30),
                 const SizedBox(height: 12),
-                Text(AppLang.t('We updated our Terms & Privacy Policy', 'حدّثنا الشروط وسياسة الخصوصية'),
+                Text(AppLang.tr('shell.legal_update_sheet.we_updated_our_terms', 'We updated our Terms & Privacy Policy', 'حدّثنا الشروط وسياسة الخصوصية'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
-                Text(AppLang.t(
-                    'They now explain clearly what we collect, who sees what, how prizes work, and how to delete your account. Please read and agree to keep using BDGR.',
-                    'بقت بتشرح بوضوح بنجمع إيه، ومين بيشوف إيه، والجوايز بتمشي إزاي، وإزاي تمسح حسابك. اقراها ووافق علشان تكمّل على BDGR.'),
+                Text(AppLang.tr('shell.legal_update_sheet.they_now_explain_clearly', 'They now explain clearly what we collect, who sees what, how prizes work, and how to delete your account. Please read and agree to keep using BDGR.', 'بقت بتشرح بوضوح بنجمع إيه، ومين بيشوف إيه، والجوايز بتمشي إزاي، وإزاي تمسح حسابك. اقراها ووافق علشان تكمّل على BDGR.'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Color(0xFFA6AAB5), fontSize: 13, height: 1.7)),
                 const SizedBox(height: 18),
@@ -743,7 +734,7 @@ class _LegalUpdateSheetState extends State<_LegalUpdateSheet> {
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text(AppLang.t('Read them', 'اقراها')),
+                  child: Text(AppLang.tr('shell.legal_update_sheet.read_them', 'Read them', 'اقراها')),
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton(
@@ -757,7 +748,7 @@ class _LegalUpdateSheetState extends State<_LegalUpdateSheet> {
                   ),
                   child: _busy
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                      : Text(AppLang.t('I agree (version ${widget.version})', 'موافق (النسخة ${widget.version})'),
+                      : Text(AppLang.tr('shell.legal_update_sheet.i_agree_version', 'I agree (version {version})', 'موافق (النسخة {version})', {'version': widget.version}),
                           style: const TextStyle(fontWeight: FontWeight.w800)),
                 ),
               ]),

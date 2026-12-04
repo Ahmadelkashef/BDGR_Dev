@@ -93,7 +93,7 @@ Future<bool?> sInfo(
               ),
             const SizedBox(height: 18),
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              SBtn(confirm == null ? AppLang.t('Close', 'قفل') : AppLang.t('Cancel', 'إلغاء'), onTap: () => Navigator.of(ctx).pop(false)),
+              SBtn(confirm == null ? AppLang.tr('settings.s_c.close', 'Close', 'قفل') : AppLang.tr('settings.s_c.cancel', 'Cancel', 'إلغاء'), onTap: () => Navigator.of(ctx).pop(false)),
               if (confirm != null) ...[
                 const SizedBox(width: 10),
                 SBtn(confirm, primary: !danger, danger: danger, onTap: () => Navigator.of(ctx).pop(true)),

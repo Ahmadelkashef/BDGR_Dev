@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app_lang.dart';
+
 /// قايمة الرياضات في مكان واحد: الهوم (كروت More coming) + صفحة المسابقات.
 /// المفاتيح (id) لازم تطابق _competition_sports() في الداتابيز.
 
@@ -21,7 +23,29 @@ class CompSport {
   String get imageUrl => '$_kMedia/Images/Competitions/$image';
   String? get videoUrl => video == null ? null : '$_kMedia/Videos/Home/$video.mp4';
 
-  String name(bool ar) => ar ? this.ar : en;
+  /// المرحلة 4: اسم الرياضة باللغة الحالية (AppLang.tr، بيتعدّل من الداشبورد). [ar] فاضل علشان النداءات القديمة.
+  String name([bool? ar]) => switch (id) {
+        'football' => AppLang.tr('competitions.sport.football', 'Football', 'كرة القدم'),
+        'padel' => AppLang.tr('competitions.sport.padel', 'Padel', 'بادل'),
+        'basketball' => AppLang.tr('competitions.sport.basketball', 'Basketball', 'كرة السلة'),
+        'table_tennis' => AppLang.tr('competitions.sport.table_tennis', 'Table Tennis', 'تنس الطاولة'),
+        'handball' => AppLang.tr('competitions.sport.handball', 'Handball', 'كرة اليد'),
+        'volleyball' => AppLang.tr('competitions.sport.volleyball', 'Volleyball', 'الكرة الطائرة'),
+        'swimming' => AppLang.tr('competitions.sport.swimming', 'Swimming', 'السباحة'),
+        'boxing' => AppLang.tr('competitions.sport.boxing', 'Boxing', 'الملاكمة'),
+        'mma' => AppLang.tr('competitions.sport.mma', 'MMA', 'MMA'),
+        'gymnastics' => AppLang.tr('competitions.sport.gymnastics', 'Gymnastics', 'الجمباز'),
+        'golf' => AppLang.tr('competitions.sport.golf', 'Golf', 'الجولف'),
+        'judo' => AppLang.tr('competitions.sport.judo', 'Judo', 'الجودو'),
+        'taekwondo' => AppLang.tr('competitions.sport.taekwondo', 'Taekwondo', 'التايكوندو'),
+        'hockey' => AppLang.tr('competitions.sport.hockey', 'Hockey', 'الهوكي'),
+        'squash' => AppLang.tr('competitions.sport.squash', 'Squash', 'الإسكواش'),
+        'weightlifting' => AppLang.tr('competitions.sport.weightlifting', 'Weightlifting', 'رفع الأثقال'),
+        'water_polo' => AppLang.tr('competitions.sport.water_polo', 'Water Polo', 'كرة الماء'),
+        'tennis' => AppLang.tr('competitions.sport.tennis', 'Tennis', 'التنس'),
+        'calisthenics' => AppLang.tr('competitions.sport.calisthenics', 'Calisthenics', 'كاليسثنكس'),
+        _ => AppLang.isArabic ? this.ar : en,
+      };
 }
 
 const List<CompSport> kCompSports = [

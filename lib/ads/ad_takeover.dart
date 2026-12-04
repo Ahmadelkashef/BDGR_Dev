@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import '../app_lang.dart';
 import 'ad_widgets.dart';
 
-String _t(String en, String ar) => AppLang.t(en, ar);
 
 /// Home Takeover: أول ما الهوم تفتح، كارت كبير في النص (مرة في اليوم).
 /// شريط زي الستوري فوق، ✕ و"اعرف أكتر". لما يتقفل (أو الوقت يخلص) بينزل مكانه في الهوم كبانر.
@@ -238,7 +237,7 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
                       AnimatedOpacity(
                         opacity: _canClose ? 1 : 0, duration: const Duration(milliseconds: 200),
                         child: IconButton(
-                          tooltip: _t('Close', 'قفل'),
+                          tooltip: AppLang.tr('ads.takeover_page.close', 'Close', 'قفل'),
                           onPressed: _canClose ? () => _close() : null,
                           icon: const Icon(Icons.close_rounded, color: Colors.white),
                         ),
@@ -260,7 +259,7 @@ class _TakeoverPageState extends State<_TakeoverPage> with SingleTickerProviderS
                         onPressed: () => _close(thenDetails: true),
                         style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black, elevation: 0,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                        child: Text(ad.cta ?? _t('Learn more', 'اعرف أكتر'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                        child: Text(ad.cta ?? AppLang.tr('ads.takeover_page.learn_more', 'Learn more', 'اعرف أكتر'), style: const TextStyle(fontWeight: FontWeight.w800)),
                       )),
                     ],
                   ])),
@@ -319,7 +318,7 @@ class _TakeoverDetails extends StatelessWidget {
                   },
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black, elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                  child: Text(ad.cta ?? _t('Learn more', 'اعرف أكتر'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                  child: Text(ad.cta ?? AppLang.tr('ads.takeover_details.learn_more', 'Learn more', 'اعرف أكتر'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                 )),
               ],
             ]),

@@ -24,11 +24,7 @@ Widget _crest(dynamic t, {double size = 30}) {
 }
 
 String _dayTitle(DateTime d) {
-  const ar = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
-  const en = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const mAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-  const mEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return _mAr ? '${ar[d.weekday - 1]} ${d.day} ${mAr[d.month - 1]}' : '${en[d.weekday - 1]} ${d.day} ${mEn[d.month - 1]}';
+  return '${AppLang.weekday(d.weekday)} ${d.day} ${AppLang.month(d.month)}';   // المرحلة 4: من مكان واحد
 }
 
 String _hhmm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';

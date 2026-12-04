@@ -27,7 +27,6 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with WidgetsB
   final Set<int> _unblocking = {};
 
   bool get _ar => AppLang.isArabic;
-  String _t(String en, String ar) => AppLang.t(en, ar);
 
   @override
   void initState() {
@@ -91,7 +90,7 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with WidgetsB
       debugPrint('privacy_save error: $e');
       if (!mounted) return;
       setState(() => _d?[key] = old);
-      sToast(context, _t("Couldn't save. Try again.", 'محصلش حفظ. جرّب تاني.'));
+      sToast(context, AppLang.tr('settings.privacy_settings_page.couldn_t_save_try', 'Couldn\'t save. Try again.', 'محصلش حفظ. جرّب تاني.'));
     } finally {
       if (mounted) setState(() => _saving.remove(key));
     }
@@ -102,21 +101,20 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with WidgetsB
     if (id == null) return;
     final name = (u['display_name'] ?? u['username'] ?? '').toString();
     final ok = await sInfo(context,
-        title: _t('Unblock $name?', 'تشيل البلوك عن $name؟'),
+        title: AppLang.tr('settings.privacy_settings_page.unblock', 'Unblock {name}?', 'تشيل البلوك عن {name}؟', {'name': name}),
         icon: Icons.person_add_alt_rounded,
-        body: [_t('You will be able to see each other\'s profiles again. They won\'t be notified.',
-                  'هتقدروا تشوفوا بروفايلات بعض تاني، ومش هيوصله إشعار.')],
-        confirm: _t('Unblock', 'شيل البلوك'));
+        body: [AppLang.tr('settings.privacy_settings_page.you_will_be_able', 'You will be able to see each other\'s profiles again. They won\'t be notified.', 'هتقدروا تشوفوا بروفايلات بعض تاني، ومش هيوصله إشعار.')],
+        confirm: AppLang.tr('settings.privacy_settings_page.unblock_2', 'Unblock', 'شيل البلوك'));
     if (ok != true || !mounted) return;
     setState(() => _unblocking.add(id));
     try {
       await _sb.rpc('unblock_user', params: {'p_target_user_id': id});
       if (!mounted) return;
       setState(() => _blocked.removeWhere((x) => (x['user_id'] as num?)?.toInt() == id));
-      sToast(context, _t('Unblocked ✓', 'البلوك اتشال ✓'));
+      sToast(context, AppLang.tr('settings.privacy_settings_page.unblocked', 'Unblocked ✓', 'البلوك اتشال ✓'));
     } catch (e) {
       debugPrint('unblock_user error: $e');
-      if (mounted) sToast(context, _t('Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.'));
+      if (mounted) sToast(context, AppLang.tr('settings.privacy_settings_page.something_went_wrong_try', 'Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.'));
     } finally {
       if (mounted) setState(() => _unblocking.remove(id));
     }
@@ -126,7 +124,7 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with WidgetsB
     try {
       final ok = await Geolocator.openAppSettings();
       if (!ok && mounted) {
-        sToast(context, _t('Open your phone Settings → Apps → BDGR.', 'افتح إعدادات الموبايل ← التطبيقات ← BDGR.'));
+        sToast(context, AppLang.tr('settings.privacy_settings_page.open_your_phone_settings', 'Open your phone Settings → Apps → BDGR.', 'افتح إعدادات الموبايل ← التطبيقات ← BDGR.'));
       }
     } catch (e) {
       debugPrint('openAppSettings error: $e');
@@ -172,17 +170,16 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with WidgetsB
     return Padding(
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(_t('Who can see your moments', 'مين يشوف المومنتس بتاعتك'),
+        Text(AppLang.tr('settings.privacy_settings_page.who_can_see_your', 'Who can see your moments', 'مين يشوف المومنتس بتاعتك'),
             style: const TextStyle(color: SC.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
-        Text(_t('Your name and photo are always visible so people can find you.',
-                'اسمك وصورتك بيبانوا دايمًا علشان الناس تلاقيك.'),
+        Text(AppLang.tr('settings.privacy_settings_page.your_name_and_photo', 'Your name and photo are always visible so people can find you.', 'اسمك وصورتك بيبانوا دايمًا علشان الناس تلاقيك.'),
             style: const TextStyle(color: SC.muted, fontSize: 11.5, height: 1.6)),
         const SizedBox(height: 12),
         Row(children: [
-          opt(false, _t('Everyone', 'الكل'), Icons.public_rounded),
+          opt(false, AppLang.tr('settings.privacy_settings_page.everyone', 'Everyone', 'الكل'), Icons.public_rounded),
           const SizedBox(width: 10),
-          opt(true, _t('Followers only', 'المتابعين بس'), Icons.lock_outline_rounded),
+          opt(true, AppLang.tr('settings.privacy_settings_page.followers_only', 'Followers only', 'المتابعين بس'), Icons.lock_outline_rounded),
         ]),
       ]),
     );
@@ -192,18 +189,18 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with WidgetsB
     switch (_locPerm) {
       case LocationPermission.always:
       case LocationPermission.whileInUse:
-        return SPill(_t('Allowed', 'مسموح'), color: SC.success);
+        return SPill(AppLang.tr('settings.privacy_settings_page.allowed', 'Allowed', 'مسموح'), color: SC.success);
       case LocationPermission.denied:
       case LocationPermission.deniedForever:
-        return SPill(_t('Not allowed', 'مش مسموح'), color: SC.warning);
+        return SPill(AppLang.tr('settings.privacy_settings_page.not_allowed', 'Not allowed', 'مش مسموح'), color: SC.warning);
       default:
-        return SPill(_t('Unknown', 'مش معروف'));
+        return SPill(AppLang.tr('settings.privacy_settings_page.unknown', 'Unknown', 'مش معروف'));
     }
   }
 
   Widget _blockedList() {
     if (_blocked.isEmpty) {
-      return SRow(title: _t("You haven't blocked anyone", 'مفيش حد عامل له بلوك'), valueMuted: true);
+      return SRow(title: AppLang.tr('settings.privacy_settings_page.you_haven_t_blocked', 'You haven\'t blocked anyone', 'مفيش حد عامل له بلوك'), valueMuted: true);
     }
     return Column(children: [
       for (var i = 0; i < _blocked.length; i++) ...[
@@ -240,7 +237,7 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with WidgetsB
         id != null && _unblocking.contains(id)
             ? const SizedBox(width: 22, height: 22,
                 child: CircularProgressIndicator(color: SC.accent, strokeWidth: 2))
-            : SBtn(_t('Unblock', 'شيل البلوك'), onTap: () => _unblock(u)),
+            : SBtn(AppLang.tr('settings.privacy_settings_page.unblock_2', 'Unblock', 'شيل البلوك'), onTap: () => _unblock(u)),
       ]),
     );
   }
@@ -256,83 +253,80 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with WidgetsB
                     backgroundColor: SC.bg,
                     appBar: AppBar(backgroundColor: SC.bg, foregroundColor: SC.text, elevation: 0),
                     body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text(_t("Couldn't load your privacy settings.", 'مقدرناش نحمّل إعدادات الخصوصية.'),
+                      Text(AppLang.tr('settings.privacy_settings_page.couldn_t_load_your', 'Couldn\'t load your privacy settings.', 'مقدرناش نحمّل إعدادات الخصوصية.'),
                           style: const TextStyle(color: SC.muted, fontSize: 14)),
                       const SizedBox(height: 12),
-                      SBtn(_t('Try again', 'جرّب تاني'), onTap: _load),
+                      SBtn(AppLang.tr('settings.privacy_settings_page.try_again', 'Try again', 'جرّب تاني'), onTap: _load),
                     ])))
                 : _page(),
       );
 
   Widget _page() => SPage(
-        title: _t('Privacy & Permissions', 'الخصوصية والصلاحيات'),
-        subtitle: _t('Choose what others see and what the app can use.', 'اختار الناس تشوف إيه، والتطبيق يستخدم إيه.'),
-        bottomText: 'BDGR · ${_t('Privacy & Permissions', 'الخصوصية والصلاحيات')}',
+        title: AppLang.tr('settings.privacy_settings_page.privacy_permissions', 'Privacy & Permissions', 'الخصوصية والصلاحيات'),
+        subtitle: AppLang.tr('settings.privacy_settings_page.choose_what_others_see', 'Choose what others see and what the app can use.', 'اختار الناس تشوف إيه، والتطبيق يستخدم إيه.'),
+        bottomText: 'BDGR · ${AppLang.tr('settings.privacy_settings_page.privacy_permissions', 'Privacy & Permissions', 'الخصوصية والصلاحيات')}',
         children: [
           SSection(
             icon: Icons.visibility_outlined,
-            title: _t('Your profile', 'بروفايلك'),
+            title: AppLang.tr('settings.privacy_settings_page.your_profile', 'Your profile', 'بروفايلك'),
             children: [SCard(children: [
               _audience(),
-              _toggle('show_age', _t('Show my age', 'اظهر عمري'),
-                  _t('Visitors see your age on your profile.', 'الزوار يشوفوا عمرك في البروفايل.')),
-              _toggle('show_location', _t('Show my city', 'اظهر مدينتي'),
-                  _t('Visitors see your city and governorate. Your area rankings still work if hidden.',
-                      'الزوار يشوفوا مدينتك ومحافظتك. لو خبيتها، ترتيب منطقتك بيفضل شغال عادي.')),
+              _toggle('show_age', AppLang.tr('settings.privacy_settings_page.show_my_age', 'Show my age', 'اظهر عمري'),
+                  AppLang.tr('settings.privacy_settings_page.visitors_see_your_age', 'Visitors see your age on your profile.', 'الزوار يشوفوا عمرك في البروفايل.')),
+              _toggle('show_location', AppLang.tr('settings.privacy_settings_page.show_my_city', 'Show my city', 'اظهر مدينتي'),
+                  AppLang.tr('settings.privacy_settings_page.visitors_see_your_city', 'Visitors see your city and governorate. Your area rankings still work if hidden.', 'الزوار يشوفوا مدينتك ومحافظتك. لو خبيتها، ترتيب منطقتك بيفضل شغال عادي.')),
             ])],
           ),
           SSection(
             icon: Icons.person_off_outlined,
-            title: _t('Blocked accounts', 'الحسابات اللي عامل لها بلوك'),
+            title: AppLang.tr('settings.privacy_settings_page.blocked_accounts', 'Blocked accounts', 'الحسابات اللي عامل لها بلوك'),
             children: [SCard(children: [_blockedList()])],
           ),
           SSection(
             icon: Icons.campaign_outlined,
-            title: _t('Messages from BDGR', 'رسايل من BDGR'),
+            title: AppLang.tr('settings.privacy_settings_page.messages_from_bdgr', 'Messages from BDGR', 'رسايل من BDGR'),
             children: [SCard(children: [
-              _toggle('marketing', _t('Offers & news', 'العروض والأخبار'),
-                  _t('Get offers, prizes and news from BDGR. Account messages always reach you.',
-                      'توصلك عروض وجوايز وأخبار من BDGR. رسايل الحساب المهمة بتوصلك دايمًا.')),
+              _toggle('marketing', AppLang.tr('settings.privacy_settings_page.offers_news', 'Offers & news', 'العروض والأخبار'),
+                  AppLang.tr('settings.privacy_settings_page.get_offers_prizes_and', 'Get offers, prizes and news from BDGR. Account messages always reach you.', 'توصلك عروض وجوايز وأخبار من BDGR. رسايل الحساب المهمة بتوصلك دايمًا.')),
             ])],
           ),
           SSection(
             icon: Icons.smartphone_rounded,
-            title: _t('Phone permissions', 'صلاحيات الموبايل'),
-            description: _t('Your phone controls these. BDGR only asks when a feature needs it.',
-                'الموبايل هو اللي بيتحكم فيها، وBDGR بيطلبها بس لما ميزة تحتاجها.'),
+            title: AppLang.tr('settings.privacy_settings_page.phone_permissions', 'Phone permissions', 'صلاحيات الموبايل'),
+            description: AppLang.tr('settings.privacy_settings_page.your_phone_controls_these', 'Your phone controls these. BDGR only asks when a feature needs it.', 'الموبايل هو اللي بيتحكم فيها، وBDGR بيطلبها بس لما ميزة تحتاجها.'),
             children: [SCard(children: [
               SRow(
                 icon: Icons.location_on_outlined,
-                title: _t('Location', 'المكان'),
-                desc: _t('Used to set your city for the rankings.', 'بيتحدد بيه مدينتك علشان الترتيب.'),
+                title: AppLang.tr('settings.privacy_settings_page.location', 'Location', 'المكان'),
+                desc: AppLang.tr('settings.privacy_settings_page.used_to_set_your', 'Used to set your city for the rankings.', 'بيتحدد بيه مدينتك علشان الترتيب.'),
                 trailing: _permissionPill(),
               ),
               SRow(
                 icon: Icons.photo_camera_outlined,
-                title: _t('Camera & photos', 'الكاميرا والصور'),
-                desc: _t('Used when you add a profile photo or a moment.', 'بتتطلب لما تضيف صورة بروفايل أو مومنت.'),
+                title: AppLang.tr('settings.privacy_settings_page.camera_photos', 'Camera & photos', 'الكاميرا والصور'),
+                desc: AppLang.tr('settings.privacy_settings_page.used_when_you_add', 'Used when you add a profile photo or a moment.', 'بتتطلب لما تضيف صورة بروفايل أو مومنت.'),
               ),
               SRow(
                 icon: Icons.settings_outlined,
-                title: _t('Open phone settings', 'افتح إعدادات الموبايل'),
-                desc: _t('Change any permission for BDGR.', 'غيّر أي صلاحية لـ BDGR.'),
+                title: AppLang.tr('settings.privacy_settings_page.open_phone_settings', 'Open phone settings', 'افتح إعدادات الموبايل'),
+                desc: AppLang.tr('settings.privacy_settings_page.change_any_permission_for', 'Change any permission for BDGR.', 'غيّر أي صلاحية لـ BDGR.'),
                 onTap: _openPhoneSettings,
-                trailing: SBtn(_t('Open', 'افتح'), onTap: _openPhoneSettings),
+                trailing: SBtn(AppLang.tr('settings.privacy_settings_page.open', 'Open', 'افتح'), onTap: _openPhoneSettings),
               ),
             ])],
           ),
           SSection(
             icon: Icons.policy_outlined,
-            title: _t('Your data', 'بياناتك'),
+            title: AppLang.tr('settings.privacy_settings_page.your_data', 'Your data', 'بياناتك'),
             children: [SCard(children: [
               SRow(
-                title: _t('Privacy Policy', 'سياسة الخصوصية'),
+                title: AppLang.tr('settings.privacy_settings_page.privacy_policy', 'Privacy Policy', 'سياسة الخصوصية'),
                 onTap: () => _push(const TermsPrivacyPage()),
                 trailing: Icon(_ar ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, color: SC.muted),
               ),
               SRow(
-                title: _t('Delete my account', 'مسح حسابي'),
-                desc: _t('From Account Settings.', 'من إعدادات الحساب.'),
+                title: AppLang.tr('settings.privacy_settings_page.delete_my_account', 'Delete my account', 'مسح حسابي'),
+                desc: AppLang.tr('settings.privacy_settings_page.from_account_settings', 'From Account Settings.', 'من إعدادات الحساب.'),
                 onTap: () => _push(const AccountSettingsPage()),
                 trailing: Icon(_ar ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, color: SC.muted),
               ),

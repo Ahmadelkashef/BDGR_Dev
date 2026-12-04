@@ -34,13 +34,13 @@ ButtonStyle _outline() => OutlinedButton.styleFrom(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)));
 
 String _posLabel(String? p) => switch (p) {
-      'gk' => _t('GK', 'حارس'), 'def' => _t('DEF', 'دفاع'), 'mid' => _t('MID', 'وسط'), 'att' => _t('ATT', 'هجوم'), _ => '' };
+      'gk' => AppLang.tr('competitions.main.gk', 'GK', 'حارس'), 'def' => AppLang.tr('competitions.main.def', 'DEF', 'دفاع'), 'mid' => AppLang.tr('competitions.main.mid', 'MID', 'وسط'), 'att' => AppLang.tr('competitions.main.att', 'ATT', 'هجوم'), _ => '' };
 
 String _timeLabel(String k) => switch (k) {
-      'weekday_morning' => _t('Weekdays · morning', 'أيام الأسبوع · الصبح'),
-      'weekday_evening' => _t('Weekdays · evening', 'أيام الأسبوع · بالليل'),
-      'weekend_morning' => _t('Weekend · morning', 'الويك إند · الصبح'),
-      'weekend_evening' => _t('Weekend · evening', 'الويك إند · بالليل'),
+      'weekday_morning' => AppLang.tr('competitions.main.weekdays_morning', 'Weekdays · morning', 'أيام الأسبوع · الصبح'),
+      'weekday_evening' => AppLang.tr('competitions.main.weekdays_evening', 'Weekdays · evening', 'أيام الأسبوع · بالليل'),
+      'weekend_morning' => AppLang.tr('competitions.main.weekend_morning', 'Weekend · morning', 'الويك إند · الصبح'),
+      'weekend_evening' => AppLang.tr('competitions.main.weekend_evening', 'Weekend · evening', 'الويك إند · بالليل'),
       _ => k };
 
 Widget _avatar(String? url, String name, {double size = 40}) => ClipOval(
@@ -82,7 +82,7 @@ class MyTeamsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _dir(Scaffold(
         backgroundColor: Brand.background,
-        appBar: _bar(_t('My teams', 'فرقي')),
+        appBar: _bar(AppLang.tr('competitions.my_teams_page.my_teams', 'My teams', 'فرقي')),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: const [TeamHubCard(compact: false)]),
       ));
 }
@@ -181,30 +181,29 @@ class _TeamHubCardState extends State<TeamHubCard> {
         // عنده فريق: يقدر يعمل/ينضم لفريق في شكل تاني (5 ضد 5 / 7 ضد 7 / 11 ضد 11 — فريق واحد لكل شكل)
         if (football && teams.isNotEmpty && _freeFormats().isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(_t('Play another format too: ${_freeFormats().join(' · ')}', 'تقدر تلعب في شكل تاني كمان: ${_freeFormats().join(' · ')}'),
+          Text(AppLang.tr('competitions.team_hub_card.play_another_format_too', 'Play another format too: {a1}', 'تقدر تلعب في شكل تاني كمان: {a1}', {'a1': _freeFormats().join(' · ')}),
               style: const TextStyle(color: muted, fontSize: 12)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: SizedBox(height: 42, child: OutlinedButton.icon(onPressed: () => openTeamCreate(context), style: _outline(),
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(_t('New team', 'فريق جديد'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))))),
+                label: Text(AppLang.tr('competitions.team_hub_card.new_team', 'New team', 'فريق جديد'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))))),
             const SizedBox(width: 8),
             Expanded(child: SizedBox(height: 42, child: OutlinedButton(onPressed: () => openTeamJoin(context), style: _outline(),
-                child: Text(_t('Join with code', 'انضم بكود'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))))),
+                child: Text(AppLang.tr('competitions.team_hub_card.join_with_code', 'Join with code', 'انضم بكود'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))))),
           ]),
         ],
         if (football && teams.isEmpty) ...[
           if (invites.isEmpty && requests.isEmpty)
             Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(
-              _t('Create your team as captain, or join a friend\'s team with its code.',
-                 'اعمل فريقك وإنت الكابتن، أو انضم لفريق صاحبك بالكود بتاعه.'),
+              AppLang.tr('competitions.team_hub_card.create_your_team_as', 'Create your team as captain, or join a friend\'s team with its code.', 'اعمل فريقك وإنت الكابتن، أو انضم لفريق صاحبك بالكود بتاعه.'),
               style: const TextStyle(color: muted, fontSize: 12.5, height: 1.4))),
           Row(children: [
             Expanded(child: SizedBox(height: 44, child: ElevatedButton(onPressed: () => openTeamCreate(context), style: _primary(),
-                child: Text(_t('Create (captain)', 'اعمل فريق (كابتن)'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13))))),
+                child: Text(AppLang.tr('competitions.team_hub_card.create_captain', 'Create (captain)', 'اعمل فريق (كابتن)'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13))))),
             const SizedBox(width: 8),
             Expanded(child: SizedBox(height: 44, child: OutlinedButton(onPressed: () => openTeamJoin(context), style: _outline(),
-                child: Text(_t('Join a team', 'انضم لفريق'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))))),
+                child: Text(AppLang.tr('competitions.team_hub_card.join_a_team', 'Join a team', 'انضم لفريق'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))))),
           ]),
         ],
         ])),
@@ -216,8 +215,8 @@ class _TeamHubCardState extends State<TeamHubCard> {
   Widget _compact(List<Map<String, dynamic>> teams, List<Map<String, dynamic>> invites) {
     final pending = teams.fold<int>(0, (s, t) => s + ((t['pending'] as num?)?.toInt() ?? 0));
     final alerts = <String>[
-      if (invites.isNotEmpty) _t('${invites.length} invite${invites.length > 1 ? 's' : ''}', '${invites.length} دعوة'),
-      if (pending > 0) _t('$pending request${pending > 1 ? 's' : ''}', '$pending طلب'),
+      if (invites.isNotEmpty) AppLang.tr('competitions.team_hub_card.invite', '{length} invite{a2}', '{length} دعوة', {'length': invites.length, 'a2': invites.length > 1 ? 's' : ''}),
+      if (pending > 0) AppLang.tr('competitions.team_hub_card.request', '{pending} request{a2}', '{pending} طلب', {'pending': pending, 'a2': pending > 1 ? 's' : ''}),
     ];
     final line = teams.map((t) => '${AppLang.isArabic ? t['format_ar'] : t['format_en']}: ${t['count']}/${t['min']}${t['ready'] == true ? ' ✓' : ''}').join(' · ');
     return GestureDetector(
@@ -233,7 +232,7 @@ class _TeamHubCardState extends State<TeamHubCard> {
                 style: const TextStyle(color: _gold, fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
             const SizedBox(height: 2),
             Row(children: [
-              Text(_t('My teams', 'فرقي'), style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
+              Text(AppLang.tr('competitions.team_hub_card.my_teams', 'My teams', 'فرقي'), style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w900)),
               if (alerts.isNotEmpty) ...[
                 const SizedBox(width: 8),
                 Container(width: 7, height: 7, decoration: const BoxDecoration(color: brandRed, shape: BoxShape.circle)),
@@ -283,16 +282,16 @@ class _TeamHubCardState extends State<TeamHubCard> {
                     style: const TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w900))),
             ]),
             const SizedBox(height: 3),
-            Text(_t('${t['count']} / ${t['min']} players', '${t['count']} من ${t['min']} لاعيبة')
-                + (t['is_captain'] == true ? _t(' · Captain', ' · كابتن') : ''),
+            Text(AppLang.tr('competitions.team_hub_card.players', '{a1} / {a2} players', '{a1} من {a2} لاعيبة', {'a1': t['count'], 'a2': t['min']})
+                + (t['is_captain'] == true ? AppLang.tr('competitions.team_hub_card.captain', ' · Captain', ' · كابتن') : ''),
                 style: const TextStyle(color: muted, fontSize: 12)),
           ])),
           if (pending > 0) Container(
             margin: const EdgeInsetsDirectional.only(end: 8),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: brandRed, borderRadius: BorderRadius.circular(10)),
-            child: Text(_t('$pending new', '$pending جديد'), style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800))),
-          Text(ready ? _t('Ready ✓', 'جاهز ✓') : _t('Not ready', 'لسه'),
+            child: Text(AppLang.tr('competitions.team_hub_card.new', '{pending} new', '{pending} جديد', {'pending': pending}), style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800))),
+          Text(ready ? AppLang.tr('competitions.team_hub_card.ready', 'Ready ✓', 'جاهز ✓') : AppLang.tr('competitions.team_hub_card.not_ready', 'Not ready', 'لسه'),
               style: TextStyle(color: ready ? Brand.green : muted, fontSize: 12, fontWeight: FontWeight.w800)),
           const Icon(Icons.chevron_right_rounded, color: muted),
         ]),
@@ -308,17 +307,17 @@ class _TeamHubCardState extends State<TeamHubCard> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: _gold.withOpacity(0.08), borderRadius: BorderRadius.circular(14), border: Border.all(color: _gold.withOpacity(0.4))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(_t('📩 ${cap['name']} invited you to "${t['name']}"', '📩 ${cap['name']} عزمك على فريق "${t['name']}"'),
+        Text(AppLang.tr('competitions.team_hub_card.invited_you_to', '📩 {a1} invited you to "{a2}"', '📩 {a1} عزمك على فريق "{a2}"', {'a1': cap['name'], 'a2': t['name']}),
             style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
         Text('${AppLang.isArabic ? t['format_ar'] : t['format_en']} · ${t['count']} / ${t['max']}', style: const TextStyle(color: muted, fontSize: 12)),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: SizedBox(height: 40, child: ElevatedButton(onPressed: _busy ? null : () => _decideInvite('${i['request_id']}', true), style: _primary(),
-              child: Text(_t('Accept', 'قبول'), style: const TextStyle(fontWeight: FontWeight.w900))))),
+              child: Text(AppLang.tr('competitions.team_hub_card.accept', 'Accept', 'قبول'), style: const TextStyle(fontWeight: FontWeight.w900))))),
           const SizedBox(width: 8),
           Expanded(child: SizedBox(height: 40, child: OutlinedButton(onPressed: _busy ? null : () => _decideInvite('${i['request_id']}', false), style: _outline(),
-              child: Text(_t('Decline', 'رفض'))))),
+              child: Text(AppLang.tr('competitions.team_hub_card.decline', 'Decline', 'رفض'))))),
         ]),
       ]),
     );
@@ -333,13 +332,13 @@ class _TeamHubCardState extends State<TeamHubCard> {
       child: Row(children: [
         const Icon(Icons.hourglass_top_rounded, color: muted, size: 18),
         const SizedBox(width: 8),
-        Expanded(child: Text(_t('Waiting for the captain of "${t['name']}"', 'مستني موافقة كابتن "${t['name']}"'),
+        Expanded(child: Text(AppLang.tr('competitions.team_hub_card.waiting_for_the_captain', 'Waiting for the captain of "{a1}"', 'مستني موافقة كابتن "{a1}"', {'a1': t['name']}),
             style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w700))),
         TextButton(
           onPressed: _busy ? null : () async {
             try { await TeamApi.cancel('${r['request_id']}'); } catch (e) { if (mounted) _snack(context, TeamApi.error(e)); }
           },
-          child: Text(_t('Cancel', 'إلغاء'), style: const TextStyle(color: muted)),
+          child: Text(AppLang.tr('competitions.team_hub_card.cancel', 'Cancel', 'إلغاء'), style: const TextStyle(color: muted)),
         ),
       ]),
     );
@@ -404,13 +403,13 @@ class _TeamCreatePageState extends State<TeamCreatePage> {
   @override
   Widget build(BuildContext context) => _dir(Scaffold(
         backgroundColor: Brand.background,
-        appBar: _bar(_t('Create your team', 'اعمل فريقك')),
+        appBar: _bar(AppLang.tr('competitions.team_create_page.create_your_team', 'Create your team', 'اعمل فريقك')),
         body: _loading
             ? const Center(child: CircularProgressIndicator(color: brandRed, strokeWidth: 2))
             : ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
-                Text(_t('You are the captain ⚽', 'إنت الكابتن ⚽'), style: const TextStyle(color: _gold, fontSize: 13, fontWeight: FontWeight.w900)),
+                Text(AppLang.tr('competitions.team_create_page.you_are_the_captain', 'You are the captain ⚽', 'إنت الكابتن ⚽'), style: const TextStyle(color: _gold, fontSize: 13, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 14),
-                Text(_t('Format', 'شكل الفريق'), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
+                Text(AppLang.tr('competitions.team_create_page.format', 'Format', 'شكل الفريق'), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 for (final f in _formats) GestureDetector(
                   onTap: _used.contains(f['key']) ? null : () => setState(() => _format = f['key'] as String),
@@ -426,7 +425,7 @@ class _TeamCreatePageState extends State<TeamCreatePage> {
                     child: Row(children: [
                       Expanded(child: Text(AppLang.isArabic ? '${f['ar']}' : '${f['en']}',
                           style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900))),
-                      Text(_used.contains(f['key']) ? _t('You have a team', 'عندك فريق') : _t('${f['min']}–${f['max']} players', 'من ${f['min']} لـ ${f['max']} لاعيبة'),
+                      Text(_used.contains(f['key']) ? AppLang.tr('competitions.team_create_page.you_have_a_team', 'You have a team', 'عندك فريق') : AppLang.tr('competitions.team_create_page.players', '{a1}–{a2} players', 'من {a1} لـ {a2} لاعيبة', {'a1': f['min'], 'a2': f['max']}),
                           style: const TextStyle(color: muted, fontSize: 12.5)),
                       const SizedBox(width: 8),
                       Icon(_used.contains(f['key']) ? Icons.check_circle_rounded : (_format == f['key'] ? Icons.radio_button_checked : Icons.radio_button_off),
@@ -435,21 +434,21 @@ class _TeamCreatePageState extends State<TeamCreatePage> {
                   )),
                 ),
                 Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(
-                    _t('One team per format — you can have a 5, a 7 and an 11-a-side team.', 'فريق واحد لكل شكل — تقدر يبقى عندك فريق 5 وفريق 7 وفريق 11.'),
+                    AppLang.tr('competitions.team_create_page.one_team_per_format', 'One team per format — you can have a 5, a 7 and an 11-a-side team.', 'فريق واحد لكل شكل — تقدر يبقى عندك فريق 5 وفريق 7 وفريق 11.'),
                     style: const TextStyle(color: muted, fontSize: 11.5))),
                 const SizedBox(height: 10),
-                Text(_t('Team name', 'اسم الفريق'), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
+                Text(AppLang.tr('competitions.team_create_page.team_name', 'Team name', 'اسم الفريق'), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _name, maxLength: 30, onChanged: (_) => setState(() {}),
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                   decoration: InputDecoration(
-                    hintText: _t('e.g. Maadi Lions', 'مثلاً: أسود المعادي'), hintStyle: const TextStyle(color: muted),
+                    hintText: AppLang.tr('competitions.team_create_page.e_g_maadi_lions', 'e.g. Maadi Lions', 'مثلاً: أسود المعادي'), hintStyle: const TextStyle(color: muted),
                     filled: true, fillColor: surface2,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none)),
                 ),
                 const SizedBox(height: 6),
-                Text(_t('Best time to play (optional)', 'أنسب وقت للعب (اختياري)'), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
+                Text(AppLang.tr('competitions.team_create_page.best_time_to_play', 'Best time to play (optional)', 'أنسب وقت للعب (اختياري)'), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final k in const ['weekday_evening', 'weekend_morning', 'weekend_evening', 'weekday_morning'])
@@ -470,7 +469,7 @@ class _TeamCreatePageState extends State<TeamCreatePage> {
                   onPressed: _valid && !_saving ? _create : null, style: _primary(),
                   child: _saving
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Text(_t('Create team', 'اعمل الفريق'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                      : Text(AppLang.tr('competitions.team_create_page.create_team', 'Create team', 'اعمل الفريق'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
                 )),
               ]),
       ));
@@ -530,7 +529,7 @@ class _TeamJoinPageState extends State<TeamJoinPage> {
         Navigator.of(context).pushReplacement(teamPageRoute('${team?['id'] ?? _team?['id']}'));
         return;
       }
-      setState(() => _done = _t('Request sent ✓ The captain will confirm it.', 'طلبك اتبعت ✓ الكابتن هيأكده.'));
+      setState(() => _done = AppLang.tr('competitions.team_join_page.request_sent_the_captain', 'Request sent ✓ The captain will confirm it.', 'طلبك اتبعت ✓ الكابتن هيأكده.'));
     } catch (e) {
       if (mounted) _snack(context, TeamApi.error(e));
     }
@@ -545,9 +544,9 @@ class _TeamJoinPageState extends State<TeamJoinPage> {
     final full = t != null && (t['count'] as num) >= (t['max'] as num);
     return _dir(Scaffold(
       backgroundColor: Brand.background,
-      appBar: _bar(_t('Join a team', 'انضم لفريق')),
+      appBar: _bar(AppLang.tr('competitions.team_join_page.join_a_team', 'Join a team', 'انضم لفريق')),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
-        Text(_t('Enter the team code your captain sent you.', 'اكتب كود الفريق اللي الكابتن بعتهولك.'),
+        Text(AppLang.tr('competitions.team_join_page.enter_the_team_code', 'Enter the team code your captain sent you.', 'اكتب كود الفريق اللي الكابتن بعتهولك.'),
             style: const TextStyle(color: muted, fontSize: 13)),
         const SizedBox(height: 12),
         Row(children: [
@@ -563,7 +562,7 @@ class _TeamJoinPageState extends State<TeamJoinPage> {
           )),
           const SizedBox(width: 8),
           SizedBox(height: 52, child: ElevatedButton(onPressed: _busy ? null : _find, style: _primary(),
-              child: Text(_t('Find', 'دوّر'), style: const TextStyle(fontWeight: FontWeight.w900)))),
+              child: Text(AppLang.tr('competitions.team_join_page.find', 'Find', 'دوّر'), style: const TextStyle(fontWeight: FontWeight.w900)))),
         ]),
         const SizedBox(height: 18),
         if (t != null) Container(
@@ -572,13 +571,13 @@ class _TeamJoinPageState extends State<TeamJoinPage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${t['name']}', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
             const SizedBox(height: 4),
-            Text('${AppLang.isArabic ? t['format_ar'] : t['format_en']} · ${t['count']} / ${t['max']} ${_t('players', 'لاعيبة')}',
+            Text('${AppLang.isArabic ? t['format_ar'] : t['format_en']} · ${t['count']} / ${t['max']} ${AppLang.tr('competitions.team_join_page.players', 'players', 'لاعيبة')}',
                 style: const TextStyle(color: muted, fontSize: 12.5)),
             const SizedBox(height: 12),
             Row(children: [
               _avatar(cap['avatar'] as String?, '${cap['name'] ?? ''}', size: 34),
               const SizedBox(width: 10),
-              Expanded(child: Text(_t('Captain: ${cap['name']}', 'الكابتن: ${cap['name']}'),
+              Expanded(child: Text(AppLang.tr('competitions.team_join_page.captain', 'Captain: {a1}', 'الكابتن: {a1}', {'a1': cap['name']}),
                   style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800))),
             ]),
             const SizedBox(height: 16),
@@ -587,14 +586,14 @@ class _TeamJoinPageState extends State<TeamJoinPage> {
             else if (st == 'member')
               SizedBox(width: double.infinity, height: 46, child: OutlinedButton(style: _outline(),
                   onPressed: () => Navigator.of(context).pushReplacement(teamPageRoute('${t['id']}')),
-                  child: Text(_t('You are in this team — open it', 'إنت في الفريق ده — افتحه'))))
+                  child: Text(AppLang.tr('competitions.team_join_page.you_are_in_this', 'You are in this team — open it', 'إنت في الفريق ده — افتحه'))))
             else if (st == 'requested')
-              Text(_t('Your request is waiting for the captain.', 'طلبك مستني موافقة الكابتن.'), style: const TextStyle(color: muted))
+              Text(AppLang.tr('competitions.team_join_page.your_request_is_waiting', 'Your request is waiting for the captain.', 'طلبك مستني موافقة الكابتن.'), style: const TextStyle(color: muted))
             else if (full)
-              Text(_t('This team is full.', 'الفريق ده كامل.'), style: const TextStyle(color: muted))
+              Text(AppLang.tr('competitions.team_join_page.this_team_is_full', 'This team is full.', 'الفريق ده كامل.'), style: const TextStyle(color: muted))
             else
               SizedBox(width: double.infinity, height: 48, child: ElevatedButton(onPressed: _busy ? null : _join, style: _primary(),
-                  child: Text(st == 'invited' ? _t('Accept invite', 'اقبل الدعوة') : _t('Send join request', 'ابعت طلب انضمام'),
+                  child: Text(st == 'invited' ? AppLang.tr('competitions.team_join_page.accept_invite', 'Accept invite', 'اقبل الدعوة') : AppLang.tr('competitions.team_join_page.send_join_request', 'Send join request', 'ابعت طلب انضمام'),
                       style: const TextStyle(fontWeight: FontWeight.w900)))),
           ]),
         ),
@@ -660,7 +659,7 @@ class _TeamPageState extends State<TeamPage> {
     final u = await showDialog<String>(context: context, builder: (ctx) => _dir(AlertDialog(
       backgroundColor: const Color(0xFF1A1A1A),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(_t('Invite by username', 'ادعي باليوزرنيم'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+      title: Text(AppLang.tr('competitions.team_page.invite_by_username', 'Invite by username', 'ادعي باليوزرنيم'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
       content: TextField(
         controller: ctrl, autofocus: true,
         style: const TextStyle(color: Colors.white),
@@ -670,8 +669,8 @@ class _TeamPageState extends State<TeamPage> {
         onSubmitted: (v) => Navigator.pop(ctx, v),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(_t('Cancel', 'إلغاء'), style: const TextStyle(color: muted))),
-        TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(_t('Invite', 'ادعي'), style: const TextStyle(color: brandRed, fontWeight: FontWeight.w900))),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLang.tr('competitions.team_page.cancel', 'Cancel', 'إلغاء'), style: const TextStyle(color: muted))),
+        TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(AppLang.tr('competitions.team_page.invite', 'Invite', 'ادعي'), style: const TextStyle(color: brandRed, fontWeight: FontWeight.w900))),
       ],
     )));
     if (u == null || u.trim().isEmpty) return;
@@ -680,8 +679,8 @@ class _TeamPageState extends State<TeamPage> {
       final user = Map<String, dynamic>.from((r['user'] as Map?) ?? {});
       if (mounted) {
         _snack(context, r['status'] == 'accepted'
-            ? _t('${user['name'] ?? 'They'} had asked to join — now in the team ✓', '${user['name'] ?? ''} كان باعت طلب — دخل الفريق ✓')
-            : _t('Invite sent to ${user['name']} (@${user['username']}) ✓', 'الدعوة اتبعتت لـ ${user['name']} (@${user['username']}) ✓'));
+            ? AppLang.tr('competitions.team_page.had_asked_to_join', '{a1} had asked to join — now in the team ✓', '{a2} كان باعت طلب — دخل الفريق ✓', {'a1': user['name'] ?? 'They', 'a2': user['name'] ?? ''})
+            : AppLang.tr('competitions.team_page.invite_sent_to', 'Invite sent to {a1} (@{a2}) ✓', 'الدعوة اتبعتت لـ {a1} (@{a2}) ✓', {'a1': user['name'], 'a2': user['username']}));
       }
     });
   }
@@ -693,7 +692,7 @@ class _TeamPageState extends State<TeamPage> {
         title: Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
         content: Text(body, style: const TextStyle(color: Colors.white70, height: 1.5)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_t('Cancel', 'إلغاء'), style: const TextStyle(color: muted))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLang.tr('competitions.team_page.cancel', 'Cancel', 'إلغاء'), style: const TextStyle(color: muted))),
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(yes, style: const TextStyle(color: brandRed, fontWeight: FontWeight.w900))),
         ],
       ))) == true;
@@ -702,7 +701,7 @@ class _TeamPageState extends State<TeamPage> {
   Widget build(BuildContext context) {
     final t = _t0;
     if (t == null) {
-      return _dir(Scaffold(backgroundColor: Brand.background, appBar: _bar(_t('My team', 'فريقي')),
+      return _dir(Scaffold(backgroundColor: Brand.background, appBar: _bar(AppLang.tr('competitions.team_page.my_team', 'My team', 'فريقي')),
           body: Center(child: _error != null
               ? Text(_error!, style: const TextStyle(color: muted))
               : const CircularProgressIndicator(color: brandRed, strokeWidth: 2))));
@@ -715,14 +714,14 @@ class _TeamPageState extends State<TeamPage> {
     final incomplete = members.where((m) => m['complete'] != true).length;
     return _dir(Scaffold(
       backgroundColor: Brand.background,
-      appBar: _bar(_t('My team', 'فريقي')),
+      appBar: _bar(AppLang.tr('competitions.team_page.my_team', 'My team', 'فريقي')),
       body: BadgerRefresh( onRefresh: _load,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
           if (widget.justCreated) Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: Brand.green.withOpacity(0.1), borderRadius: BorderRadius.circular(14), border: Border.all(color: Brand.green.withOpacity(0.4))),
-            child: Text(_t('Your team is created 🎉 Now invite your friends with the code.', 'فريقك اتعمل 🎉 دلوقتي ادعي صحابك بالكود.'),
+            child: Text(AppLang.tr('competitions.team_page.your_team_is_created', 'Your team is created 🎉 Now invite your friends with the code.', 'فريقك اتعمل 🎉 دلوقتي ادعي صحابك بالكود.'),
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
           // الهيدر
           Container(
@@ -736,11 +735,11 @@ class _TeamPageState extends State<TeamPage> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(color: (ready ? Brand.green : muted).withOpacity(0.14), borderRadius: BorderRadius.circular(12)),
-                  child: Text(ready ? _t('Ready ✓', 'جاهز ✓') : _t('Not ready', 'لسه مش جاهز'),
+                  child: Text(ready ? AppLang.tr('competitions.team_page.ready', 'Ready ✓', 'جاهز ✓') : AppLang.tr('competitions.team_page.not_ready', 'Not ready', 'لسه مش جاهز'),
                       style: TextStyle(color: ready ? Brand.green : Colors.white70, fontSize: 12, fontWeight: FontWeight.w900))),
               ]),
               const SizedBox(height: 4),
-              Text('⚽ ${AppLang.isArabic ? t['format_ar'] : t['format_en']} · ${_t('Captain', 'الكابتن')}: ${(t['captain'] as Map?)?['name'] ?? ''}',
+              Text('⚽ ${AppLang.isArabic ? t['format_ar'] : t['format_en']} · ${AppLang.tr('competitions.team_page.captain', 'Captain', 'الكابتن')}: ${(t['captain'] as Map?)?['name'] ?? ''}',
                   style: const TextStyle(color: muted, fontSize: 12.5)),
               const SizedBox(height: 14),
               ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(
@@ -748,11 +747,11 @@ class _TeamPageState extends State<TeamPage> {
                 backgroundColor: Colors.white12, valueColor: AlwaysStoppedAnimation(ready ? Brand.green : _gold))),
               const SizedBox(height: 6),
               Text(count < min
-                  ? _t('$count of $min players · need ${min - count} more (max $max)', '$count من $min لاعيبة · ناقص ${min - count} (أقصى حاجة $max)')
-                  : _t('$count players (max $max)', '$count لاعيبة (أقصى حاجة $max)'),
+                  ? AppLang.tr('competitions.team_page.of_players_need_more', '{count} of {min} players · need {a3} more (max {max})', '{count} من {min} لاعيبة · ناقص {a3} (أقصى حاجة {max})', {'count': count, 'min': min, 'a3': min - count, 'max': max})
+                  : AppLang.tr('competitions.team_page.players_max', '{count} players (max {max})', '{count} لاعيبة (أقصى حاجة {max})', {'count': count, 'max': max}),
                   style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w700)),
               if (incomplete > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text(
-                  _t('$incomplete player(s) still need to complete their info.', '$incomplete لاعب لسه مكمّلش بياناته.'),
+                  AppLang.tr('competitions.team_page.player_s_still_need', '{incomplete} player(s) still need to complete their info.', '{incomplete} لاعب لسه مكمّلش بياناته.', {'incomplete': incomplete}),
                   style: const TextStyle(color: _gold, fontSize: 12))),
               if (times.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(
                   '🕒 ${times.map(_timeLabel).join(' · ')}', style: const TextStyle(color: muted, fontSize: 12))),
@@ -761,13 +760,13 @@ class _TeamPageState extends State<TeamPage> {
               GestureDetector(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: '${t['code']}'));
-                  _snack(context, _t('Code copied', 'الكود اتنسخ'));
+                  _snack(context, AppLang.tr('competitions.team_page.code_copied', 'Code copied', 'الكود اتنسخ'));
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white12)),
                   child: Row(children: [
-                    Text(_t('Team code', 'كود الفريق'), style: const TextStyle(color: muted, fontSize: 12)),
+                    Text(AppLang.tr('competitions.team_page.team_code', 'Team code', 'كود الفريق'), style: const TextStyle(color: muted, fontSize: 12)),
                     const Spacer(),
                     Text('${t['code']}', style: const TextStyle(color: _gold, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 3)),
                     const SizedBox(width: 8),
@@ -781,40 +780,40 @@ class _TeamPageState extends State<TeamPage> {
           if (cap && count < max) Row(children: [
             Expanded(child: SizedBox(height: 46, child: ElevatedButton.icon(onPressed: _share, style: _primary(),
                 icon: const Icon(Icons.ios_share_rounded, size: 18),
-                label: Text(_t('Invite friends', 'ادعي صحابك'), style: const TextStyle(fontWeight: FontWeight.w900))))),
+                label: Text(AppLang.tr('competitions.team_page.invite_friends', 'Invite friends', 'ادعي صحابك'), style: const TextStyle(fontWeight: FontWeight.w900))))),
             const SizedBox(width: 8),
             Expanded(child: SizedBox(height: 46, child: OutlinedButton.icon(onPressed: _busy ? null : _inviteByUsername, style: _outline(),
                 icon: const Icon(Icons.alternate_email_rounded, size: 18),
-                label: Text(_t('By username', 'باليوزرنيم'), style: const TextStyle(fontWeight: FontWeight.w800))))),
+                label: Text(AppLang.tr('competitions.team_page.by_username', 'By username', 'باليوزرنيم'), style: const TextStyle(fontWeight: FontWeight.w800))))),
           ]),
           // طلبات الانضمام (الكابتن)
           if (cap && requests.isNotEmpty) ...[
             const SizedBox(height: 18),
-            _title(_t('Join requests', 'طلبات الانضمام'), requests.length),
+            _title(AppLang.tr('competitions.team_page.join_requests', 'Join requests', 'طلبات الانضمام'), requests.length),
             for (final r in requests) _requestTile(r),
           ],
           const SizedBox(height: 18),
-          _title(_t('Players', 'اللاعيبة'), members.length),
+          _title(AppLang.tr('competitions.team_page.players', 'Players', 'اللاعيبة'), members.length),
           for (final m in members) _memberTile(m, cap),
           // دعوات مستنية (الكابتن)
           if (cap && invites.isNotEmpty) ...[
             const SizedBox(height: 18),
-            _title(_t('Invites sent', 'دعوات مستنية'), invites.length),
+            _title(AppLang.tr('competitions.team_page.invites_sent', 'Invites sent', 'دعوات مستنية'), invites.length),
             for (final i in invites) _inviteTile(i),
           ],
           const SizedBox(height: 26),
           Center(child: TextButton(
             onPressed: _busy ? null : () async {
               if (cap) {
-                if (!await _confirm(_t('Delete the team?', 'تحذف الفريق؟'),
-                    _t('All players will be removed. This can\'t be undone.', 'كل اللاعيبة هيتشالوا، ومش هينفع ترجّعه.'), _t('Delete', 'احذف'))) return;
+                if (!await _confirm(AppLang.tr('competitions.team_page.delete_the_team', 'Delete the team?', 'تحذف الفريق؟'),
+                    AppLang.tr('competitions.team_page.all_players_will_be', 'All players will be removed. This can\'t be undone.', 'كل اللاعيبة هيتشالوا، ومش هينفع ترجّعه.'), AppLang.tr('competitions.team_page.delete', 'Delete', 'احذف'))) return;
                 await _run(() async { await TeamApi.disband(widget.teamId); if (mounted) Navigator.of(context).pop(); });
               } else {
-                if (!await _confirm(_t('Leave the team?', 'تسيب الفريق؟'), _t('You can join again with the code.', 'تقدر ترجع تاني بالكود.'), _t('Leave', 'سيب'))) return;
+                if (!await _confirm(AppLang.tr('competitions.team_page.leave_the_team', 'Leave the team?', 'تسيب الفريق؟'), AppLang.tr('competitions.team_page.you_can_join_again', 'You can join again with the code.', 'تقدر ترجع تاني بالكود.'), AppLang.tr('competitions.team_page.leave', 'Leave', 'سيب'))) return;
                 await _run(() async { await TeamApi.leave(widget.teamId); if (mounted) Navigator.of(context).pop(); });
               }
             },
-            child: Text(cap ? _t('Delete team', 'احذف الفريق') : _t('Leave team', 'سيب الفريق'), style: const TextStyle(color: Colors.white38)),
+            child: Text(cap ? AppLang.tr('competitions.team_page.delete_team', 'Delete team', 'احذف الفريق') : AppLang.tr('competitions.team_page.leave_team', 'Leave team', 'سيب الفريق'), style: const TextStyle(color: Colors.white38)),
           )),
         ]),
       ),
@@ -829,7 +828,7 @@ class _TeamPageState extends State<TeamPage> {
     final parts = <String>[
       if (_posLabel(m['position'] as String?).isNotEmpty) _posLabel(m['position'] as String?),
       if ((m['area_en'] ?? '').toString().isNotEmpty) '${m['area_en']}',
-      if (m['age'] != null) _t('${m['age']} yrs', '${m['age']} سنة'),
+      if (m['age'] != null) AppLang.tr('competitions.team_page.yrs', '{a1} yrs', '{a1} سنة', {'a1': m['age']}),
     ];
     return Text(parts.join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 12));
   }
@@ -848,17 +847,17 @@ class _TeamPageState extends State<TeamPage> {
               if (m['role'] == 'captain') const Padding(padding: EdgeInsetsDirectional.only(start: 6),
                   child: Text('©', style: TextStyle(color: _gold, fontSize: 14, fontWeight: FontWeight.w900))),
               if (m['me'] == true) Padding(padding: const EdgeInsetsDirectional.only(start: 6),
-                  child: Text(_t('(you)', '(إنت)'), style: const TextStyle(color: muted, fontSize: 11.5))),
+                  child: Text(AppLang.tr('competitions.team_page.you', '(you)', '(إنت)'), style: const TextStyle(color: muted, fontSize: 11.5))),
             ]),
             _sub(m),
-            if (m['complete'] != true) Text(_t('Info not complete yet', 'لسه مكمّلش بياناته'), style: const TextStyle(color: _gold, fontSize: 11.5)),
+            if (m['complete'] != true) Text(AppLang.tr('competitions.team_page.info_not_complete_yet', 'Info not complete yet', 'لسه مكمّلش بياناته'), style: const TextStyle(color: _gold, fontSize: 11.5)),
           ])),
           if (cap && m['role'] != 'captain')
             IconButton(
-              tooltip: _t('Remove', 'شيل'),
+              tooltip: AppLang.tr('competitions.team_page.remove', 'Remove', 'شيل'),
               icon: const Icon(Icons.person_remove_alt_1_outlined, color: muted, size: 20),
               onPressed: _busy ? null : () async {
-                if (!await _confirm(_t('Remove ${m['name']}?', 'تشيل ${m['name']}؟'), _t('They can ask to join again.', 'يقدر يطلب ينضم تاني.'), _t('Remove', 'شيل'))) return;
+                if (!await _confirm(AppLang.tr('competitions.team_page.remove_2', 'Remove {a1}?', 'تشيل {a1}؟', {'a1': m['name']}), AppLang.tr('competitions.team_page.they_can_ask_to', 'They can ask to join again.', 'يقدر يطلب ينضم تاني.'), AppLang.tr('competitions.team_page.remove', 'Remove', 'شيل'))) return;
                 await _run(() => TeamApi.remove(widget.teamId, (m['user_id'] as num).toInt()));
               },
             ),
@@ -885,11 +884,11 @@ class _TeamPageState extends State<TeamPage> {
         Row(children: [
           Expanded(child: SizedBox(height: 40, child: ElevatedButton(style: _primary(),
               onPressed: _busy ? null : () => _run(() => TeamApi.decide('${r['request_id']}', true)),
-              child: Text(_t('Accept', 'قبول'), style: const TextStyle(fontWeight: FontWeight.w900))))),
+              child: Text(AppLang.tr('competitions.team_page.accept', 'Accept', 'قبول'), style: const TextStyle(fontWeight: FontWeight.w900))))),
           const SizedBox(width: 8),
           Expanded(child: SizedBox(height: 40, child: OutlinedButton(style: _outline(),
               onPressed: _busy ? null : () => _run(() => TeamApi.decide('${r['request_id']}', false)),
-              child: Text(_t('Decline', 'رفض'))))),
+              child: Text(AppLang.tr('competitions.team_page.decline', 'Decline', 'رفض'))))),
         ]),
       ]),
     );
@@ -907,7 +906,7 @@ class _TeamPageState extends State<TeamPage> {
         Expanded(child: Text('${u['name'] ?? ''}  @${u['username'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700))),
         TextButton(onPressed: _busy ? null : () => _run(() => TeamApi.cancel('${i['request_id']}')),
-            child: Text(_t('Cancel', 'إلغاء'), style: const TextStyle(color: muted))),
+            child: Text(AppLang.tr('competitions.team_page.cancel', 'Cancel', 'إلغاء'), style: const TextStyle(color: muted))),
       ]),
     );
   }
@@ -917,7 +916,7 @@ class _TeamPageState extends State<TeamPage> {
 String sportLabel(String id) {
   final sp = kCompSports.where((x) => x.id == id).firstOrNull;
   if (sp == null) return id;
-  return AppLang.isArabic ? sp.ar : sp.en;
+  return sp.name();
 }
 
 /// صورة الرياضة الصغيرة (من غير فيديو) — نفس صور صفحة المسابقات (مش من الـ storage بتاعنا)
@@ -964,7 +963,7 @@ class SportBanner extends StatelessWidget {
         Expanded(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text((sp == null ? sport : (ar ? sp.en : sp.ar)).toUpperCase(),
               style: TextStyle(color: Colors.white.withOpacity(0.65), fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
-          Text(sp == null ? sport : (ar ? sp.ar : sp.en),
+          Text(sp == null ? sport : sp.name(),
               style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
         ])),
         if (subtitle != null)

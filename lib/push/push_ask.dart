@@ -24,11 +24,10 @@ Future<bool> maybeAskPush(BuildContext context) async {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Icon(Icons.notifications_active_outlined, color: Colors.white70, size: 32),
           const SizedBox(height: 12),
-          Text(AppLang.t("Don't miss the next deadline", 'ماتفوّتش الديدلاين الجاي'), textAlign: TextAlign.center,
+          Text(AppLang.tr('push.main.don_t_miss_the', 'Don\'t miss the next deadline', 'ماتفوّتش الديدلاين الجاي'), textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          Text(AppLang.t('Turn on notifications and BDGR will remind you before the round closes, and tell you when your points are out. You choose what you get in Settings.',
-                  'شغّل الإشعارات وBDGR هيفكّرك قبل ما الجولة تقفل، ويبلّغك لما نقطك تنزل. وانت بتختار يوصلك إيه من الإعدادات.'),
+          Text(AppLang.tr('push.main.turn_on_notifications_and', 'Turn on notifications and BDGR will remind you before the round closes, and tell you when your points are out. You choose what you get in Settings.', 'شغّل الإشعارات وBDGR هيفكّرك قبل ما الجولة تقفل، ويبلّغك لما نقطك تنزل. وانت بتختار يوصلك إيه من الإعدادات.'),
               textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFA6AAB5), fontSize: 13, height: 1.7)),
           const SizedBox(height: 18),
           ElevatedButton(
@@ -36,11 +35,11 @@ Future<bool> maybeAskPush(BuildContext context) async {
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFF1A1A), foregroundColor: Colors.white,
                 elevation: 0, padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            child: Text(AppLang.t('Turn on', 'شغّلها'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            child: Text(AppLang.tr('push.main.turn_on', 'Turn on', 'شغّلها'), style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLang.t('Not now', 'بعدين'), style: const TextStyle(color: Color(0xFFA6AAB5))),
+            child: Text(AppLang.tr('push.main.not_now', 'Not now', 'بعدين'), style: const TextStyle(color: Color(0xFFA6AAB5))),
           ),
         ]),
       )),
@@ -84,8 +83,8 @@ class _PushRemindButtonState extends State<PushRemindButton> {
         },
         icon: Icon(_done ? Icons.check_circle : Icons.notifications_active_outlined,
             size: 18, color: _done ? const Color(0xFF4CAF50) : const Color(0xFFFFD27A)),
-        label: Text(_done ? AppLang.t("We'll remind you ✓", 'هنفكّرك ✓')
-                          : AppLang.t('Remind me before the deadline', 'فكّرني قبل الديدلاين'),
+        label: Text(_done ? AppLang.tr('push.push_remind_button.we_ll_remind_you', 'We\'ll remind you ✓', 'هنفكّرك ✓')
+                          : AppLang.tr('push.push_remind_button.remind_me_before_the', 'Remind me before the deadline', 'فكّرني قبل الديدلاين'),
             style: TextStyle(color: _done ? const Color(0xFF4CAF50) : const Color(0xFFFFD27A), fontWeight: FontWeight.w800)),
       ),
     );

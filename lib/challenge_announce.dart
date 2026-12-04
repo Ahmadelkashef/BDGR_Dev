@@ -70,7 +70,6 @@ class ChallengeUi {
   static String get popupKey => on ? 'ch_ann_on_${onSince?.millisecondsSinceEpoch ?? 0}' : 'ch_ann_pre';
 }
 
-String _t(String en, String ar) => AppLang.t(en, ar);
 
 const _bg = Color(0xFF0B0B0E);
 const _red = Color(0xFFE53935);
@@ -215,45 +214,44 @@ class _ChAnnouncePageState extends State<_ChAnnouncePage> with TickerProviderSta
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(color: live ? _red : const Color(0xFF3A3C42), borderRadius: BorderRadius.circular(20),
                       boxShadow: [if (live) BoxShadow(color: _red.withValues(alpha: 0.5), blurRadius: 14)]),
-                  child: Text(live ? _t('NEW', 'جديد') : _t('SOON', 'قريب'),
+                  child: Text(live ? AppLang.tr('challenges.ch_announce_page.new', 'NEW', 'جديد') : AppLang.tr('challenges.ch_announce_page.soon', 'SOON', 'قريب'),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 1.5)),
                 ))),
                 const PositionedDirectional(bottom: 6, start: 28, child: _Swords()),
               ]))),
               _step(1, Column(children: [
-                Text(_t('CHALLENGES', 'التحديات'), textAlign: TextAlign.center,
+                Text(AppLang.tr('challenges.ch_announce_page.challenges', 'CHALLENGES', 'التحديات'), textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.white, fontSize: ar ? 34 : 32, fontWeight: FontWeight.w900, letterSpacing: ar ? 0 : 2, height: 1.1)),
                 const SizedBox(height: 8),
-                Text(_t('Think you are better? Prove it.', 'فاكر نفسك أحسن؟ ورّيني.'), textAlign: TextAlign.center,
+                Text(AppLang.tr('challenges.ch_announce_page.think_you_are_better', 'Think you are better? Prove it.', 'فاكر نفسك أحسن؟ ورّيني.'), textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white70, fontSize: 15.5, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 14),
                 Center(child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   decoration: BoxDecoration(color: _red.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(22),
                       border: Border.all(color: _red.withValues(alpha: 0.6))),
-                  child: Text(live ? _t('⚔️  Live now · 1 vs 1 with anyone', '⚔️  شغالة دلوقتي · واحد قصاد واحد مع أي حد')
-                      : _t('⏳  Coming soon', '⏳  قريب جدًا'),
+                  child: Text(live ? AppLang.tr('challenges.ch_announce_page.live_now_1_vs', '⚔️  Live now · 1 vs 1 with anyone', '⚔️  شغالة دلوقتي · واحد قصاد واحد مع أي حد')
+                      : AppLang.tr('challenges.ch_announce_page.coming_soon', '⏳  Coming soon', '⏳  قريب جدًا'),
                       style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w900)),
                 )),
               ])),
               const SizedBox(height: 22),
-              _step(2, Text(_t('HOW IT WORKS', 'ماشية إزاي'),
+              _step(2, Text(AppLang.tr('challenges.ch_announce_page.how_it_works', 'HOW IT WORKS', 'ماشية إزاي'),
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11.5, letterSpacing: ar ? 0 : 2.5, fontWeight: FontWeight.w900))),
               const SizedBox(height: 10),
               for (final (i, e) in [
-                ('🎯', _t('Pick someone', 'اختار حد'),
-                    _t('Tap ⚔️ on anyone in the ranking, your leagues or the feed.', 'دوس ⚔️ جنب أي حد في الترتيب أو الليجز أو الفيد.')),
-                ('🤝', _t('He accepts', 'يوافق'),
-                    _t('He must accept before the gameweek deadline.', 'لازم يوافق قبل ديدلاين الجولة.')),
-                ('⚽', _t('Play the gameweek', 'العبوا الجولة'),
-                    _t('Each of you plays with his own team, as usual.', 'كل واحد بيلعب بتشكيلته عادي.')),
-                ('🏆', _t('Most points wins', 'الأكتر نقط يكسب'),
-                    _t('The win goes to your trophy cabinet and adds level points.', 'المكسب بيتحط في دولاب كاساتك وبيزوّد نقط مستواك.')),
+                ('🎯', AppLang.tr('challenges.ch_announce_page.pick_someone', 'Pick someone', 'اختار حد'),
+                    AppLang.tr('challenges.ch_announce_page.tap_on_anyone_in', 'Tap ⚔️ on anyone in the ranking, your leagues or the feed.', 'دوس ⚔️ جنب أي حد في الترتيب أو الليجز أو الفيد.')),
+                ('🤝', AppLang.tr('challenges.ch_announce_page.he_accepts', 'He accepts', 'يوافق'),
+                    AppLang.tr('challenges.ch_announce_page.he_must_accept_before', 'He must accept before the gameweek deadline.', 'لازم يوافق قبل ديدلاين الجولة.')),
+                ('⚽', AppLang.tr('challenges.ch_announce_page.play_the_gameweek', 'Play the gameweek', 'العبوا الجولة'),
+                    AppLang.tr('challenges.ch_announce_page.each_of_you_plays', 'Each of you plays with his own team, as usual.', 'كل واحد بيلعب بتشكيلته عادي.')),
+                ('🏆', AppLang.tr('challenges.ch_announce_page.most_points_wins', 'Most points wins', 'الأكتر نقط يكسب'),
+                    AppLang.tr('challenges.ch_announce_page.the_win_goes_to', 'The win goes to your trophy cabinet and adds level points.', 'المكسب بيتحط في دولاب كاساتك وبيزوّد نقط مستواك.')),
               ].indexed)
                 _step(3 + i, _howRow(i + 1, e.$1, e.$2, e.$3)),
               const SizedBox(height: 8),
-              _step(7, Text(_t('Max 5 challenges per arena each gameweek · Egypt and World are separate · beat someone twice and he becomes your customer 😎',
-                  'أقصى حاجة 5 تحديات في كل أرينا في الجولة · مصر والعالم كل واحدة لوحدها · اغلب حد مرتين يبقى زبونك 😎'),
+              _step(7, Text(AppLang.tr('challenges.ch_announce_page.max_5_challenges_per', 'Max 5 challenges per arena each gameweek · Egypt and World are separate · beat someone twice and he becomes your customer 😎', 'أقصى حاجة 5 تحديات في كل أرينا في الجولة · مصر والعالم كل واحدة لوحدها · اغلب حد مرتين يبقى زبونك 😎'),
                   textAlign: TextAlign.center, style: const TextStyle(color: Colors.white38, fontSize: 11.5, height: 1.45))),
             ])),
             Container(
@@ -273,11 +271,11 @@ class _ChAnnouncePageState extends State<_ChAnnouncePage> with TickerProviderSta
                   },
                   style: ElevatedButton.styleFrom(backgroundColor: _red, foregroundColor: Colors.white, elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-                  child: Text(live ? _t('Challenge someone now ⚔️', 'اتحدى حد دلوقتي ⚔️') : _t("Got it · I'll be ready 👊", 'تمام · هكون جاهز 👊'),
+                  child: Text(live ? AppLang.tr('challenges.ch_announce_page.challenge_someone_now', 'Challenge someone now ⚔️', 'اتحدى حد دلوقتي ⚔️') : AppLang.tr('challenges.ch_announce_page.got_it_i_ll', 'Got it · I\'ll be ready 👊', 'تمام · هكون جاهز 👊'),
                       style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5)),
                 )),
                 if (live) TextButton(onPressed: () => Navigator.of(context).maybePop(),
-                    child: Text(_t('Later', 'بعدين'), style: const TextStyle(color: Colors.white54, fontWeight: FontWeight.w700))),
+                    child: Text(AppLang.tr('challenges.ch_announce_page.later', 'Later', 'بعدين'), style: const TextStyle(color: Colors.white54, fontWeight: FontWeight.w700))),
               ]),
             ),
           ])),
@@ -322,7 +320,7 @@ class _Swords extends StatelessWidget {
 Widget chNewPill() => Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       decoration: BoxDecoration(color: _red, borderRadius: BorderRadius.circular(7)),
-      child: Text(_t('NEW', 'جديد'), style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w900, height: 1.2)),
+      child: Text(AppLang.tr('challenges.swords.new', 'NEW', 'جديد'), style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w900, height: 1.2)),
     );
 
 /// pinned card in the feed: mascot face + "Challenges · NEW / SOON" → the announcement
@@ -352,17 +350,17 @@ class ChAnnounceCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
-              Flexible(child: Text('⚔️ ${_t('Challenges', 'التحديات')}', maxLines: 1, overflow: TextOverflow.ellipsis,
+              Flexible(child: Text('⚔️ ${AppLang.tr('challenges.ch_announce_card.challenges', 'Challenges', 'التحديات')}', maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900))),
               const SizedBox(width: 6),
               Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                   decoration: BoxDecoration(color: live ? _red : const Color(0xFF3A3C42), borderRadius: BorderRadius.circular(8)),
-                  child: Text(live ? _t('NEW', 'جديد') : _t('SOON', 'قريب'),
+                  child: Text(live ? AppLang.tr('challenges.ch_announce_card.new', 'NEW', 'جديد') : AppLang.tr('challenges.ch_announce_card.soon', 'SOON', 'قريب'),
                       style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900))),
             ]),
             const SizedBox(height: 2),
-            Text(live ? _t('1 vs 1 with anyone · most points wins', 'واحد قصاد واحد مع أي حد · الأكتر نقط يكسب')
-                : _t('Coming soon · get ready', 'قريب جدًا · جهّز نفسك'),
+            Text(live ? AppLang.tr('challenges.ch_announce_card.1_vs_1_with', '1 vs 1 with anyone · most points wins', 'واحد قصاد واحد مع أي حد · الأكتر نقط يكسب')
+                : AppLang.tr('challenges.ch_announce_card.coming_soon_get_ready', 'Coming soon · get ready', 'قريب جدًا · جهّز نفسك'),
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 12, fontWeight: FontWeight.w800)),
           ])),
@@ -379,7 +377,7 @@ class ChStoryCircle extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => !TeaserTexts.classic
-      ? TeaserStoryCircle(feature: 'challenges', onTap: onTap, label: _t('Challenges', 'التحديات'),
+      ? TeaserStoryCircle(feature: 'challenges', onTap: onTap, label: AppLang.tr('challenges.ch_story_circle.challenges', 'Challenges', 'التحديات'),
           badge: TeaserTexts.s('challenges', ChallengeUi.on ? 'badge_new' : 'badge_soon'))
       : Padding(
         padding: const EdgeInsetsDirectional.only(end: 12),
@@ -402,12 +400,12 @@ class ChStoryCircle extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
                 decoration: BoxDecoration(color: ChallengeUi.on ? _red : const Color(0xFF3A3C42), borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFF0B0B0D), width: 1.5)),
-                child: Text(ChallengeUi.on ? _t('NEW', 'جديد') : _t('SOON', 'قريب'),
+                child: Text(ChallengeUi.on ? AppLang.tr('challenges.ch_story_circle.new', 'NEW', 'جديد') : AppLang.tr('challenges.ch_story_circle.soon', 'SOON', 'قريب'),
                     style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
               )),
             ]),
             const SizedBox(height: 10),
-            Text(_t('Challenges', 'التحديات'), maxLines: 2, textAlign: TextAlign.center,
+            Text(AppLang.tr('challenges.ch_story_circle.challenges', 'Challenges', 'التحديات'), maxLines: 2, textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.15)),
           ])),
         ),

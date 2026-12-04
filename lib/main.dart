@@ -216,7 +216,7 @@ class _AppState extends State<App> {
     final ctx = appNavigatorKey.currentContext;
     if (ctx == null) return;
     ScaffoldMessenger.maybeOf(ctx)?.showSnackBar(SnackBar(
-      content: Text(AppLang.isArabic ? 'الدخول ما كملش، حاول تاني' : 'Sign-in was not completed. Try again.'),
+      content: Text(AppLang.tr('main.app.sign_in_was_not', 'Sign-in was not completed. Try again.', 'الدخول ما كملش، حاول تاني')),
     ));
   }
 

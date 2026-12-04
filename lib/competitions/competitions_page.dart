@@ -5,6 +5,7 @@ import '../ads/ad_widgets.dart';
 import '../app_config.dart';
 import '../app_lang.dart';
 import '../brand.dart';
+import '../lang_switch.dart';
 import '../fantasy.dart' show FantasyLangToggle, cardBg, brandRed, surface2, muted, line;
 import 'badger_card.dart';
 import 'teams/team_pages.dart';
@@ -121,17 +122,17 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: surface2, behavior: SnackBarBehavior.floating,
         content: Text(list.isEmpty
-            ? t('Registration removed', 'اتلغى تسجيلك')
+            ? AppLang.tr('competitions.competitions_page.registration_removed', 'Registration removed', 'اتلغى تسجيلك')
             : firstTime
-                ? t("You're in! We'll let you know first when it opens 🔥", 'إنت جوه! أول ما البطولة تفتح هتعرف قبل أي حد 🔥')
-                : t('Your sports were updated', 'اتحدّثت ألعابك')),
+                ? AppLang.tr('competitions.competitions_page.you_re_in_we', 'You\'re in! We\'ll let you know first when it opens 🔥', 'إنت جوه! أول ما البطولة تفتح هتعرف قبل أي حد 🔥')
+                : AppLang.tr('competitions.competitions_page.your_sports_were_updated', 'Your sports were updated', 'اتحدّثت ألعابك')),
       ));
     } catch (e) {
       debugPrint('competition_set_interests error: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: surface2, behavior: SnackBarBehavior.floating,
-        content: Text(t('Something went wrong, try again', 'حصلت مشكلة، جرّب تاني')),
+        content: Text(AppLang.tr('competitions.competitions_page.something_went_wrong_try', 'Something went wrong, try again', 'حصلت مشكلة، جرّب تاني')),
       ));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -173,14 +174,14 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
               child: Row(children: [
                 const Icon(Icons.star_rounded, color: _gold, size: 20),
                 const SizedBox(width: 8),
-                Expanded(child: Text(t('Choose your main sport', 'اختار رياضتك الأساسية'),
+                Expanded(child: Text(AppLang.tr('competitions.competitions_page.choose_your_main_sport', 'Choose your main sport', 'اختار رياضتك الأساسية'),
                     style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900))),
               ]),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
               child: Align(alignment: AlignmentDirectional.centerStart, child: Text(
-                t('Your other picks stay as they are.', 'باقي اختياراتك هتفضل زي ما هي.'),
+                AppLang.tr('competitions.competitions_page.your_other_picks_stay', 'Your other picks stay as they are.', 'باقي اختياراتك هتفضل زي ما هي.'),
                 style: const TextStyle(color: muted, fontSize: 12))),
             ),
             Flexible(child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 12), children: [
@@ -189,7 +190,7 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
                   dense: true,
                   onTap: () => Navigator.of(ctx).pop(s.id),
                   leading: Icon(s.icon, color: s.id == current ? _gold : Colors.white54, size: 20),
-                  title: Text(_ar ? s.ar : s.en, style: TextStyle(
+                  title: Text(s.name(), style: TextStyle(
                     color: Colors.white, fontSize: 14,
                     fontWeight: s.id == current ? FontWeight.w900 : FontWeight.w600)),
                   trailing: s.id == current
@@ -217,7 +218,9 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
           Text('B D G R', style: TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2)),
         ]),
         const Spacer(),
-        FantasyLangToggle(isArabic: _ar, onTap: () => AppLang.set(_ar ? 'en' : 'ar')),
+        // owner 4 Dec: الزرار الموحد 🌐 (القديم ورا lang_picker_style = toggle + app_lang_toggles)
+        if (AppLang.pickerMenu) const LangSwitch(dense: true)
+        else FantasyLangToggle(isArabic: _ar, onTap: () => AppLang.set(_ar ? 'en' : 'ar')),
       ]);
 
   // الأونر (21 نوفمبر): "قريب جداً" + العنوان بس، وكارت أصغر عشان الصفحة تطلع لفوق
@@ -236,14 +239,14 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: brandRed, borderRadius: BorderRadius.circular(20)),
-            child: Text(t('COMING SOON', 'قريب جداً'),
+            child: Text(AppLang.tr('competitions.competitions_page.coming_soon', 'COMING SOON', 'قريب جداً'),
                 style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
           ),
           const SizedBox(height: 8),
-          Text(t('Tournaments are coming 🏆', 'البطولات جاية قريب 🏆'),
+          Text(AppLang.tr('competitions.competitions_page.tournaments_are_coming', 'Tournaments are coming 🏆', 'البطولات جاية قريب 🏆'),
               style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, height: 1.2)),
           const SizedBox(height: 4),
-          Text(t('Which tournament are you waiting for most? Pick ONE.', 'إيه أكتر بطولة مستنيها؟ اختار واحدة بس.'),
+          Text(AppLang.tr('competitions.competitions_page.which_tournament_are_you', 'Which tournament are you waiting for most? Pick ONE.', 'إيه أكتر بطولة مستنيها؟ اختار واحدة بس.'),
               style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.3)),
         ]),
       );
@@ -285,7 +288,7 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
                 : (on ? const Icon(Icons.check_rounded, color: Colors.white, size: 15) : null),
           )),
           PositionedDirectional(start: 10, end: 10, bottom: 10, child: Text(
-            _ar ? s.ar : s.en, maxLines: 2, overflow: TextOverflow.ellipsis,
+            s.name(), maxLines: 2, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, height: 1.2),
           )),
         ]),
@@ -297,7 +300,7 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
   Widget _favoriteStrip() {
     if (_picked.isEmpty) return const SizedBox.shrink();
     final fav = _sport(_picked.first);
-    final others = _picked.skip(1).map(_sport).whereType<CompSport>().map((s) => _ar ? s.ar : s.en).toList();
+    final others = _picked.skip(1).map(_sport).whereType<CompSport>().map((s) => s.name()).toList();
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
@@ -315,10 +318,10 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
           ),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(t('Your main sport', 'رياضتك الأساسية'),
+            Text(AppLang.tr('competitions.competitions_page.your_main_sport', 'Your main sport', 'رياضتك الأساسية'),
                 style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
-            Text(fav == null ? '' : (_ar ? fav.ar : fav.en), maxLines: 1, overflow: TextOverflow.ellipsis,
+            Text(fav == null ? '' : fav.name(), maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
             if (fav != null)
               AdSlot('competitions_sport', sport: fav.id, slotKey: 'fav', padding: const EdgeInsets.only(top: 4),
@@ -328,13 +331,13 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
             onPressed: _editFavorite,
             style: TextButton.styleFrom(foregroundColor: _gold, padding: const EdgeInsets.symmetric(horizontal: 10),
                 minimumSize: const Size(0, 34), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-            child: Text(t('Edit', 'تعديل'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+            child: Text(AppLang.tr('competitions.competitions_page.edit', 'Edit', 'تعديل'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
           ),
         ]),
         if (others.isNotEmpty) ...[
           const SizedBox(height: 10),
           Text(
-            '${t('Other interests', 'اهتمامات تانية')}: ${others.join(' · ')}',
+            '${AppLang.tr('competitions.competitions_page.other_interests', 'Other interests', 'اهتمامات تانية')}: ${others.join(' · ')}',
             maxLines: 2, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4),
           ),
@@ -346,13 +349,12 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
   Widget _bottomBar() {
     final registered = _saved.isNotEmpty && !_dirty;
     final label = registered
-        ? t("You're registered in ${_saved.length} ${_saved.length == 1 ? 'sport' : 'sports'} ✓",
-            'إنت متسجل في ${_saved.length} ${_saved.length == 1 ? 'لعبة' : 'ألعاب'} ✓')
+        ? AppLang.tr('competitions.competitions_page.you_re_registered_in', 'You\'re registered in {length} {a2} ✓', 'إنت متسجل في {length} {a3} ✓', {'length': _saved.length, 'a2': _saved.length == 1 ? 'sport' : 'sports', 'a3': _saved.length == 1 ? 'لعبة' : 'ألعاب'})
         : _picked.isEmpty
-            ? (_saved.isEmpty ? t('Pick at least one sport', 'اختار لعبة واحدة على الأقل') : t('Remove my registration', 'إلغي تسجيلي'))
+            ? (_saved.isEmpty ? AppLang.tr('competitions.competitions_page.pick_at_least_one', 'Pick at least one sport', 'اختار لعبة واحدة على الأقل') : AppLang.tr('competitions.competitions_page.remove_my_registration', 'Remove my registration', 'إلغي تسجيلي'))
             : _saved.isEmpty
-                ? t('Register me (${_picked.length})', 'سجّلني (${_picked.length})')
-                : t('Save changes (${_picked.length})', 'احفظ التعديل (${_picked.length})');
+                ? AppLang.tr('competitions.competitions_page.register_me', 'Register me ({length})', 'سجّلني ({length})', {'length': _picked.length})
+                : AppLang.tr('competitions.competitions_page.save_changes', 'Save changes ({length})', 'احفظ التعديل ({length})', {'length': _picked.length});
     final enabled = _dirty && !_saving && !(_picked.isEmpty && _saved.isEmpty);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -405,8 +407,8 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                         sliver: SliverToBoxAdapter(child: Text(
                           _picked.isEmpty
-                              ? t('Pick your main sport', 'اختار رياضتك الأساسية')
-                              : t('Other sports you like (optional)', 'رياضات تانية بتحبها (اختياري)'),
+                              ? AppLang.tr('competitions.competitions_page.pick_your_main_sport', 'Pick your main sport', 'اختار رياضتك الأساسية')
+                              : AppLang.tr('competitions.competitions_page.other_sports_you_like', 'Other sports you like (optional)', 'رياضات تانية بتحبها (اختياري)'),
                           style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800),
                         )),
                       ),

@@ -150,7 +150,7 @@ class AdLabel extends StatelessWidget {
           border: Border.all(color: Colors.white24, width: 0.6),
         ),
         child: Text(
-          demo ? _t('Ad · Demo', 'إعلان · تجريبي') : _t('Ad', 'إعلان'),
+          demo ? AppLang.tr('ads.ad_label.ad_demo', 'Ad · Demo', 'إعلان · تجريبي') : AppLang.tr('ads.ad_label.ad', 'Ad', 'إعلان'),
           style: const TextStyle(color: Colors.white70, fontSize: 9.5, fontWeight: FontWeight.w700, letterSpacing: 0.2, height: 1.2),
         ),
       );
@@ -432,11 +432,11 @@ class AdNativeCard extends StatelessWidget {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(ad.sponsorName ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w800)),
-              Text(ad.demo ? _t('Sponsored · Demo', 'إعلان · تجريبي') : _t('Sponsored', 'إعلان'),
+              Text(ad.demo ? AppLang.tr('ads.ad_native_card.sponsored_demo', 'Sponsored · Demo', 'إعلان · تجريبي') : AppLang.tr('ads.ad_native_card.sponsored', 'Sponsored', 'إعلان'),
                   style: TextStyle(color: fg.withOpacity(0.5), fontSize: 10.5)),
             ])),
             IconButton(
-              tooltip: _t('Hide', 'إخفاء'),
+              tooltip: AppLang.tr('ads.ad_native_card.hide', 'Hide', 'إخفاء'),
               visualDensity: VisualDensity.compact,
               icon: Icon(Icons.close_rounded, color: fg.withOpacity(0.45), size: 18),
               onPressed: () => Ads.dismiss(ad),
@@ -464,7 +464,7 @@ class AdNativeCard extends StatelessWidget {
               ])),
               if (ad.hasLink) ...[
                 const SizedBox(width: 10),
-                GestureDetector(onTap: () => Ads.open(ad), child: _CtaPill(ad.cta ?? _t('Learn more', 'اعرف أكتر'))),
+                GestureDetector(onTap: () => Ads.open(ad), child: _CtaPill(ad.cta ?? AppLang.tr('ads.ad_native_card.learn_more', 'Learn more', 'اعرف أكتر'))),
               ],
             ]),
           ),
@@ -500,9 +500,9 @@ class AdStoryCircle extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 5),
-              Text(ad.sponsorName ?? _t('Ad', 'إعلان'), maxLines: 1, overflow: TextOverflow.ellipsis,
+              Text(ad.sponsorName ?? AppLang.tr('ads.ad_story_circle.ad', 'Ad', 'إعلان'), maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.w600)),
-              Text(_t('Ad', 'إعلان'), style: const TextStyle(color: Colors.white38, fontSize: 9)),
+              Text(AppLang.tr('ads.ad_story_circle.ad', 'Ad', 'إعلان'), style: const TextStyle(color: Colors.white38, fontSize: 9)),
             ]),
           ),
         ),
@@ -605,12 +605,12 @@ class AdFullscreen extends StatelessWidget {
                 onPressed: () => Ads.open(ad),
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black, elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                child: Text(ad.cta ?? _t('Learn more', 'اعرف أكتر'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                child: Text(ad.cta ?? AppLang.tr('ads.ad_fullscreen.learn_more', 'Learn more', 'اعرف أكتر'), style: const TextStyle(fontWeight: FontWeight.w800)),
               )),
             ],
             if (showSwipeHint) ...[
               const SizedBox(height: 10),
-              Center(child: Text(_t('Swipe up to skip', 'اسحب لفوق عشان تكمّل'),
+              Center(child: Text(AppLang.tr('ads.ad_fullscreen.swipe_up_to_skip', 'Swipe up to skip', 'اسحب لفوق عشان تكمّل'),
                   style: const TextStyle(color: Colors.white54, fontSize: 11.5))),
             ],
           ])),

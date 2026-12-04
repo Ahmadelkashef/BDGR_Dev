@@ -62,9 +62,7 @@ class TeamApi {
 
   static String shareLink(String code) => '${Brand.shareLinkBase}?t=${Uri.encodeComponent(code)}';
 
-  static String shareText(String name, String code) => AppLang.t(
-      'Join my football team "$name" on BDGR 🦡⚽\nTeam code: $code\n${shareLink(code)}',
-      'انضم لفريقي "$name" على BDGR 🦡⚽\nكود الفريق: $code\n${shareLink(code)}');
+  static String shareText(String name, String code) => AppLang.tr('competitions.team_api.join_my_football_team', 'Join my football team "{name}" on BDGR 🦡⚽\nTeam code: {code}\n{a3}', 'انضم لفريقي "{name}" على BDGR 🦡⚽\nكود الفريق: {code}\n{a3}', {'name': name, 'code': code, 'a3': shareLink(code)});
 
   /// رسالة الغلط بالعربي/الإنجليزي
   static String error(Object e) {
@@ -95,6 +93,6 @@ class TeamApi {
       if (has(k).isNotEmpty) return AppLang.t(map[k]![0], map[k]![1]);
     }
     debugPrint('team error: $msg');
-    return AppLang.t('Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.');
+    return AppLang.tr('competitions.team_api.something_went_wrong_try', 'Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.');
   }
 }

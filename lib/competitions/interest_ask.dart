@@ -87,7 +87,7 @@ class _InterestSheetState extends State<_InterestSheet> {
                 style: OutlinedButton.styleFrom(foregroundColor: Colors.white70, side: const BorderSide(color: Color(0xFF3A3B42)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                child: Text(AppLang.t('Edit', 'تعديل'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                child: Text(AppLang.tr('competitions.interest_sheet.edit', 'Edit', 'تعديل'), style: const TextStyle(fontWeight: FontWeight.w700)),
               )),
               const SizedBox(width: 10),
               Expanded(child: FilledButton(
@@ -95,7 +95,7 @@ class _InterestSheetState extends State<_InterestSheet> {
                 style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF1F1F), foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                child: Text(AppLang.t('Confirm', 'تأكيد'), style: const TextStyle(fontWeight: FontWeight.w900)),
+                child: Text(AppLang.tr('competitions.interest_sheet.confirm', 'Confirm', 'تأكيد'), style: const TextStyle(fontWeight: FontWeight.w900)),
               )),
             ]),
           ]),
@@ -120,7 +120,7 @@ class _InterestSheetState extends State<_InterestSheet> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-          content: Text(AppLang.t('Something went wrong, try again', 'حصلت مشكلة، جرّب تاني'))));
+          content: Text(AppLang.tr('competitions.interest_sheet.something_went_wrong_try', 'Something went wrong, try again', 'حصلت مشكلة، جرّب تاني'))));
     }
   }
 
@@ -143,7 +143,7 @@ class _InterestSheetState extends State<_InterestSheet> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(color: const Color(0xFF12351F), borderRadius: BorderRadius.circular(20)),
-                child: Text(AppLang.t('✓ Your team is saved', '✓ فريقك اتحفظ'),
+                child: Text(AppLang.tr('competitions.interest_sheet.your_team_is_saved', '✓ Your team is saved', '✓ فريقك اتحفظ'),
                     style: const TextStyle(color: Color(0xFF4ADE80), fontSize: 12, fontWeight: FontWeight.w700)),
               ),
             ),
@@ -163,14 +163,14 @@ class _InterestSheetState extends State<_InterestSheet> {
                 style: OutlinedButton.styleFrom(foregroundColor: Colors.white70, side: const BorderSide(color: Color(0xFF33343A)),
                     padding: const EdgeInsets.symmetric(vertical: 11),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                child: Text(AppLang.t('Other sports ▾', 'رياضات تانية ▾')),
+                child: Text(AppLang.tr('competitions.interest_sheet.other_sports', 'Other sports ▾', 'رياضات تانية ▾')),
               )
             else
               _grid(rest, 70),
             const SizedBox(height: 6),
             TextButton(
               onPressed: _saving ? null : () => Navigator.of(context).pop(),
-              child: Text(AppLang.t('Later', 'بعدين'), style: const TextStyle(color: Colors.white38)),
+              child: Text(AppLang.tr('competitions.interest_sheet.later', 'Later', 'بعدين'), style: const TextStyle(color: Colors.white38)),
             ),
           ]),
         ),

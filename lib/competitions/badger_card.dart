@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import '../app_lang.dart';
 import '../ads/ad_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -92,8 +93,7 @@ class _BadgerCardDialogState extends State<_BadgerCardDialog> {
       if (data == null) return;
       await Share.shareXFiles(
         [XFile.fromData(data.buffer.asUint8List(), mimeType: 'image/png', name: 'bdgr_card.png')],
-        text: t("I'm a new Badger for ${widget.sport.en} 🔥 ${Brand.shareLinkBase}",
-            'بقيت Badger جديد في ${widget.sport.ar} 🔥 ${Brand.shareLinkBase}'),
+        text: AppLang.tr('competitions.badger_card_dialog.i_m_a_new', 'I\'m a new Badger for {en} 🔥 {share_link_base}', 'بقيت Badger جديد في {ar} 🔥 {share_link_base}', {'en': widget.sport.en, 'share_link_base': Brand.shareLinkBase, 'ar': widget.sport.ar}),
       );
     } catch (e) {
       debugPrint('badger card share error: $e');
@@ -118,10 +118,10 @@ class _BadgerCardDialogState extends State<_BadgerCardDialog> {
                 Align(alignment: AlignmentDirectional.centerEnd, child: IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded, color: Colors.white54))),
-                Text(t("You're in! 🎉", 'مبروك! 🎉'),
+                Text(AppLang.tr('competitions.badger_card_dialog.you_re_in', 'You\'re in! 🎉', 'مبروك! 🎉'),
                     style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 4),
-                Text(t('Your Badger card is ready', 'كارت الـ Badger بتاعك جاهز'),
+                Text(AppLang.tr('competitions.badger_card_dialog.your_badger_card_is', 'Your Badger card is ready', 'كارت الـ Badger بتاعك جاهز'),
                     style: const TextStyle(color: Colors.white60, fontSize: 13)),
                 const SizedBox(height: 18),
                 RepaintBoundary(
@@ -135,15 +135,14 @@ class _BadgerCardDialogState extends State<_BadgerCardDialog> {
                 ),
                 const SizedBox(height: 22),
                 SizedBox(width: cardW, child: Text(
-                    t("We'll tell you as soon as the tournament opens. Stay tuned 🔔",
-                        'هنبلغك بالبطولة أول ما تتسجل، خليك متابع 🔔'),
+                    AppLang.tr('competitions.badger_card_dialog.we_ll_tell_you', 'We\'ll tell you as soon as the tournament opens. Stay tuned 🔔', 'هنبلغك بالبطولة أول ما تتسجل، خليك متابع 🔔'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4))),
                 const SizedBox(height: 16),
                 SizedBox(width: cardW * 0.62, height: 46, child: OutlinedButton.icon(
                   onPressed: () => Navigator.of(context).pop('edit'),
                   icon: const Icon(Icons.edit_rounded, size: 18),
-                  label: Text(t('Edit', 'تعديل'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                  label: Text(AppLang.tr('competitions.badger_card_dialog.edit', 'Edit', 'تعديل'), style: const TextStyle(fontWeight: FontWeight.w800)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _gold, side: BorderSide(color: _gold.withOpacity(0.7)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),

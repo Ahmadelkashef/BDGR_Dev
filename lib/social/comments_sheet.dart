@@ -57,7 +57,6 @@ class _CommentsSheetState extends State<_CommentsSheet> {
   final List<_Comment> _items = [];
   bool _loading = true, _failed = false, _sending = false, _more = false;
   bool get _ar => AppLang.isArabic;
-  String _t(String en, String ar) => AppLang.t(en, ar);
 
   @override
   void initState() {
@@ -95,11 +94,11 @@ class _CommentsSheetState extends State<_CommentsSheet> {
 
   String _err(Object e) {
     final s = e.toString();
-    if (s.contains('too_many_comments')) return _t('Too many comments. Try again later.', 'كومنتات كتير. جرّب كمان شوية.');
-    if (s.contains('too_long')) return _t('Max 500 characters.', 'أقصى حاجة 500 حرف.');
-    if (s.contains('ugc_banned')) return _t('Commenting is turned off for your account.', 'الكومنتات متوقفة لحسابك.');
-    if (s.contains('not_found')) return _t('This post is no longer available.', 'البوست ده مبقاش موجود.');
-    return _t('Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.');
+    if (s.contains('too_many_comments')) return AppLang.tr('social.comments_sheet.too_many_comments_try', 'Too many comments. Try again later.', 'كومنتات كتير. جرّب كمان شوية.');
+    if (s.contains('too_long')) return AppLang.tr('social.comments_sheet.max_500_characters', 'Max 500 characters.', 'أقصى حاجة 500 حرف.');
+    if (s.contains('ugc_banned')) return AppLang.tr('social.comments_sheet.commenting_is_turned_off', 'Commenting is turned off for your account.', 'الكومنتات متوقفة لحسابك.');
+    if (s.contains('not_found')) return AppLang.tr('social.comments_sheet.this_post_is_no', 'This post is no longer available.', 'البوست ده مبقاش موجود.');
+    return AppLang.tr('social.comments_sheet.something_went_wrong_try', 'Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.');
   }
 
   Future<void> _send() async {
@@ -135,20 +134,20 @@ class _CommentsSheetState extends State<_CommentsSheet> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (s) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
         const SizedBox(height: 12),
-        Text(_t('Why are you reporting this comment?', 'بتبلّغ عن الكومنت ده ليه؟'),
+        Text(AppLang.tr('social.comments_sheet.why_are_you_reporting', 'Why are you reporting this comment?', 'بتبلّغ عن الكومنت ده ليه؟'),
             style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
-        for (final r in const [
-          ('harassment', '💬', 'Harassment or bullying', 'تحرش أو تنمّر'),
-          ('spam', '🚫', 'Spam', 'سبام'),
-          ('nudity', '🔞', 'Sexual content', 'محتوى جنسي'),
-          ('violence', '⚠️', 'Violence or threats', 'عنف أو تهديد'),
-          ('child_safety', '👶', 'Child safety', 'سلامة الأطفال'),
-          ('other', '📋', 'Something else', 'حاجة تانية'),
+        for (final r in [
+          ('harassment', '💬', AppLang.tr('social.report_reason.harassment', 'Harassment or bullying', 'تحرش أو تنمّر')),
+          ('spam', '🚫', AppLang.tr('social.report_reason.spam', 'Spam', 'سبام')),
+          ('nudity', '🔞', AppLang.tr('social.report_reason.nudity', 'Sexual content', 'محتوى جنسي')),
+          ('violence', '⚠️', AppLang.tr('social.report_reason.violence', 'Violence or threats', 'عنف أو تهديد')),
+          ('child_safety', '👶', AppLang.tr('social.report_reason.child_safety', 'Child safety', 'سلامة الأطفال')),
+          ('other', '📋', AppLang.tr('social.report_reason.other', 'Something else', 'حاجة تانية')),
         ])
           ListTile(
             leading: Text(r.$2, style: const TextStyle(fontSize: 18)),
-            title: Text(_ar ? r.$4 : r.$3, style: const TextStyle(color: Colors.white)),
+            title: Text(r.$3, style: const TextStyle(color: Colors.white)),
             onTap: () => Navigator.pop(s, r.$1),
           ),
         const SizedBox(height: 8),
@@ -157,7 +156,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     if (reason == null) return;
     try {
       await _sb.rpc('report_content', params: {'p_content_id': c.id, 'p_content_type': 'comment', 'p_reason': reason});
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('Thanks. We will review it.', 'شكرًا. هنراجعه.'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLang.tr('social.comments_sheet.thanks_we_will_review', 'Thanks. We will review it.', 'شكرًا. هنراجعه.'))));
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_err(e))));
     }
@@ -174,13 +173,13 @@ class _CommentsSheetState extends State<_CommentsSheet> {
         if (c.canDelete)
           ListTile(
             leading: const Icon(Icons.delete_outline_rounded, color: Brand.navAccent),
-            title: Text(_t('Delete comment', 'امسح الكومنت'), style: const TextStyle(color: Brand.navAccent)),
+            title: Text(AppLang.tr('social.comments_sheet.delete_comment', 'Delete comment', 'امسح الكومنت'), style: const TextStyle(color: Brand.navAccent)),
             onTap: () { Navigator.pop(s); _delete(c); },
           ),
         if (!c.mine)
           ListTile(
             leading: const Icon(Icons.flag_outlined, color: Colors.white),
-            title: Text(_t('Report', 'ابلّغ'), style: const TextStyle(color: Colors.white)),
+            title: Text(AppLang.tr('social.comments_sheet.report', 'Report', 'ابلّغ'), style: const TextStyle(color: Colors.white)),
             onTap: () { Navigator.pop(s); _report(c); },
           ),
         const SizedBox(height: 8),
@@ -215,7 +214,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
             Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
-              child: Text(_t('Comments', 'الكومنتات'),
+              child: Text(AppLang.tr('social.comments_sheet.comments', 'Comments', 'الكومنتات'),
                   style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
             ),
             const Divider(height: 1, color: Colors.white10),
@@ -224,9 +223,9 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   ? const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Brand.navAccent, strokeWidth: 2)))
                   : _failed
                       ? Center(child: TextButton(onPressed: _load,
-                          child: Text(_t('Tap to retry', 'دوس وجرّب تاني'), style: const TextStyle(color: Colors.white54))))
+                          child: Text(AppLang.tr('social.comments_sheet.tap_to_retry', 'Tap to retry', 'دوس وجرّب تاني'), style: const TextStyle(color: Colors.white54))))
                       : _items.isEmpty
-                          ? Center(child: Text(_t('Be the first to comment', 'كن أول واحد يكتب كومنت'),
+                          ? Center(child: Text(AppLang.tr('social.comments_sheet.be_the_first_to', 'Be the first to comment', 'كن أول واحد يكتب كومنت'),
                               style: const TextStyle(color: Colors.white38, fontSize: 13)))
                           : ListView.builder(
                               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -234,7 +233,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                               itemBuilder: (_, i) {
                                 if (i == _items.length) {
                                   return TextButton(onPressed: () => _load(more: true),
-                                      child: Text(_t('Show more', 'اعرض أكتر'), style: const TextStyle(color: Colors.white54)));
+                                      child: Text(AppLang.tr('social.comments_sheet.show_more', 'Show more', 'اعرض أكتر'), style: const TextStyle(color: Colors.white54)));
                                 }
                                 final c = _items[i];
                                 return InkWell(
@@ -284,7 +283,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                       style: const TextStyle(color: Colors.white, fontSize: 14),
                       decoration: InputDecoration(
                         counterText: '',
-                        hintText: _t('Add a comment…', 'اكتب كومنت…'),
+                        hintText: AppLang.tr('social.comments_sheet.add_a_comment', 'Add a comment…', 'اكتب كومنت…'),
                         hintStyle: const TextStyle(color: Colors.white38),
                         filled: true,
                         fillColor: const Color(0xFF1C1D23),
@@ -322,7 +321,7 @@ class CommentButton extends StatelessWidget {
     if (!CommentsUi.on) return const SizedBox.shrink();   // owner 28 Nov: comments off in the feed
     const c = Color(0xFFC5C9D2);
     final icon = Icon(Icons.mode_comment_outlined, color: vertical ? Colors.white : c, size: vertical ? 28 : 21);
-    final label = Text(count > 0 ? FeedApi.count(count) : AppLang.t('Comment', 'كومنت'),
+    final label = Text(count > 0 ? FeedApi.count(count) : AppLang.tr('social.comment_button.comment', 'Comment', 'كومنت'),
         style: TextStyle(color: vertical ? Colors.white : c, fontSize: vertical ? 12 : 13, fontWeight: FontWeight.w700,
             shadows: vertical ? const [Shadow(blurRadius: 6, color: Colors.black54)] : null));
     return InkWell(
@@ -347,7 +346,7 @@ class ShareButton extends StatelessWidget {
   Widget build(BuildContext context) {
     const c = Color(0xFFC5C9D2);
     final icon = Icon(Icons.send_outlined, color: vertical ? Colors.white : c, size: vertical ? 27 : 20);
-    final label = Text(AppLang.t('Share', 'شير'),
+    final label = Text(AppLang.tr('social.share_button.share', 'Share', 'شير'),
         style: TextStyle(color: vertical ? Colors.white : c, fontSize: vertical ? 12 : 13, fontWeight: FontWeight.w700,
             shadows: vertical ? const [Shadow(blurRadius: 6, color: Colors.black54)] : null));
     return InkWell(

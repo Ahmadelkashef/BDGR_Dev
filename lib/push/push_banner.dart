@@ -144,7 +144,7 @@ class _BannerState extends State<_Banner> with SingleTickerProviderStateMixin {
                         Row(children: [
                           const Text('BDGR', style: TextStyle(color: _red, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.6)),
                           const SizedBox(width: 6),
-                          Text(AppLang.t('now', 'دلوقتي'), style: const TextStyle(color: Color(0xFF7D818C), fontSize: 10.5)),
+                          Text(AppLang.tr('push.banner.now', 'now', 'دلوقتي'), style: const TextStyle(color: Color(0xFF7D818C), fontSize: 10.5)),
                         ]),
                         if (widget.title.isNotEmpty) ...[
                           const SizedBox(height: 3),
@@ -165,7 +165,7 @@ class _BannerState extends State<_Banner> with SingleTickerProviderStateMixin {
                             color: _red.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Text(AppLang.t('Open', 'افتح'),
+                          child: Text(AppLang.tr('push.banner.open', 'Open', 'افتح'),
                               style: const TextStyle(color: _red, fontSize: 12, fontWeight: FontWeight.w800)),
                         ),
                       ],

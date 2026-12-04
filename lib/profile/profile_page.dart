@@ -17,6 +17,7 @@ import 'package:uuid/uuid.dart';
 import 'package:video_player/video_player.dart';
 import '../app_config.dart';
 import '../app_lang.dart';
+import '../lang_switch.dart';
 import '../brand.dart';
 import '../local_store.dart';
 import '../motion_kit.dart';
@@ -1991,14 +1992,8 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       items.add(_metaChip(Icons.cake_outlined, _s('Age $age', 'عمر $age')));
     }
     if (_joinedAt != null) {
-      const monthsEn = ['Jan','Feb','Mar','Apr','May','Jun',
-          'Jul','Aug','Sep','Oct','Nov','Dec'];
-      const monthsAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو',
-          'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-      final m = _joinedAt!.month - 1;
       items.add(_metaChip(Icons.calendar_today_outlined,
-          _s('Joined ${monthsEn[m]} ${_joinedAt!.year}',
-             'انضم ${monthsAr[m]} ${_joinedAt!.year}')));
+          AppLang.tr('profile.meta.joined', 'Joined {month} {year}', 'انضم {month} {year}', {'month': AppLang.month(_joinedAt!.month), 'year': _joinedAt!.year})));
     }
     if (items.isEmpty) return const SizedBox.shrink();
     return Column(
@@ -4728,7 +4723,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> with WidgetsBindin
               children: [
                 Expanded(child: Text(_s('Edit Profile', 'تعديل البروفايل'), style: const TextStyle(color: Colors.white,
                     fontSize: 17, fontWeight: FontWeight.w800))),
-                GestureDetector(
+                // owner 4 Dec: الزرار الموحد 🌐 (القديم عربي/English ورا lang_picker_style = toggle)
+                if (AppLang.pickerMenu) const LangSwitch(dense: true)
+                else GestureDetector(
                   onTap: () => AppLang.set(_isArabic ? 'en' : 'ar'),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

@@ -78,9 +78,9 @@ String _eur(num v) {
 }
 
 String _egp(num v) {
-  if (v >= 1e9) return _t('≈ ${(v / 1e9).toStringAsFixed(1)}B EGP', '≈ ${(v / 1e9).toStringAsFixed(1)} مليار جنيه');
-  if (v >= 1e6) return _t('≈ ${(v / 1e6).round()}M EGP', '≈ ${(v / 1e6).round()} مليون جنيه');
-  return _t('≈ ${(v / 1e3).round()}K EGP', '≈ ${(v / 1e3).round()} ألف جنيه');
+  if (v >= 1e9) return AppLang.tr('player.look.b_egp', '≈ {a1}B EGP', '≈ {a1} مليار جنيه', {'a1': (v / 1e9).toStringAsFixed(1)});
+  if (v >= 1e6) return AppLang.tr('player.look.m_egp', '≈ {a1}M EGP', '≈ {a1} مليون جنيه', {'a1': (v / 1e6).round()});
+  return AppLang.tr('player.look.k_egp', '≈ {a1}K EGP', '≈ {a1} ألف جنيه', {'a1': (v / 1e3).round()});
 }
 
 String _pct(num? v) => v == null ? '—' : '${v == v.roundToDouble() ? v.toInt() : v.toStringAsFixed(1)}%';
@@ -156,7 +156,7 @@ class _PlayerFadeSheetState extends State<_PlayerFadeSheet> {
     final team = AppLang.isArabic ? (s?.team?['name_ar'] ?? widget.teamAr) : (s?.team?['name_en'] ?? widget.teamEn);
     final age = s?.player['age'];
     final mv = s?.player['market_value_euro'] as num?;
-    final sub = [if (widget.posLabel != null) widget.posLabel!, if (team != null) team as String, if (age != null) _t('$age yrs', '$age سنة')].join(' · ');
+    final sub = [if (widget.posLabel != null) widget.posLabel!, if (team != null) team as String, if (age != null) AppLang.tr('player.player_fade_sheet.yrs', '{age} yrs', '{age} سنة', {'age': age})].join(' · ');
     Widget stat(String v, String l) => Expanded(child: Column(children: [
       Text(v, textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
       const SizedBox(height: 2),
@@ -197,12 +197,12 @@ class _PlayerFadeSheetState extends State<_PlayerFadeSheet> {
               decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: Colors.white.withOpacity(0.1)))),
               child: s == null
                 ? SizedBox(height: 40, child: Center(child: _failed
-                    ? Text(_t('Couldn\'t load the numbers', 'مقدرناش نحمّل الأرقام'), style: const TextStyle(color: Colors.white54, fontSize: 12))
+                    ? Text(AppLang.tr('player.player_fade_sheet.couldn_t_load_the', 'Couldn\'t load the numbers', 'مقدرناش نحمّل الأرقام'), style: const TextStyle(color: Colors.white54, fontSize: 12))
                     : const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white54))))
                 : Row(children: [
-                    stat('${s.points}', _t('Season pts', 'نقطه الموسم')),
-                    stat(mv == null ? '—' : _eur(mv), _t('Market value', 'القيمة السوقية')),
-                    stat(_pct(s.cur?['pick_pct'] as num?), _t('Picked him', 'اختاروه')),
+                    stat('${s.points}', AppLang.tr('player.player_fade_sheet.season_pts', 'Season pts', 'نقطه الموسم')),
+                    stat(mv == null ? '—' : _eur(mv), AppLang.tr('player.player_fade_sheet.market_value', 'Market value', 'القيمة السوقية')),
+                    stat(_pct(s.cur?['pick_pct'] as num?), AppLang.tr('player.player_fade_sheet.picked_him', 'Picked him', 'اختاروه')),
                   ])),
             Row(children: [
               if (widget.onPick != null) ...[
@@ -210,7 +210,7 @@ class _PlayerFadeSheetState extends State<_PlayerFadeSheet> {
                   onPressed: () { Navigator.of(context).pop(); widget.onPick!(); },
                   style: ElevatedButton.styleFrom(backgroundColor: _red, foregroundColor: Colors.white, elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  child: Text(widget.pickLabel ?? _t('Pick him ✓', 'اختاره ✓'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))))),
+                  child: Text(widget.pickLabel ?? AppLang.tr('player.player_fade_sheet.pick_him', 'Pick him ✓', 'اختاره ✓'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))))),
                 const SizedBox(width: 10),
               ],
               Expanded(flex: 10, child: SizedBox(height: 50, child: OutlinedButton(
@@ -222,7 +222,7 @@ class _PlayerFadeSheetState extends State<_PlayerFadeSheet> {
                     }, pickLabel: widget.pickLabel))),
                 style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withOpacity(0.25)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                child: Text(_t('Details ↑', 'تفاصيل ↑'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14))))),
+                child: Text(AppLang.tr('player.player_fade_sheet.details', 'Details ↑', 'تفاصيل ↑'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14))))),
             ]),
           ])))),
       ])));
@@ -297,19 +297,19 @@ class PlayerDetailsPage extends StatelessWidget {
 
     // ── pick %
     final pickBox = _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _lbl(_t('Picked him this gameweek', 'اختاروه في الجولة دي')),
+      _lbl(AppLang.tr('player.player_details_page.picked_him_this_gameweek', 'Picked him this gameweek', 'اختاروه في الجولة دي')),
       Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(_pct(curPct), textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white, fontSize: 42, fontWeight: FontWeight.w900, height: 1.05)),
           if (diff != null && diff != 0) Text(
-            diff > 0 ? _t('▲ ${_pct(diff)} vs last gameweek', '▲ ${_pct(diff)} عن الجولة اللي فاتت')
-                     : _t('▼ ${_pct(-diff)} vs last gameweek', '▼ ${_pct(-diff)} عن الجولة اللي فاتت'),
+            diff > 0 ? AppLang.tr('player.player_details_page.vs_last_gameweek', '▲ {a1} vs last gameweek', '▲ {a1} عن الجولة اللي فاتت', {'a1': _pct(diff)})
+                     : AppLang.tr('player.player_details_page.vs_last_gameweek_2', '▼ {a1} vs last gameweek', '▼ {a1} عن الجولة اللي فاتت', {'a1': _pct(-diff)}),
             style: TextStyle(color: diff > 0 ? const Color(0xFF3DDC84) : const Color(0xFFFF6B6B), fontSize: 12.5, fontWeight: FontWeight.w900)),
-          if (cur?['squads'] != null) Text(_t('${cur!['picks']} of ${cur['squads']} teams', '${cur['picks']} من ${cur['squads']} فريق'),
+          if (cur?['squads'] != null) Text(AppLang.tr('player.player_details_page.of_teams', '{a1} of {a2} teams', '{a3} من {a2} فريق', {'a1': cur!['picks'], 'a2': cur['squads'], 'a3': cur['picks']}),
             style: const TextStyle(color: Colors.white54, fontSize: 12)),
         ])),
         if (pctRounds.length >= 2) SizedBox(width: 140, height: 74, child: CustomPaint(painter: _Spark(
-          [for (final r in pctRounds) ((r['pick_pct'] as num).toDouble())], [for (final r in pctRounds) _t('GW${r['round_no']}', 'ج${r['round_no']}')]))),
+          [for (final r in pctRounds) ((r['pick_pct'] as num).toDouble())], [for (final r in pctRounds) AppLang.tr('player.player_details_page.gw', 'GW{a1}', 'ج{a1}', {'a1': r['round_no']})]))),
       ]),
     ]));
 
@@ -318,15 +318,15 @@ class PlayerDetailsPage extends StatelessWidget {
     final ptsBox = _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _lbl(_t('Season points', 'نقط الموسم')),
+          _lbl(AppLang.tr('player.player_details_page.season_points', 'Season points', 'نقط الموسم')),
           Text('${s.points}', style: const TextStyle(color: Colors.white, fontSize: 42, fontWeight: FontWeight.w900, height: 1.05)),
         ])),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(_t('Avg / GW', 'متوسط الجولة'), style: const TextStyle(color: Colors.white54, fontSize: 11.5)),
+          Text(AppLang.tr('player.player_details_page.avg_gw', 'Avg / GW', 'متوسط الجولة'), style: const TextStyle(color: Colors.white54, fontSize: 11.5)),
           Text(s.done.isEmpty ? '—' : (s.points / s.done.length).toStringAsFixed(s.points % s.done.length == 0 ? 0 : 1),
             style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
-          Text(_t('Best GW', 'أحسن جولة'), style: const TextStyle(color: Colors.white54, fontSize: 11.5)),
+          Text(AppLang.tr('player.player_details_page.best_gw', 'Best GW', 'أحسن جولة'), style: const TextStyle(color: Colors.white54, fontSize: 11.5)),
           Text(s.done.isEmpty ? '—' : '${s.best}', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
         ]),
       ]),
@@ -345,7 +345,7 @@ class PlayerDetailsPage extends StatelessWidget {
                 color: r['finished'] == true ? null : Colors.white.withOpacity(0.06),
                 border: r['finished'] == true ? null : Border.all(color: Colors.white24))),
             const SizedBox(height: 4),
-            Text(_t('GW${r['round_no']}', 'ج${r['round_no']}'), style: const TextStyle(color: Colors.white60, fontSize: 11)),
+            Text(AppLang.tr('player.player_details_page.gw', 'GW{a1}', 'ج{a1}', {'a1': r['round_no']}), style: const TextStyle(color: Colors.white60, fontSize: 11)),
           ])),
       ])),
     ]));
@@ -353,17 +353,17 @@ class PlayerDetailsPage extends StatelessWidget {
     // ── season stats (the 3 that matter for his position first, highlighted)
     final played = s.playedMatches, total = s.matches.length;
     final all = <(String, String, bool)>[
-      ('$played/$total', _t('Matches played', 'ماتشات لعبها'), true),
-      if (gk || def) ('${s.sumOf('cs')}', _t('Clean sheets', 'كلين شيت'), true),
-      if (gk) ('${s.sumOf('pen_saved')}', _t('Penalties saved', 'ضربات جزا صدّها'), true),
-      if (!gk) ('${s.sumOf('goals')}', _t('Goals', 'أهداف'), !def),
-      if (!gk) ('${s.sumOf('assists')}', _t('Assists', 'أسيست'), !def),
-      if (gk || def) ('${s.matches.where((m) => m['played'] == true).fold<int>(0, (a, m) => a + ((m['conceded'] as num?)?.toInt() ?? 0))}', _t('Goals conceded', 'أهداف دخلت فيه'), false),
-      if (gk) ('${s.sumOf('goals')} · ${s.sumOf('assists')}', _t('Goals · Assists', 'أهداف · أسيست'), false),
-      if (!gk && !def) ('${s.sumOf('cs')}', _t('Clean sheets', 'كلين شيت'), false),
-      ('${s.sumOf('yellow')} · ${s.sumOf('red')}', _t('Yellow · Red', 'صفرا · حمرا'), false),
-      if (!gk) ('${s.sumOf('pen_miss')}', _t('Penalties missed', 'جزا ضيّعها'), false),
-      ('${s.sumOf('own_goals')}', _t('Own goals', 'في مرماه'), false),
+      ('$played/$total', AppLang.tr('player.player_details_page.matches_played', 'Matches played', 'ماتشات لعبها'), true),
+      if (gk || def) ('${s.sumOf('cs')}', AppLang.tr('player.player_details_page.clean_sheets', 'Clean sheets', 'كلين شيت'), true),
+      if (gk) ('${s.sumOf('pen_saved')}', AppLang.tr('player.player_details_page.penalties_saved', 'Penalties saved', 'ضربات جزا صدّها'), true),
+      if (!gk) ('${s.sumOf('goals')}', AppLang.tr('player.player_details_page.goals', 'Goals', 'أهداف'), !def),
+      if (!gk) ('${s.sumOf('assists')}', AppLang.tr('player.player_details_page.assists', 'Assists', 'أسيست'), !def),
+      if (gk || def) ('${s.matches.where((m) => m['played'] == true).fold<int>(0, (a, m) => a + ((m['conceded'] as num?)?.toInt() ?? 0))}', AppLang.tr('player.player_details_page.goals_conceded', 'Goals conceded', 'أهداف دخلت فيه'), false),
+      if (gk) ('${s.sumOf('goals')} · ${s.sumOf('assists')}', AppLang.tr('player.player_details_page.goals_assists', 'Goals · Assists', 'أهداف · أسيست'), false),
+      if (!gk && !def) ('${s.sumOf('cs')}', AppLang.tr('player.player_details_page.clean_sheets', 'Clean sheets', 'كلين شيت'), false),
+      ('${s.sumOf('yellow')} · ${s.sumOf('red')}', AppLang.tr('player.player_details_page.yellow_red', 'Yellow · Red', 'صفرا · حمرا'), false),
+      if (!gk) ('${s.sumOf('pen_miss')}', AppLang.tr('player.player_details_page.penalties_missed', 'Penalties missed', 'جزا ضيّعها'), false),
+      ('${s.sumOf('own_goals')}', AppLang.tr('player.player_details_page.own_goals', 'Own goals', 'في مرماه'), false),
     ];
     Widget tile((String, String, bool) x) => Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
@@ -376,7 +376,7 @@ class PlayerDetailsPage extends StatelessWidget {
         Text(x.$2, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60, fontSize: 11)),
       ]));
     final grid = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: _lbl(_t('Season stats', 'إحصائيات الموسم'))),
+      Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: _lbl(AppLang.tr('player.player_details_page.season_stats', 'Season stats', 'إحصائيات الموسم'))),
       for (var i = 0; i < all.length; i += 3) Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [
         for (var j = i; j < i + 3; j++) ...[
           if (j > i) const SizedBox(width: 8),
@@ -389,8 +389,8 @@ class PlayerDetailsPage extends StatelessWidget {
     String teamN(Map? t) => (AppLang.isArabic ? (t?['name_ar']) : (t?['name_en'])) as String? ?? '';
     List<String> chips(Map m) {
       final c = <String>[];
-      if (m['played'] == true) c.add(_t('Played +1', 'شارك +1'));
-      if (m['played'] != true) c.add(_t('Didn\'t play', 'ملعبش'));
+      if (m['played'] == true) c.add(AppLang.tr('player.player_details_page.played_1', 'Played +1', 'شارك +1'));
+      if (m['played'] != true) c.add(AppLang.tr('player.player_details_page.didn_t_play', 'Didn\'t play', 'ملعبش'));
       void add(String k, String en, String ar) { final n = (m[k] is bool) ? ((m[k] as bool) ? 1 : 0) : ((m[k] as num?)?.toInt() ?? 0); if (n > 0) c.add(n > 1 ? '$n× ${_t(en, ar)}' : _t(en, ar)); }
       add('goals', 'Goal', 'جون'); add('assists', 'Assist', 'أسيست'); add('cs', 'Clean sheet', 'كلين شيت');
       add('pen_saved', 'Penalty saved', 'صد جزا'); add('pen_miss', 'Penalty missed', 'ضيّع جزا');
@@ -398,7 +398,7 @@ class PlayerDetailsPage extends StatelessWidget {
       return c;
     }
     final roundsBox = s.done.isEmpty ? null : _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _lbl(_t('Round by round', 'جولة بجولة')),
+      _lbl(AppLang.tr('player.player_details_page.round_by_round', 'Round by round', 'جولة بجولة')),
       for (final r in s.done.reversed) for (final m in (r['matches'] as List? ?? const [])) Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0x14FFFFFF)))),
@@ -416,7 +416,7 @@ class PlayerDetailsPage extends StatelessWidget {
               decoration: BoxDecoration(color: Colors.white.withOpacity(0.08), borderRadius: BorderRadius.circular(8)),
               child: Text(c, style: const TextStyle(color: Colors.white70, fontSize: 11)))]),
           ])),
-          Text(_t('GW${r['round_no']}', 'ج${r['round_no']}'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          Text(AppLang.tr('player.player_details_page.gw', 'GW{a1}', 'ج{a1}', {'a1': r['round_no']}), style: const TextStyle(color: Colors.white54, fontSize: 12)),
         ])),
     ]));
 
@@ -427,18 +427,16 @@ class PlayerDetailsPage extends StatelessWidget {
       final at = DateTime.tryParse(nx['at'] as String? ?? '')?.toLocal();
       final comp = nx['comp'] as Map?;
       final compTxt = [AppLang.isArabic ? (comp?['ar']) : (comp?['en']), AppLang.isArabic ? (comp?['stage_ar']) : (comp?['stage_en'])].where((x) => x != null && '$x'.isNotEmpty).join(' · ');
-      const daysAr = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
-      const daysEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       String hm(DateTime d) { final h = d.hour % 12 == 0 ? 12 : d.hour % 12; final mm = d.minute.toString().padLeft(2, '0');
         return AppLang.isArabic ? '$h:$mm ${d.hour < 12 ? 'ص' : 'م'}' : '$h:$mm ${d.hour < 12 ? 'AM' : 'PM'}'; }
       Widget side(Map? t) => Expanded(child: Column(children: [_crest(t, size: 34), const SizedBox(height: 4),
         Text(teamN(t), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800))]));
       nextBox = _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _lbl([_t('Next match', 'الماتش الجاي'), if (compTxt.isNotEmpty) compTxt].join(' · ')),
+        _lbl([AppLang.tr('player.player_details_page.next_match', 'Next match', 'الماتش الجاي'), if (compTxt.isNotEmpty) compTxt].join(' · ')),
         Directionality(textDirection: TextDirection.ltr, child: Row(children: [
           side(nx['home'] as Map?),
           Expanded(child: Column(children: [
-            Text(at == null ? '' : '${AppLang.isArabic ? daysAr[at.weekday - 1] : daysEn[at.weekday - 1]} ${at.day}/${at.month}',
+            Text(at == null ? '' : '${AppLang.weekday(at.weekday)} ${at.day}/${at.month}',
               style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
             Text(at == null ? '' : hm(at), style: const TextStyle(color: Colors.white54, fontSize: 12)),
           ])),
@@ -449,7 +447,7 @@ class PlayerDetailsPage extends StatelessWidget {
 
     final valueBox = mv == null ? null : _box(Row(children: [
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _lbl(_t('Market value', 'القيمة السوقية')),
+        _lbl(AppLang.tr('player.player_details_page.market_value', 'Market value', 'القيمة السوقية')),
         Text(_eur(mv), textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
       ])),
       Text(_egp(mv * rate), style: const TextStyle(color: Colors.white54, fontSize: 12.5)),
@@ -472,7 +470,7 @@ class PlayerDetailsPage extends StatelessWidget {
             onPressed: () { Navigator.of(context).pop(); onPick!(); },
             style: ElevatedButton.styleFrom(backgroundColor: _red, foregroundColor: Colors.white, elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-            child: Text(pickLabel ?? _t('Pick him ✓', 'اختاره ✓'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)))))),
+            child: Text(pickLabel ?? AppLang.tr('player.player_details_page.pick_him', 'Pick him ✓', 'اختاره ✓'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)))))),
       ]));
   }
 }

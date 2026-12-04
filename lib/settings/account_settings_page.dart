@@ -26,7 +26,6 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
   bool _locBusy = false;
 
   bool get _ar => AppLang.isArabic;
-  String _t(String en, String ar) => AppLang.t(en, ar);
 
   @override
   void initState() {
@@ -57,17 +56,16 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
 
   String _err(Object e) {
     final m = e.toString();
-    if (m.contains('username_taken')) return _t('This username is taken.', 'اليوزرنيم ده مستخدم.');
+    if (m.contains('username_taken')) return AppLang.tr('settings.account_settings_page.this_username_is_taken', 'This username is taken.', 'اليوزرنيم ده مستخدم.');
     if (m.contains('username_invalid')) {
-      return _t('Username: 3–30 small English letters, numbers, . or _',
-          'اليوزرنيم: من 3 لـ 30 حرف إنجليزي صغير أو أرقام أو . _');
+      return AppLang.tr('settings.account_settings_page.username_3_30_small', 'Username: 3–30 small English letters, numbers, . or _', 'اليوزرنيم: من 3 لـ 30 حرف إنجليزي صغير أو أرقام أو . _');
     }
-    if (m.contains('display_name_required')) return _t('Enter a display name.', 'اكتب اسم العرض.');
-    if (m.contains('birth_date_invalid')) return _t('Check the birth date.', 'راجع تاريخ الميلاد.');
+    if (m.contains('display_name_required')) return AppLang.tr('settings.account_settings_page.enter_a_display_name', 'Enter a display name.', 'اكتب اسم العرض.');
+    if (m.contains('birth_date_invalid')) return AppLang.tr('settings.account_settings_page.check_the_birth_date', 'Check the birth date.', 'راجع تاريخ الميلاد.');
     if (m.contains('admin_account')) {
-      return _t('Admin accounts can\'t be deleted from the app.', 'حسابات الأدمن مينفعش تتمسح من التطبيق.');
+      return AppLang.tr('settings.account_settings_page.admin_accounts_can_t', 'Admin accounts can\'t be deleted from the app.', 'حسابات الأدمن مينفعش تتمسح من التطبيق.');
     }
-    return _t('Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.');
+    return AppLang.tr('settings.account_settings_page.something_went_wrong_try', 'Something went wrong. Try again.', 'حصلت مشكلة. جرّب تاني.');
   }
 
   Future<bool> _save(Map<String, dynamic> patch) async {
@@ -75,7 +73,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
       final res = await _sb.rpc('account_settings_save', params: {'p': patch});
       if (!mounted) return false;
       setState(() => _d = res is Map ? Map<String, dynamic>.from(res) : _d);
-      sToast(context, _t('Saved ✓', 'اتحفظ ✓'));
+      sToast(context, AppLang.tr('settings.account_settings_page.saved', 'Saved ✓', 'اتحفظ ✓'));
       return true;
     } catch (e) {
       debugPrint('account_settings_save error: $e');
@@ -132,9 +130,9 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
               ...body,
               const SizedBox(height: 14),
               Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                SBtn(_t('Cancel', 'إلغاء'), onTap: () => Navigator.of(ctx).pop(false)),
+                SBtn(AppLang.tr('settings.account_settings_page.cancel', 'Cancel', 'إلغاء'), onTap: () => Navigator.of(ctx).pop(false)),
                 const SizedBox(width: 10),
-                SBtn(saveLabel ?? _t('Save', 'حفظ'), primary: true, onTap: () => Navigator.of(ctx).pop(true)),
+                SBtn(saveLabel ?? AppLang.tr('settings.account_settings_page.save', 'Save', 'حفظ'), primary: true, onTap: () => Navigator.of(ctx).pop(true)),
               ]),
             ]),
           ),
@@ -166,9 +164,9 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
   // ── النوع ──────────────────────────────────────────────────────────────────
   Future<void> _editGender() async {
     var g = _s('gender') ?? '';
-    final ok = await _sheet(_t('Gender', 'النوع'), [
+    final ok = await _sheet(AppLang.tr('settings.account_settings_page.gender', 'Gender', 'النوع'), [
       StatefulBuilder(builder: (ctx, setS) => Row(children: [
-        for (final o in [('male', _t('Male', 'ذكر')), ('female', _t('Female', 'أنثى'))]) ...[
+        for (final o in [('male', AppLang.tr('settings.account_settings_page.male', 'Male', 'ذكر')), ('female', AppLang.tr('settings.account_settings_page.female', 'Female', 'أنثى'))]) ...[
           Expanded(child: GestureDetector(
             onTap: () => setS(() => g = o.$1),
             child: AnimatedContainer(
@@ -199,7 +197,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
     setState(() => _locBusy = false);
     if (r != null) {
       await _load();
-      if (mounted) sToast(context, _t('Location updated ✓', 'مكانك اتحدّث ✓'));
+      if (mounted) sToast(context, AppLang.tr('settings.account_settings_page.location_updated', 'Location updated ✓', 'مكانك اتحدّث ✓'));
     }
   }
 
@@ -211,26 +209,24 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
   }
 
   // ── مسح الحساب ─────────────────────────────────────────────────────────────
-  static const _reasons = [
-    ('not_using', 'I don\'t use the app', 'مش بستخدم التطبيق'),
-    ('privacy', 'Privacy concerns', 'قلقان على خصوصيتي'),
-    ('another_account', 'I have another account', 'عندي حساب تاني'),
-    ('other', 'Another reason', 'سبب تاني'),
+  // المرحلة 4: النصوص من AppLang.tr (بتتعدّل من الداشبورد)
+  static List<(String, String)> get _reasons => [
+    ('not_using', AppLang.tr('settings.delete_reason.not_using', 'I don\'t use the app', 'مش بستخدم التطبيق')),
+    ('privacy', AppLang.tr('settings.delete_reason.privacy', 'Privacy concerns', 'قلقان على خصوصيتي')),
+    ('another_account', AppLang.tr('settings.delete_reason.another_account', 'I have another account', 'عندي حساب تاني')),
+    ('other', AppLang.tr('settings.delete_reason.other', 'Another reason', 'سبب تاني')),
   ];
 
   Future<void> _deleteAccount() async {
     String? reason;
-    final ok = await _sheet(_t('Delete your account?', 'تمسح حسابك؟'), [
+    final ok = await _sheet(AppLang.tr('settings.account_settings_page.delete_your_account', 'Delete your account?', 'تمسح حسابك؟'), [
       SBullets([
-        _t('Your account will be deleted permanently after 30 days.',
-            'حسابك هيتمسح نهائي بعد 30 يوم.'),
-        _t('This includes your profile, photos, moments, fantasy squads and points.',
-            'ده يشمل البروفايل والصور والمومنتس وتشكيلات الفانتازي والنقط.'),
-        _t('Changed your mind? Just log in again within 30 days and the request is cancelled.',
-            'غيّرت رأيك؟ ادخل تاني في خلال الـ 30 يوم والطلب هيتلغي.'),
+        AppLang.tr('settings.account_settings_page.your_account_will_be', 'Your account will be deleted permanently after 30 days.', 'حسابك هيتمسح نهائي بعد 30 يوم.'),
+        AppLang.tr('settings.account_settings_page.this_includes_your_profile', 'This includes your profile, photos, moments, fantasy squads and points.', 'ده يشمل البروفايل والصور والمومنتس وتشكيلات الفانتازي والنقط.'),
+        AppLang.tr('settings.account_settings_page.changed_your_mind_just', 'Changed your mind? Just log in again within 30 days and the request is cancelled.', 'غيّرت رأيك؟ ادخل تاني في خلال الـ 30 يوم والطلب هيتلغي.'),
       ], color: const Color(0xFFD4D7DF), size: 13),
       const SizedBox(height: 14),
-      Text(_t('Why are you leaving? (optional)', 'ليه عايز تمشي؟ (اختياري)'),
+      Text(AppLang.tr('settings.account_settings_page.why_are_you_leaving', 'Why are you leaving? (optional)', 'ليه عايز تمشي؟ (اختياري)'),
           style: const TextStyle(color: SC.muted, fontSize: 12)),
       const SizedBox(height: 8),
       StatefulBuilder(builder: (ctx, setS) => Wrap(spacing: 8, runSpacing: 8, children: [
@@ -244,19 +240,18 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: reason == r.$1 ? SC.danger : const Color(0xFF41444F)),
               ),
-              child: Text(_ar ? r.$3 : r.$2, style: const TextStyle(color: SC.text, fontSize: 12.5)),
+              child: Text(r.$2, style: const TextStyle(color: SC.text, fontSize: 12.5)),
             ),
           ),
       ])),
-    ], saveLabel: _t('Continue', 'كمّل'));
+    ], saveLabel: AppLang.tr('settings.account_settings_page.continue', 'Continue', 'كمّل'));
     if (ok != true || !mounted) return;
 
     final sure = await sInfo(context,
-        title: _t('Are you sure?', 'متأكد؟'),
+        title: AppLang.tr('settings.account_settings_page.are_you_sure', 'Are you sure?', 'متأكد؟'),
         icon: Icons.delete_outline_rounded,
-        body: [_t('You will be logged out now. Your account will be deleted after 30 days unless you log in again.',
-                  'هيتعمل لك تسجيل خروج دلوقتي، وحسابك هيتمسح بعد 30 يوم إلا لو دخلت تاني.')],
-        confirm: _t('Delete my account', 'امسح حسابي'),
+        body: [AppLang.tr('settings.account_settings_page.you_will_be_logged', 'You will be logged out now. Your account will be deleted after 30 days unless you log in again.', 'هيتعمل لك تسجيل خروج دلوقتي، وحسابك هيتمسح بعد 30 يوم إلا لو دخلت تاني.')],
+        confirm: AppLang.tr('settings.account_settings_page.delete_my_account', 'Delete my account', 'امسح حسابي'),
         danger: true);
     if (sure != true || !mounted) return;
 
@@ -284,7 +279,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
     try {
       await _sb.rpc('account_cancel_deletion');
       await _load();
-      if (mounted) sToast(context, _t('Deletion cancelled ✓', 'طلب المسح اتلغى ✓'));
+      if (mounted) sToast(context, AppLang.tr('settings.account_settings_page.deletion_cancelled', 'Deletion cancelled ✓', 'طلب المسح اتلغى ✓'));
     } catch (e) {
       if (mounted) sToast(context, _err(e));
     }
@@ -294,21 +289,20 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
   String _date(String? iso) {
     final d = DateTime.tryParse(iso ?? '')?.toLocal();
     if (d == null) return '—';
-    const en = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const ar = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    return _ar ? '${d.day} ${ar[d.month - 1]} ${d.year}' : '${d.day} ${en[d.month - 1]} ${d.year}';
+    return '${d.day} ${AppLang.month(d.month)} ${d.year}';   // المرحلة 4: الشهور من مكان واحد
   }
 
   Widget _row(String title, String? value, {VoidCallback? onEdit, String? button}) => SRow(
         title: title,
-        value: value ?? _t('Not set', 'مش متحدد'),
+        value: value ?? AppLang.tr('settings.account_settings_page.not_set', 'Not set', 'مش متحدد'),
         valueMuted: value == null,
-        trailing: onEdit == null ? null : SBtn(button ?? _t('Edit', 'تعديل'), onTap: onEdit),
+        trailing: onEdit == null ? null : SBtn(button ?? AppLang.tr('settings.account_settings_page.edit', 'Edit', 'تعديل'), onTap: onEdit),
         onTap: onEdit,
       );
 
   // LANGUAGE (3 Dec): اللغات من الداشبورد. لغتين = الاختيارين هنا، أكتر = زرار بقايمة (LangSwitch)
-  Widget _langSeg() => AppLang.languages.length > 2
+  // owner 4 Dec: الزرار الموحد 🌐 (lang_picker_style = menu). toggle = الخانة القديمة عربي | English
+  Widget _langSeg() => AppLang.pickerMenu || AppLang.languages.length > 2
       ? LangSwitch(dense: true, onChanged: () { if (mounted) setState(() {}); })
       : Container(
         padding: const EdgeInsets.all(3),
@@ -341,10 +335,10 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
                     backgroundColor: SC.bg,
                     appBar: AppBar(backgroundColor: SC.bg, foregroundColor: SC.text, elevation: 0),
                     body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text(_t("Couldn't load your account.", 'مقدرناش نحمّل بيانات حسابك.'),
+                      Text(AppLang.tr('settings.account_settings_page.couldn_t_load_your', 'Couldn\'t load your account.', 'مقدرناش نحمّل بيانات حسابك.'),
                           style: const TextStyle(color: SC.muted, fontSize: 14)),
                       const SizedBox(height: 12),
-                      SBtn(_t('Try again', 'جرّب تاني'), onTap: _load),
+                      SBtn(AppLang.tr('settings.account_settings_page.try_again', 'Try again', 'جرّب تاني'), onTap: _load),
                     ])))
                 : _page(),
       );
@@ -357,9 +351,9 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
     final phone = _s('phone');
 
     return SPage(
-      title: _t('Account Settings', 'إعدادات الحساب'),
-      subtitle: _t('Your account information and preferences.', 'بيانات حسابك وتفضيلاتك.'),
-      bottomText: 'BDGR · ${_t('Account Settings', 'إعدادات الحساب')}',
+      title: AppLang.tr('settings.account_settings_page.account_settings', 'Account Settings', 'إعدادات الحساب'),
+      subtitle: AppLang.tr('settings.account_settings_page.your_account_information_and', 'Your account information and preferences.', 'بيانات حسابك وتفضيلاتك.'),
+      bottomText: 'BDGR · ${AppLang.tr('settings.account_settings_page.account_settings', 'Account Settings', 'إعدادات الحساب')}',
       children: [
         if (deletion != null)
           Padding(
@@ -367,89 +361,86 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
             child: SNotice(
               color: SC.danger,
               icon: Icons.schedule_rounded,
-              title: _t('Your account is scheduled for deletion', 'حسابك هيتمسح'),
-              text: _t('On ${_date(deletion['delete_after']?.toString())}. Cancel if you want to keep it.',
-                  'يوم ${_date(deletion['delete_after']?.toString())}. الغي الطلب لو عايز تحتفظ بيه.'),
+              title: AppLang.tr('settings.account_settings_page.your_account_is_scheduled', 'Your account is scheduled for deletion', 'حسابك هيتمسح'),
+              text: AppLang.tr('settings.account_settings_page.on_cancel_if_you', 'On {a1}. Cancel if you want to keep it.', 'يوم {a1}. الغي الطلب لو عايز تحتفظ بيه.', {'a1': _date(deletion['delete_after']?.toString())}),
             ),
           ),
         SSection(
           icon: Icons.person_outline_rounded,
-          title: _t('Account Information', 'معلومات الحساب'),
+          title: AppLang.tr('settings.account_settings_page.account_information', 'Account Information', 'معلومات الحساب'),
           children: [SCard(children: [
-            _row(_t('Full Name', 'الاسم الكامل'), _s('full_name'),
-                onEdit: () => _editText('full_name', _t('Full Name', 'الاسم الكامل'), max: 100)),
-            _row(_t('Display Name', 'اسم العرض'), _s('display_name'),
-                onEdit: () => _editText('display_name', _t('Display Name', 'اسم العرض'))),
-            _row(_t('Username', 'اليوزرنيم'), _s('username') == null ? null : '@${_s('username')}',
-                onEdit: () => _editText('username', _t('Username', 'اليوزرنيم'), max: 30, hint: 'username', ltr: true)),
-            _row(_t('Phone Number', 'رقم الموبايل'), phone,
-                button: _t('Manage', 'إدارة'),
+            _row(AppLang.tr('settings.account_settings_page.full_name', 'Full Name', 'الاسم الكامل'), _s('full_name'),
+                onEdit: () => _editText('full_name', AppLang.tr('settings.account_settings_page.full_name', 'Full Name', 'الاسم الكامل'), max: 100)),
+            _row(AppLang.tr('settings.account_settings_page.display_name', 'Display Name', 'اسم العرض'), _s('display_name'),
+                onEdit: () => _editText('display_name', AppLang.tr('settings.account_settings_page.display_name', 'Display Name', 'اسم العرض'))),
+            _row(AppLang.tr('settings.account_settings_page.username', 'Username', 'اليوزرنيم'), _s('username') == null ? null : '@${_s('username')}',
+                onEdit: () => _editText('username', AppLang.tr('settings.account_settings_page.username', 'Username', 'اليوزرنيم'), max: 30, hint: 'username', ltr: true)),
+            _row(AppLang.tr('settings.account_settings_page.phone_number', 'Phone Number', 'رقم الموبايل'), phone,
+                button: AppLang.tr('settings.account_settings_page.manage', 'Manage', 'إدارة'),
                 onEdit: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LoginSecurityPage()))),
-            if (email != null) _row(_t('Email', 'الإيميل'), email),
+            if (email != null) _row(AppLang.tr('settings.account_settings_page.email', 'Email', 'الإيميل'), email),
           ])],
         ),
         SSection(
           icon: Icons.calendar_month_outlined,
-          title: _t('Personal Details', 'بيانات شخصية'),
+          title: AppLang.tr('settings.account_settings_page.personal_details', 'Personal Details', 'بيانات شخصية'),
           children: [SCard(children: [
-            _row(_t('Date of Birth', 'تاريخ الميلاد'), _s('birth_date') == null ? null : _date(_s('birth_date')),
+            _row(AppLang.tr('settings.account_settings_page.date_of_birth', 'Date of Birth', 'تاريخ الميلاد'), _s('birth_date') == null ? null : _date(_s('birth_date')),
                 onEdit: _editBirth),
-            _row(_t('Gender', 'النوع'),
-                gender == null ? null : gender == 'male' ? _t('Male', 'ذكر') : _t('Female', 'أنثى'),
+            _row(AppLang.tr('settings.account_settings_page.gender', 'Gender', 'النوع'),
+                gender == null ? null : gender == 'male' ? AppLang.tr('settings.account_settings_page.male', 'Male', 'ذكر') : AppLang.tr('settings.account_settings_page.female', 'Female', 'أنثى'),
                 onEdit: _editGender),
           ])],
         ),
         SSection(
           icon: Icons.location_on_outlined,
-          title: _t('Your Location', 'مكانك'),
-          description: _t('Taken from your phone GPS only. Used for your governorate and city rankings.',
-              'بيتاخد من الـ GPS بتاع موبايلك بس، وبيتحسب بيه ترتيب محافظتك ومدينتك.'),
+          title: AppLang.tr('settings.account_settings_page.your_location', 'Your Location', 'مكانك'),
+          description: AppLang.tr('settings.account_settings_page.taken_from_your_phone', 'Taken from your phone GPS only. Used for your governorate and city rankings.', 'بيتاخد من الـ GPS بتاع موبايلك بس، وبيتحسب بيه ترتيب محافظتك ومدينتك.'),
           children: [SCard(children: [
             SRow(
-              title: _t('Governorate / City', 'المحافظة / المدينة'),
-              value: place.isEmpty ? _t('Not set yet', 'لسه مش متحدد') : place,
+              title: AppLang.tr('settings.account_settings_page.governorate_city', 'Governorate / City', 'المحافظة / المدينة'),
+              value: place.isEmpty ? AppLang.tr('settings.account_settings_page.not_set_yet', 'Not set yet', 'لسه مش متحدد') : place,
               valueMuted: place.isEmpty,
               trailing: _locBusy
                   ? const SizedBox(width: 22, height: 22,
                       child: CircularProgressIndicator(color: SC.accent, strokeWidth: 2))
-                  : SBtn(_t('Update', 'حدّث'), icon: Icons.my_location_rounded, onTap: _updateLocation),
+                  : SBtn(AppLang.tr('settings.account_settings_page.update', 'Update', 'حدّث'), icon: Icons.my_location_rounded, onTap: _updateLocation),
             ),
           ])],
         ),
         SSection(
           icon: Icons.translate_rounded,
-          title: _t('Language', 'اللغة'),
+          title: AppLang.tr('settings.account_settings_page.language', 'Language', 'اللغة'),
           children: [SCard(children: [
-            SRow(title: _t('App language', 'لغة التطبيق'), trailing: _langSeg()),
+            SRow(title: AppLang.tr('settings.account_settings_page.app_language', 'App language', 'لغة التطبيق'), trailing: _langSeg()),
           ])],
         ),
         SSection(
           icon: Icons.verified_user_outlined,
-          title: _t('Account Status', 'حالة الحساب'),
+          title: AppLang.tr('settings.account_settings_page.account_status', 'Account Status', 'حالة الحساب'),
           children: [SCard(children: [
             SRow(
-              title: _t('Status', 'الحالة'),
+              title: AppLang.tr('settings.account_settings_page.status', 'Status', 'الحالة'),
               below: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: deletion == null
-                    ? SPill(_t('Active', 'نشط'), color: SC.success)
-                    : SPill(_t('Deletion requested', 'مطلوب مسحه'), color: SC.danger),
+                    ? SPill(AppLang.tr('settings.account_settings_page.active', 'Active', 'نشط'), color: SC.success)
+                    : SPill(AppLang.tr('settings.account_settings_page.deletion_requested', 'Deletion requested', 'مطلوب مسحه'), color: SC.danger),
               ),
-              trailing: deletion == null ? null : SBtn(_t('Cancel request', 'الغي الطلب'), onTap: _cancelDeletion),
+              trailing: deletion == null ? null : SBtn(AppLang.tr('settings.account_settings_page.cancel_request', 'Cancel request', 'الغي الطلب'), onTap: _cancelDeletion),
             ),
-            _row(_t('Member Since', 'عضو من'), _date(_s('member_since'))),
+            _row(AppLang.tr('settings.account_settings_page.member_since', 'Member Since', 'عضو من'), _date(_s('member_since'))),
           ])],
         ),
         if (deletion == null)
           SSection(
             icon: Icons.delete_outline_rounded,
-            title: _t('Delete Account', 'مسح الحساب'),
+            title: AppLang.tr('settings.account_settings_page.delete_account', 'Delete Account', 'مسح الحساب'),
             children: [SCard(children: [
               SRow(
-                title: _t('Delete my account', 'امسح حسابي'),
-                desc: _t('Deleted after 30 days. Log in again within 30 days to cancel.',
-                    'بيتمسح بعد 30 يوم. لو دخلت تاني في خلالهم الطلب بيتلغي.'),
-                trailing: SBtn(_t('Delete', 'مسح'), danger: true, onTap: _deleteAccount),
+                title: AppLang.tr('settings.account_settings_page.delete_my_account', 'Delete my account', 'امسح حسابي'),
+                desc: AppLang.tr('settings.account_settings_page.deleted_after_30_days', 'Deleted after 30 days. Log in again within 30 days to cancel.', 'بيتمسح بعد 30 يوم. لو دخلت تاني في خلالهم الطلب بيتلغي.'),
+                trailing: SBtn(AppLang.tr('settings.account_settings_page.delete', 'Delete', 'مسح'), danger: true, onTap: _deleteAccount),
               ),
             ])],
           ),

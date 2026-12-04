@@ -1,3 +1,4 @@
+import 'app_lang.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -82,9 +83,7 @@ String blMonthLabel(String m, bool ar, {bool withYear = true}) {
   final p = m.split('-');
   if (p.length != 2) return '';
   final i = ((int.tryParse(p[1]) ?? 1) - 1).clamp(0, 11).toInt();
-  const arM = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-  const enM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  final n = ar ? arM[i] : enM[i];
+  final n = AppLang.month(i + 1, long: true);   // المرحلة 4: الشهور من مكان واحد (ar بقت من AppLang)
   return withYear ? '$n ${p[0]}' : n;
 }
 

@@ -72,7 +72,7 @@ class _RepostButtonState extends State<RepostButton> {
       await f;
       if (mounted && !wasOn) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(AppLang.t('Reposted to your followers', 'اتعمل ريبوست لمتابعينك')),
+            content: Text(AppLang.tr('ugc.repost_button.reposted_to_your_followers', 'Reposted to your followers', 'اتعمل ريبوست لمتابعينك')),
             duration: const Duration(seconds: 2)));
       }
     } on UgcError catch (e) {
@@ -89,7 +89,7 @@ class _RepostButtonState extends State<RepostButton> {
     final c = on ? Brand.navAccent : const Color(0xFFC5C9D2);
     final v = widget.vertical;
     final icon = Icon(Icons.repeat_rounded, color: c, size: v ? 30 : 22);
-    final label = Text(it.reposts > 0 ? FeedApi.count(it.reposts) : AppLang.t('Repost', 'ريبوست'),
+    final label = Text(it.reposts > 0 ? FeedApi.count(it.reposts) : AppLang.tr('ugc.repost_button.repost', 'Repost', 'ريبوست'),
         style: TextStyle(color: c, fontSize: v ? 12 : 13, fontWeight: FontWeight.w700,
             shadows: v ? const [Shadow(blurRadius: 6, color: Colors.black54)] : null));
     return InkWell(
@@ -117,7 +117,6 @@ class UgcFeedCard extends StatefulWidget {
 
 class _UgcFeedCardState extends State<UgcFeedCard> {
   bool _expanded = false, _following = false;
-  String _t(String en, String ar) => AppLang.t(en, ar);
 
   Future<void> _follow() async {
     final o = widget.item.owner;
@@ -129,7 +128,7 @@ class _UgcFeedCardState extends State<UgcFeedCard> {
       widget.item.iFollow = true;
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(_t('You follow ${o.label} now', 'بقيت متابع ${o.label}')), duration: const Duration(seconds: 2)));
+            content: Text(AppLang.tr('ugc.ugc_feed_card.you_follow_now', 'You follow {label} now', 'بقيت متابع {label}', {'label': o.label})), duration: const Duration(seconds: 2)));
       }
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(UgcError('unknown').message)));
@@ -150,12 +149,12 @@ class _UgcFeedCardState extends State<UgcFeedCard> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1A1B20),
-        title: Text(_t('Delete this post?', 'تمسح البوست ده؟'), style: const TextStyle(color: Colors.white, fontSize: 16)),
-        content: Text(_t("It's removed for everyone and its space comes back to you.", 'هيتشال عند الكل، ومساحته هترجعلك.'),
+        title: Text(AppLang.tr('ugc.ugc_feed_card.delete_this_post', 'Delete this post?', 'تمسح البوست ده؟'), style: const TextStyle(color: Colors.white, fontSize: 16)),
+        content: Text(AppLang.tr('ugc.ugc_feed_card.it_s_removed_for', 'It\'s removed for everyone and its space comes back to you.', 'هيتشال عند الكل، ومساحته هترجعلك.'),
             style: const TextStyle(color: Colors.white70, fontSize: 13)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(_t('Cancel', 'لأ'), style: const TextStyle(color: Colors.white70))),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(_t('Delete', 'امسح'), style: const TextStyle(color: Brand.navAccent))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLang.tr('ugc.ugc_feed_card.cancel', 'Cancel', 'لأ'), style: const TextStyle(color: Colors.white70))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLang.tr('ugc.ugc_feed_card.delete', 'Delete', 'امسح'), style: const TextStyle(color: Brand.navAccent))),
         ],
       ),
     );
@@ -178,20 +177,20 @@ class _UgcFeedCardState extends State<UgcFeedCard> {
         const SizedBox(height: 8),
         ListTile(
           leading: const Icon(Icons.person_outline_rounded, color: Colors.white),
-          title: Text(mine ? _t('My profile', 'البروفايل بتاعي') : _t('View profile', 'شوف البروفايل'),
+          title: Text(mine ? AppLang.tr('ugc.ugc_feed_card.my_profile', 'My profile', 'البروفايل بتاعي') : AppLang.tr('ugc.ugc_feed_card.view_profile', 'View profile', 'شوف البروفايل'),
               style: const TextStyle(color: Colors.white)),
           onTap: () { Navigator.pop(c); openUgcPerson(context, widget.item.owner); },
         ),
         if (mine)
           ListTile(
             leading: const Icon(Icons.delete_outline_rounded, color: Brand.navAccent),
-            title: Text(_t('Delete post', 'امسح البوست'), style: const TextStyle(color: Brand.navAccent)),
+            title: Text(AppLang.tr('ugc.ugc_feed_card.delete_post', 'Delete post', 'امسح البوست'), style: const TextStyle(color: Brand.navAccent)),
             onTap: () { Navigator.pop(c); _delete(); },
           )
         else
           ListTile(
             leading: const Icon(Icons.flag_outlined, color: Colors.white),
-            title: Text(_t('Report', 'ابلّغ'), style: const TextStyle(color: Colors.white)),
+            title: Text(AppLang.tr('ugc.ugc_feed_card.report', 'Report', 'ابلّغ'), style: const TextStyle(color: Colors.white)),
             onTap: () { Navigator.pop(c); showUgcReportSheet(context, widget.item); },
           ),
         const SizedBox(height: 8),
@@ -221,7 +220,7 @@ class _UgcFeedCardState extends State<UgcFeedCard> {
               child: Row(children: [
                 const Icon(Icons.repeat_rounded, color: Colors.white38, size: 15),
                 const SizedBox(width: 6),
-                Flexible(child: Text(_t('${rb.label} reposted', '${rb.label} عمل ريبوست'),
+                Flexible(child: Text(AppLang.tr('ugc.ugc_feed_card.reposted', '{label} reposted', '{label} عمل ريبوست', {'label': rb.label}),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w600))),
               ]),
@@ -252,7 +251,7 @@ class _UgcFeedCardState extends State<UgcFeedCard> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white38)),
-                          child: Text(_t('Follow', 'تابع'), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                          child: Text(AppLang.tr('ugc.ugc_feed_card.follow', 'Follow', 'تابع'), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
                         ),
                       ),
               ),

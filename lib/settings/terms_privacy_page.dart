@@ -27,7 +27,6 @@ class _TermsPrivacyPageState extends State<TermsPrivacyPage> {
   bool _failed = false;
 
   bool get _ar => AppLang.isArabic;
-  String _t(String en, String ar) => AppLang.t(en, ar);
 
   @override
   void initState() {
@@ -65,7 +64,7 @@ class _TermsPrivacyPageState extends State<TermsPrivacyPage> {
   Future<void> _openWeb() async {
     final url = Uri.parse('${Brand.legalUrl}?lang=${_ar ? 'ar' : 'en'}#$_doc');
     final ok = await launchUrl(url, mode: LaunchMode.externalApplication).catchError((_) => false);
-    if (!ok && mounted) sToast(context, _t("Couldn't open the browser.", 'مقدرناش نفتح المتصفح.'));
+    if (!ok && mounted) sToast(context, AppLang.tr('settings.terms_privacy_page.couldn_t_open_the', 'Couldn\'t open the browser.', 'مقدرناش نفتح المتصفح.'));
   }
 
   String _fill(String s) => s
@@ -114,19 +113,18 @@ class _TermsPrivacyPageState extends State<TermsPrivacyPage> {
     return Directionality(
       textDirection: _ar ? TextDirection.rtl : TextDirection.ltr,
       child: SPage(
-        title: _t('Terms & Privacy', 'الشروط والخصوصية'),
+        title: AppLang.tr('settings.terms_privacy_page.terms_privacy', 'Terms & Privacy', 'الشروط والخصوصية'),
         subtitle: _content == null ? ''
-            : '${_t('Version', 'النسخة')} ${_content!['version']} · ${_t('Effective', 'سارية من')} ${_content!['effective']}',
+            : '${AppLang.tr('settings.terms_privacy_page.version', 'Version', 'النسخة')} ${_content!['version']} · ${AppLang.tr('settings.terms_privacy_page.effective', 'Effective', 'سارية من')} ${_content!['effective']}',
         bottomText: '${_info['entity']} · ${_info['email']}',
         children: [
           if (_failed && _content == null) ...[
-            SNotice(text: _t("Couldn't load the terms. Check your internet, or open them in the browser.",
-                'مقدرناش نحمّل الشروط. اتأكد من النت، أو افتحها في المتصفح.')),
+            SNotice(text: AppLang.tr('settings.terms_privacy_page.couldn_t_load_the', 'Couldn\'t load the terms. Check your internet, or open them in the browser.', 'مقدرناش نحمّل الشروط. اتأكد من النت، أو افتحها في المتصفح.')),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: SBtn(_t('Try again', 'جرّب تاني'), expand: true, onTap: _load)),
+              Expanded(child: SBtn(AppLang.tr('settings.terms_privacy_page.try_again', 'Try again', 'جرّب تاني'), expand: true, onTap: _load)),
               const SizedBox(width: 10),
-              Expanded(child: SBtn(_t('Open in browser', 'افتح في المتصفح'), expand: true, onTap: _openWeb)),
+              Expanded(child: SBtn(AppLang.tr('settings.terms_privacy_page.open_in_browser', 'Open in browser', 'افتح في المتصفح'), expand: true, onTap: _openWeb)),
             ]),
           ] else if (_content == null)
             const Padding(padding: EdgeInsets.only(top: 40),
@@ -137,8 +135,7 @@ class _TermsPrivacyPageState extends State<TermsPrivacyPage> {
                 padding: const EdgeInsets.only(bottom: 14),
                 child: SNotice(
                   plain: true, color: SC.success, icon: Icons.verified_outlined,
-                  text: _t('You agreed to version $accepted on ${_date(_mine?['accepted_at']?.toString())}.',
-                      'انت وافقت على النسخة $accepted يوم ${_date(_mine?['accepted_at']?.toString())}.'),
+                  text: AppLang.tr('settings.terms_privacy_page.you_agreed_to_version', 'You agreed to version {accepted} on {a2}.', 'انت وافقت على النسخة {accepted} يوم {a2}.', {'accepted': accepted, 'a2': _date(_mine?['accepted_at']?.toString())}),
                 ),
               ),
             SingleChildScrollView(
@@ -167,7 +164,7 @@ class _TermsPrivacyPageState extends State<TermsPrivacyPage> {
             const SizedBox(height: 14),
             for (final s in (doc['sections'] as List? ?? const []).whereType<Map>()) _section(s),
             const SizedBox(height: 6),
-            SBtn(_t('Open in browser', 'افتح في المتصفح'), icon: Icons.open_in_new_rounded, expand: true, onTap: _openWeb),
+            SBtn(AppLang.tr('settings.terms_privacy_page.open_in_browser', 'Open in browser', 'افتح في المتصفح'), icon: Icons.open_in_new_rounded, expand: true, onTap: _openWeb),
           ],
         ],
       ),

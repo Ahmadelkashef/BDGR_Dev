@@ -72,7 +72,6 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
     );
   }
 
-  String _t(String en, String ar) => AppLang.t(en, ar);
 
   @override
   void initState() {
@@ -127,7 +126,7 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
     final item = await openUgcComposer(context);
     if (item == null || !mounted) return;
     setState(() => _items.insert(0, item));
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('Posted ✓', 'اتنشر ✓'))));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLang.tr('ugc.ugc_profile_section.posted', 'Posted ✓', 'اتنشر ✓'))));
     try { final l = await UgcApi.limits(); if (mounted) setState(() => _lim = l); } catch (_) {}
   }
 
@@ -153,7 +152,7 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
         child: Center(child: TextButton.icon(
           onPressed: _load,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white38),
-          label: Text(_t('Tap to reload posts', 'دوس علشان تحمّل البوستات تاني'), style: const TextStyle(color: Colors.white38)),
+          label: Text(AppLang.tr('ugc.ugc_profile_section.tap_to_reload_posts', 'Tap to reload posts', 'دوس علشان تحمّل البوستات تاني'), style: const TextStyle(color: Colors.white38)),
         )),
       );
     }
@@ -162,13 +161,12 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
         child: Row(children: [
-          _tabBtn(0, _t('Posts', 'البوستات')),
+          _tabBtn(0, AppLang.tr('ugc.ugc_profile_section.posts', 'Posts', 'البوستات')),
           const SizedBox(width: 6),
-          _tabBtn(1, _t('Reposts', 'ريبوست')),
+          _tabBtn(1, AppLang.tr('ugc.ugc_profile_section.reposts', 'Reposts', 'ريبوست')),
           const Spacer(),
           if (_tab == 0 && widget.isOwner && _lim != null)
-            Text(_t('${UgcApi.mb(_lim!.usedBytes)} / ${UgcApi.mb(_lim!.quotaBytes)} MB',
-                    '${UgcApi.mb(_lim!.usedBytes)} / ${UgcApi.mb(_lim!.quotaBytes)} ميجا'),
+            Text(AppLang.tr('ugc.ugc_profile_section.mb', '{a1} / {a2} MB', '{a1} / {a2} ميجا', {'a1': UgcApi.mb(_lim!.usedBytes), 'a2': UgcApi.mb(_lim!.quotaBytes)}),
                 style: const TextStyle(color: Colors.white38, fontSize: 11)),
           if (_tab == 0 && widget.isOwner) ...[
             const SizedBox(width: 10),
@@ -181,7 +179,7 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.add_rounded, color: Colors.white, size: 16),
                   const SizedBox(width: 4),
-                  Text(_t('Post', 'بوست'), style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                  Text(AppLang.tr('ugc.ugc_profile_section.post', 'Post', 'بوست'), style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
                 ]),
               ),
             ),
@@ -191,7 +189,7 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
       if (_tab == 1)
         _repostsGrid()
       else if (_items.isEmpty)
-        widget.isOwner ? _empty() : _hint(_t('No posts yet', 'لسه مفيش بوستات'))
+        widget.isOwner ? _empty() : _hint(AppLang.tr('ugc.ugc_profile_section.no_posts_yet', 'No posts yet', 'لسه مفيش بوستات'))
       else
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -211,7 +209,7 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
           child: Center(child: _loadingMore
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Brand.navAccent, strokeWidth: 2))
               : TextButton(onPressed: _loadMore,
-                  child: Text(_t('Show more', 'اعرض أكتر'), style: const TextStyle(color: Colors.white70)))),
+                  child: Text(AppLang.tr('ugc.ugc_profile_section.show_more', 'Show more', 'اعرض أكتر'), style: const TextStyle(color: Colors.white70)))),
         ),
     ]);
   }
@@ -228,8 +226,8 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
     }
     if (_reposts.isEmpty) {
       return _hint(widget.isOwner
-          ? _t('Posts you repost show up here', 'البوستات اللي بتعملها ريبوست هتظهر هنا')
-          : _t('No reposts yet', 'لسه مفيش ريبوست'));
+          ? AppLang.tr('ugc.ugc_profile_section.posts_you_repost_show', 'Posts you repost show up here', 'البوستات اللي بتعملها ريبوست هتظهر هنا')
+          : AppLang.tr('ugc.ugc_profile_section.no_reposts_yet', 'No reposts yet', 'لسه مفيش ريبوست'));
     }
     return Column(children: [
       Padding(
@@ -248,7 +246,7 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
       ),
       if (_repostsMore)
         TextButton(onPressed: _repostsLoading ? null : () => _loadReposts(more: true),
-            child: Text(_t('Show more', 'اعرض أكتر'), style: const TextStyle(color: Colors.white70))),
+            child: Text(AppLang.tr('ugc.ugc_profile_section.show_more', 'Show more', 'اعرض أكتر'), style: const TextStyle(color: Colors.white70))),
     ]);
   }
 
@@ -260,18 +258,17 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
         child: Column(children: [
           const Icon(Icons.add_photo_alternate_outlined, color: Colors.white38, size: 34),
           const SizedBox(height: 10),
-          Text(_t('Share your first post', 'نزّل أول بوست ليك'),
+          Text(AppLang.tr('ugc.ugc_profile_section.share_your_first_post', 'Share your first post', 'نزّل أول بوست ليك'),
               style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(_t('A video and a photo, or two photos. Your followers will see it.',
-                  'فيديو وصورة، أو صورتين. متابعينك هيشوفوه.'),
+          Text(AppLang.tr('ugc.ugc_profile_section.a_video_and_a', 'A video and a photo, or two photos. Your followers will see it.', 'فيديو وصورة، أو صورتين. متابعينك هيشوفوه.'),
               textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12.5, height: 1.5)),
           const SizedBox(height: 14),
           FilledButton(
             onPressed: _new,
             style: FilledButton.styleFrom(backgroundColor: Brand.navAccent,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-            child: Text(_t('New post', 'بوست جديد'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            child: Text(AppLang.tr('ugc.ugc_profile_section.new_post', 'New post', 'بوست جديد'), style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
         ]),
       );
@@ -308,7 +305,7 @@ class _UgcProfileSectionState extends State<UgcProfileSection> {
             Positioned(left: 0, right: 0, bottom: 0, child: Container(
               color: Colors.black.withValues(alpha: 0.65),
               padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Text(_t('Under review', 'قيد المراجعة'), textAlign: TextAlign.center,
+              child: Text(AppLang.tr('ugc.ugc_profile_section.under_review', 'Under review', 'قيد المراجعة'), textAlign: TextAlign.center,
                   style: const TextStyle(color: Color(0xFFFFC857), fontSize: 10, fontWeight: FontWeight.w700)),
             )),
         ]),

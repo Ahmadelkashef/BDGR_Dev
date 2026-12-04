@@ -210,7 +210,7 @@ class _AthleteFormPageState extends State<AthleteFormPage> {
         },
         child: _labeled(label, _box(Row(children: [
           Expanded(child: cur.isEmpty
-              ? Text(_t('Choose', 'اختار'), style: const TextStyle(color: muted, fontSize: 14))
+              ? Text(AppLang.tr('competitions.athlete_form_page.choose', 'Choose', 'اختار'), style: const TextStyle(color: muted, fontSize: 14))
               : DefaultTextStyle(style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
                   maxLines: 1, overflow: TextOverflow.ellipsis, child: cur.first.child)),
           const Icon(Icons.expand_more_rounded, color: muted, size: 20),
@@ -264,25 +264,23 @@ class _AthleteFormPageState extends State<AthleteFormPage> {
         backgroundColor: Brand.background,
         appBar: AppBar(
           backgroundColor: Brand.background, foregroundColor: Colors.white, elevation: 0,
-          title: Text(_t('Player info', 'بيانات اللاعب'), style: const TextStyle(fontWeight: FontWeight.w900)),
+          title: Text(AppLang.tr('competitions.athlete_form_page.player_info', 'Player info', 'بيانات اللاعب'), style: const TextStyle(fontWeight: FontWeight.w900)),
         ),
         body: _loading
             ? const Center(child: CircularProgressIndicator(color: brandRed, strokeWidth: 2))
             : ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
-                Text(_t('Needed once, so organizers can build fair tournaments near you.',
-                        'مرة واحدة بس، عشان نعمل بطولات عادلة وقريبة منك.'),
+                Text(AppLang.tr('competitions.athlete_form_page.needed_once_so_organizers', 'Needed once, so organizers can build fair tournaments near you.', 'مرة واحدة بس، عشان نعمل بطولات عادلة وقريبة منك.'),
                     style: const TextStyle(color: muted, fontSize: 12.5, height: 1.4)),
                 const SizedBox(height: 14),
                 // 1) الـ GPS — مش بيتعدّل
-                _section(_t('Your location (GPS)', 'موقعك (GPS)'), icon: Icons.my_location_rounded,
-                    sub: _t('Taken from your phone\'s GPS only. It can\'t be edited; only a new GPS reading updates it.',
-                            'بيتاخد من الـ GPS بتاع موبايلك بس. مش بيتعدّل، وبيتحدّث بس لو عملت تحديد جديد.'),
+                _section(AppLang.tr('competitions.athlete_form_page.your_location_gps', 'Your location (GPS)', 'موقعك (GPS)'), icon: Icons.my_location_rounded,
+                    sub: AppLang.tr('competitions.athlete_form_page.taken_from_your_phone', 'Taken from your phone\'s GPS only. It can\'t be edited; only a new GPS reading updates it.', 'بيتاخد من الـ GPS بتاع موبايلك بس. مش بيتعدّل، وبيتحدّث بس لو عملت تحديد جديد.'),
                     children: [
                       if (gps != null) ...[
-                        _lockedRow(_t('Country', 'البلد'), gps['country'] == 'Egypt' || gps['country'] == null ? _t('Egypt', 'مصر') : gps['country'] as String),
-                        _lockedRow(_t('Governorate', 'المحافظة'), _ar ? gps['governorate_ar'] as String? : gps['governorate'] as String?),
-                        _lockedRow(_t('City', 'المدينة'), gps['city'] as String?),
-                        _lockedRow(_t('District', 'الحي'), gps['district'] as String?),
+                        _lockedRow(AppLang.tr('competitions.athlete_form_page.country', 'Country', 'البلد'), gps['country'] == 'Egypt' || gps['country'] == null ? AppLang.tr('competitions.athlete_form_page.egypt', 'Egypt', 'مصر') : gps['country'] as String),
+                        _lockedRow(AppLang.tr('competitions.athlete_form_page.governorate', 'Governorate', 'المحافظة'), _ar ? gps['governorate_ar'] as String? : gps['governorate'] as String?),
+                        _lockedRow(AppLang.tr('competitions.athlete_form_page.city', 'City', 'المدينة'), gps['city'] as String?),
+                        _lockedRow(AppLang.tr('competitions.athlete_form_page.district', 'District', 'الحي'), gps['district'] as String?),
                         const SizedBox(height: 8),
                       ],
                       SizedBox(width: double.infinity, height: 44, child: OutlinedButton.icon(
@@ -290,7 +288,7 @@ class _AthleteFormPageState extends State<AthleteFormPage> {
                         icon: _locating
                             ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                             : const Icon(Icons.gps_fixed_rounded, size: 18),
-                        label: Text(gps == null ? _t('Locate me', 'حدّد موقعي') : _t('Update location', 'حدّث موقعي'),
+                        label: Text(gps == null ? AppLang.tr('competitions.athlete_form_page.locate_me', 'Locate me', 'حدّد موقعي') : AppLang.tr('competitions.athlete_form_page.update_location', 'Update location', 'حدّث موقعي'),
                             style: const TextStyle(fontWeight: FontWeight.w800)),
                         style: OutlinedButton.styleFrom(foregroundColor: Colors.white,
                             side: BorderSide(color: gps == null ? brandRed : Colors.white24),
@@ -299,67 +297,66 @@ class _AthleteFormPageState extends State<AthleteFormPage> {
                     ]),
                 // 2) منطقته — بيأكد أو يغيّر
                 if (gps != null)
-                  _section(_t('Your area', 'منطقتك'), icon: Icons.place_outlined,
-                      sub: _t('Filled from GPS. Confirm it or change what you want.', 'جاية من الـ GPS. أكّدها أو غيّر اللي إنت عايزه.'),
+                  _section(AppLang.tr('competitions.athlete_form_page.your_area', 'Your area', 'منطقتك'), icon: Icons.place_outlined,
+                      sub: AppLang.tr('competitions.athlete_form_page.filled_from_gps_confirm', 'Filled from GPS. Confirm it or change what you want.', 'جاية من الـ GPS. أكّدها أو غيّر اللي إنت عايزه.'),
                       children: [
-                        _lockedRow(_t('Country', 'البلد'), _t('Egypt', 'مصر')),
+                        _lockedRow(AppLang.tr('competitions.athlete_form_page.country', 'Country', 'البلد'), AppLang.tr('competitions.athlete_form_page.egypt', 'Egypt', 'مصر')),
                         const SizedBox(height: 6),
                         _dropdown<String>(
-                          label: _t('Governorate', 'المحافظة'), value: _gov,
+                          label: AppLang.tr('competitions.athlete_form_page.governorate', 'Governorate', 'المحافظة'), value: _gov,
                           items: [for (final g in _govs) DropdownMenuItem(value: g['key'] as String, child: Text(_ar ? '${g['ar']}' : '${g['key']}'))],
                           onChanged: _pickGov,
                         ),
                         _dropdown<String>(
-                          label: _t('City', 'المدينة'), value: _city,
+                          label: AppLang.tr('competitions.athlete_form_page.city', 'City', 'المدينة'), value: _city,
                           items: [
                             for (final c in _cities) DropdownMenuItem(value: c['en'] as String, child: Text(_ar ? '${c['ar']}' : '${c['en']}')),
-                            DropdownMenuItem(value: _other, child: Text(_t('Other…', 'أخرى…'))),
+                            DropdownMenuItem(value: _other, child: Text(AppLang.tr('competitions.athlete_form_page.other', 'Other…', 'أخرى…'))),
                           ],
                           onChanged: (v) => setState(() { _city = v; _district = null; _districtOther.clear(); }),
                         ),
                         if (_city == _other) Padding(padding: const EdgeInsets.only(bottom: 10), child: TextField(
                           controller: _cityOther, maxLength: 60, onChanged: (_) => setState(() {}),
-                          style: const TextStyle(color: Colors.white), decoration: _deco(_t('Write your city', 'اكتب مدينتك')).copyWith(counterText: ''))),
+                          style: const TextStyle(color: Colors.white), decoration: _deco(AppLang.tr('competitions.athlete_form_page.write_your_city', 'Write your city', 'اكتب مدينتك')).copyWith(counterText: ''))),
                         _dropdown<String>(
-                          label: _t('District (optional)', 'الحي (اختياري)'), value: _district,
+                          label: AppLang.tr('competitions.athlete_form_page.district_optional', 'District (optional)', 'الحي (اختياري)'), value: _district,
                           items: [
                             for (final d in _districts) DropdownMenuItem(value: d['en'] as String, child: Text(_ar ? '${d['ar']}' : '${d['en']}')),
-                            DropdownMenuItem(value: _other, child: Text(_t('Other…', 'أخرى…'))),
+                            DropdownMenuItem(value: _other, child: Text(AppLang.tr('competitions.athlete_form_page.other', 'Other…', 'أخرى…'))),
                           ],
                           onChanged: (v) => setState(() => _district = v),
                         ),
                         if (_district == _other) TextField(
                           controller: _districtOther, maxLength: 60, onChanged: (_) => setState(() {}),
-                          style: const TextStyle(color: Colors.white), decoration: _deco(_t('Write your district', 'اكتب الحي')).copyWith(counterText: '')),
+                          style: const TextStyle(color: Colors.white), decoration: _deco(AppLang.tr('competitions.athlete_form_page.write_your_district', 'Write your district', 'اكتب الحي')).copyWith(counterText: '')),
                       ]),
                 // 3) الميلاد + النوع + المركز
-                _section(_t('About you', 'عنك'), icon: Icons.person_outline_rounded, children: [
+                _section(AppLang.tr('competitions.athlete_form_page.about_you', 'About you', 'عنك'), icon: Icons.person_outline_rounded, children: [
                   GestureDetector(
                     onTap: _pickBirth,
-                    child: _labeled(_t('Date of birth', 'تاريخ الميلاد'), _box(Row(children: [
-                      Expanded(child: Text(_birth == null ? _t('Pick a date', 'اختار التاريخ')
+                    child: _labeled(AppLang.tr('competitions.athlete_form_page.date_of_birth', 'Date of birth', 'تاريخ الميلاد'), _box(Row(children: [
+                      Expanded(child: Text(_birth == null ? AppLang.tr('competitions.athlete_form_page.pick_a_date', 'Pick a date', 'اختار التاريخ')
                           : '${_birth!.day}/${_birth!.month}/${_birth!.year}',
                           style: TextStyle(color: _birth == null ? muted : Colors.white, fontSize: 14, fontWeight: FontWeight.w700))),
                       const Icon(Icons.calendar_today_rounded, color: muted, size: 18),
                     ]))),
                   ),
                   const SizedBox(height: 12),
-                  Text(_t('Gender', 'النوع'), style: const TextStyle(color: muted, fontSize: 12.5)),
+                  Text(AppLang.tr('competitions.athlete_form_page.gender', 'Gender', 'النوع'), style: const TextStyle(color: muted, fontSize: 12.5)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 8, children: [
-                    _chip(_t('Male', 'ذكر'), _gender == 'male', () => setState(() => _gender = 'male')),
-                    _chip(_t('Female', 'أنثى'), _gender == 'female', () => setState(() => _gender = 'female')),
+                    _chip(AppLang.tr('competitions.athlete_form_page.male', 'Male', 'ذكر'), _gender == 'male', () => setState(() => _gender = 'male')),
+                    _chip(AppLang.tr('competitions.athlete_form_page.female', 'Female', 'أنثى'), _gender == 'female', () => setState(() => _gender = 'female')),
                   ]),
                   const SizedBox(height: 12),
-                  Text(_t('Position (optional)', 'مركزك في الملعب (اختياري)'), style: const TextStyle(color: muted, fontSize: 12.5)),
+                  Text(AppLang.tr('competitions.athlete_form_page.position_optional', 'Position (optional)', 'مركزك في الملعب (اختياري)'), style: const TextStyle(color: muted, fontSize: 12.5)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     for (final p in const [['gk', 'Goalkeeper', 'حارس'], ['def', 'Defender', 'دفاع'], ['mid', 'Midfielder', 'وسط'], ['att', 'Attacker', 'هجوم']])
                       _chip(_t(p[1], p[2]), _position == p[0], () => setState(() => _position = _position == p[0] ? null : p[0])),
                   ]),
                 ]),
-                Text(_t('🔒 Teammates see only your area and position. Your exact location and birth date are never shown.',
-                        '🔒 زمايلك في الفريق بيشوفوا منطقتك ومركزك بس. موقعك بالظبط وتاريخ ميلادك عمرهم ما بيظهروا.'),
+                Text(AppLang.tr('competitions.athlete_form_page.teammates_see_only_your', '🔒 Teammates see only your area and position. Your exact location and birth date are never shown.', '🔒 زمايلك في الفريق بيشوفوا منطقتك ومركزك بس. موقعك بالظبط وتاريخ ميلادك عمرهم ما بيظهروا.'),
                     style: const TextStyle(color: muted, fontSize: 11.5, height: 1.4)),
                 const SizedBox(height: 16),
                 SizedBox(height: 50, child: ElevatedButton(
@@ -369,7 +366,7 @@ class _AthleteFormPageState extends State<AthleteFormPage> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                   child: _saving
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Text(_t('Save', 'حفظ'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                      : Text(AppLang.tr('competitions.athlete_form_page.save', 'Save', 'حفظ'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
                 )),
               ]),
       ),

@@ -188,8 +188,8 @@ class FantasyProfileCard extends StatelessWidget {
                 Container(height: 1, decoration: BoxDecoration(gradient: LinearGradient(colors: [
                   t.text.withOpacity(0), t.text.withOpacity(0.8), t.text.withOpacity(0)]))),
                 SizedBox(height: h * 0.014),
-                FittedBox(fit: BoxFit.scaleDown, child: Text(rank != null ? 'FANTASY RATING' : 'FANTASY',
-                    style: TextStyle(color: t.text, fontSize: w * 0.068, fontWeight: FontWeight.w800, letterSpacing: 1))),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(rank != null ? AppLang.tr('profile.card.fantasy_rating', 'FANTASY RATING', 'تقييم الفانتازي') : 'FANTASY',
+                    style: TextStyle(color: t.text, fontSize: w * 0.068, fontWeight: FontWeight.w800, letterSpacing: _ls(1)))),
                 if (big) ...[
                   SizedBox(height: h * 0.012),
                   Text('B D G R', style: TextStyle(color: t.text.withOpacity(0.55), fontSize: w * 0.04,
@@ -767,8 +767,10 @@ CompSport? _sportOf(String id) {
   return null;
 }
 
-const _months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-const _monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+/// owner 4 Dec (المرحلة 4): الشهور من AppLang.month — بالإنجليزي كابيتال زي الكارت
+String _monthCap(int m) => AppLang.month(m).toUpperCase();
+/// تباعد الحروف على الكروت: صفر في العربي (التباعد بيفك الحروف)
+double _ls(double v) => AppLang.isArabic ? 0 : v;
 
 String _posCode(String? p) => switch (p) { 'gk' => 'GK', 'def' => 'DEF', 'mid' => 'MID', 'att' => 'ATT', _ => '' };
 String _posName(String? p) => switch (p) {
@@ -849,7 +851,7 @@ class ProfileCardFace extends StatelessWidget {
                   border: Border.all(color: text.withOpacity(0.6), width: 0.8),
                 ),
                 child: Text(pill, style: TextStyle(color: text, fontSize: w * 0.075,
-                    fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+                    fontWeight: FontWeight.w900, letterSpacing: _ls(0.8))),
               ),
             ),
             if (corner != null && corner!.isNotEmpty)
@@ -869,7 +871,7 @@ class ProfileCardFace extends StatelessWidget {
                   text.withOpacity(0), text.withOpacity(0.8), text.withOpacity(0)]))),
                 SizedBox(height: h * 0.014),
                 FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1,
-                    style: TextStyle(color: text, fontSize: w * 0.068, fontWeight: FontWeight.w800, letterSpacing: 1))),
+                    style: TextStyle(color: text, fontSize: w * 0.068, fontWeight: FontWeight.w800, letterSpacing: _ls(1)))),
                 if (name != null) ...[
                   SizedBox(height: h * 0.012),
                   Text('B D G R', style: TextStyle(color: text.withOpacity(0.55), fontSize: w * 0.04,
@@ -925,7 +927,8 @@ Widget badgerProfileCard(double w, ProfileTrophies? t, {ImageProvider? photo, St
               padding: EdgeInsets.symmetric(horizontal: w * 0.015),
               child: Icon(_sportOf(s['id']?.toString() ?? '')?.icon ?? Icons.sports, color: Colors.white, size: w * 0.12)),
           ]),
-    label: since == null ? 'MEMBER' : 'SINCE ${_months[since.month - 1]} ${since.year}',
+    label: since == null ? AppLang.tr('profile.card.member', 'MEMBER', 'عضو')
+        : AppLang.tr('profile.card.since', 'SINCE {month} {year}', 'معانا من {month} {year}', {'month': _monthCap(since.month), 'year': since.year}),
   );
 }
 
@@ -936,10 +939,11 @@ Widget sportProfileCard(double w, Map<String, dynamic> s, {String? name}) {
   final matches = (s['matches'] as num?)?.toInt() ?? 0;
   return ProfileCardFace(
     width: w, frame: _sportFrame, text: _sportText, bg: _sportBg(id), name: name,
-    pill: matches == 0 ? 'NEW' : 'PLAYER',
+    pill: matches == 0 ? AppLang.tr('profile.card.new', 'NEW', 'جديد') : AppLang.tr('profile.card.player', 'PLAYER', 'لاعب'),
     corner: _posCode(s['position']?.toString()),
     main: (w) => _iconTitle(w, sp?.icon ?? Icons.sports, (sp?.en ?? 'SPORT').toUpperCase()),
-    label: '$matches ${matches == 1 ? 'MATCH' : 'MATCHES'}',
+    label: matches == 1 ? AppLang.tr('profile.card.one_match', '1 MATCH', 'ماتش واحد')
+        : AppLang.tr('profile.card.matches', '{n} MATCHES', '{n} ماتش', {'n': matches}),
   );
 }
 
@@ -948,9 +952,9 @@ Widget competitionsProfileCard(double w, ProfileTrophies t, {String? name}) {
   final fav = t.cardSports.isEmpty ? null : t.cardSports.first['id']?.toString();
   return ProfileCardFace(
     width: w, frame: _sportFrame, text: _sportText, bg: fav == null ? null : _sportBg(fav), name: name,
-    pill: 'NEW',
-    main: (w) => _iconTitle(w, Icons.emoji_events, 'COMPETITIONS'),
-    label: 'RANK · SOON',
+    pill: AppLang.tr('profile.card.new', 'NEW', 'جديد'),
+    main: (w) => _iconTitle(w, Icons.emoji_events, AppLang.tr('profile.card.competitions', 'COMPETITIONS', 'المسابقات')),
+    label: AppLang.tr('profile.card.rank_soon', 'RANK · SOON', 'الترتيب · قريب'),
   );
 }
 
@@ -965,7 +969,7 @@ Widget fantasyOverallCard(double w, ProfileTrophies t, {String? name}) {
     main: (w) => rank == null
         ? _iconTitle(w, Icons.sports_soccer, 'FANTASY')
         : _rankLine(w, rank, _arenaShort(r?['arena']), tt.text),
-    label: rank == null ? 'FANTASY' : 'FANTASY RATING',
+    label: rank == null ? 'FANTASY' : AppLang.tr('profile.card.fantasy_rating', 'FANTASY RATING', 'تقييم الفانتازي'),
   );
 }
 
@@ -976,7 +980,7 @@ Widget fantasyArenaCard(double w, ProfileTrophies t, Map<String, dynamic> a, {St
   final world = a['arena'] == 'WORLD';
   return ProfileCardFace(
     width: w, frame: tt.colors, text: tt.text, bg: _arenaBg(a['arena']), name: name,
-    pill: world ? 'WORLD' : 'EGYPT',
+    pill: world ? AppLang.tr('profile.card.world', 'WORLD', 'عالمي') : AppLang.tr('profile.card.egypt', 'EGYPT', 'مصر'),
     main: (w) => rank == null
         ? Text('—', style: TextStyle(color: Colors.white, fontSize: w * 0.15, fontWeight: FontWeight.w900, height: 1))
         // owner 28 Nov: the LEVEL name big on the card (the rank lives in the spotlight); switch profile_card_rank
@@ -989,10 +993,10 @@ Widget fantasyArenaCard(double w, ProfileTrophies t, Map<String, dynamic> a, {St
         : ProfileUi.cardPills ? _rankLine(w, rank, world ? '🌍' : 'EG', tt.text)
         : Text('#${fmtInt(rank)}', style: TextStyle(color: Colors.white, fontSize: w * 0.15, fontWeight: FontWeight.w900, height: 1)),
     // launch (owner 28 Nov): the arena LEVEL under the rank (cabinet on); old = rating pts · rounds
-    label: rank == null ? 'NOT PLAYED'
-        : ProfileUi.cabinet && !ProfileUi.cardRank ? '${fmtInt(ArenaLevel.of(t, '${a['arena']}').points)} PTS'
+    label: rank == null ? AppLang.tr('profile.card.not_played', 'NOT PLAYED', 'لسه ما لعبش')
+        : ProfileUi.cabinet && !ProfileUi.cardRank ? AppLang.tr('profile.card.pts', '{pts} PTS', '{pts} نقطة', {'pts': fmtInt(ArenaLevel.of(t, '${a['arena']}').points)})
         : ProfileUi.cabinet ? ArenaLevel.of(t, '${a['arena']}').name.toUpperCase()
-        : '${a['rating'] ?? 0} PTS · ${a['rounds'] ?? 0} GW',
+        : AppLang.tr('profile.card.pts_gw', '{pts} PTS · {gw} GW', '{pts} نقطة · {gw} جولة', {'pts': a['rating'] ?? 0, 'gw': a['rounds'] ?? 0}),
   );
 }
 
@@ -1233,7 +1237,7 @@ class _ProfileCardCarouselState extends State<ProfileCardCarousel> {
     final badger = _CardItem('BADGER', (w) => badgerProfileCard(w, t, photo: widget.photo, frame: lf), () => _sheet(
         (w) => badgerProfileCard(w, t, photo: widget.photo, name: name, frame: lf), 'BADGER', _idText,
         since == null ? AppLang.tr('profile.profile_card_carousel.bdgr_member', 'BDGR member', 'عضو في BDGR')
-            : AppLang.tr('profile.profile_card_carousel.member_since', 'Member since {a1} {year}', 'معانا من {a3} {year}', {'a1': _months[since.month - 1], 'year': since.year, 'a3': _monthsAr[since.month - 1]}),
+            : AppLang.tr('profile.profile_card_carousel.member_since', 'Member since {a1} {year}', 'معانا من {a3} {year}', {'a1': _monthCap(since.month), 'year': since.year, 'a3': AppLang.month(since.month)}),
         sub: sportNames.isEmpty ? null : sportNames, photo: true));
     if (ProfileUi.levelLooks) {
       badger.shine = look.shine;

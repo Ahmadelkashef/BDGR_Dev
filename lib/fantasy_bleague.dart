@@ -15,9 +15,7 @@ String _blMonthName(String? m, bool ar) {
   final p = (m ?? '').split('-');
   if (p.length != 2) return '';
   final i = (int.tryParse(p[1]) ?? 1) - 1;
-  const arM = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  const enM = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  return '${ar ? arM[i.clamp(0, 11).toInt()] : enM[i.clamp(0, 11).toInt()]} ${p[0]}';
+  return '${AppLang.month(i.clamp(0, 11).toInt() + 1, long: true)} ${p[0]}';   // المرحلة 4: الشهور من مكان واحد
 }
 
 /// owner 28 Nov: join any time; a new member counts from the next round whose deadline has not passed

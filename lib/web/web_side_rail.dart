@@ -27,7 +27,6 @@ class _WebSideRailState extends State<WebSideRail> {
   Timer? _tick;
 
   bool get _ar => AppLang.isArabic;
-  String _t(String en, String ar) => _ar ? ar : en;
 
   @override
   void initState() {
@@ -58,18 +57,18 @@ class _WebSideRailState extends State<WebSideRail> {
     if (at == null) return null;
     final d = at.difference(DateTime.now());
     if (d.isNegative) return null;
-    if (d.inDays > 0) return _t('${d.inDays}d ${d.inHours % 24}h', '${d.inDays}ي ${d.inHours % 24}س');
-    if (d.inHours > 0) return _t('${d.inHours}h ${d.inMinutes % 60}m', '${d.inHours}س ${d.inMinutes % 60}د');
-    return _t('${d.inMinutes}m', '${d.inMinutes}د');
+    if (d.inDays > 0) return AppLang.tr('web.web_side_rail.d_h', '{in_days}d {a2}h', '{in_days}ي {a2}س', {'in_days': d.inDays, 'a2': d.inHours % 24});
+    if (d.inHours > 0) return AppLang.tr('web.web_side_rail.h_m', '{in_hours}h {a2}m', '{in_hours}س {a2}د', {'in_hours': d.inHours, 'a2': d.inMinutes % 60});
+    return AppLang.tr('web.web_side_rail.m', '{in_minutes}m', '{in_minutes}د', {'in_minutes': d.inMinutes});
   }
 
   String get _countdownLabel => _hero?['mode'] == 'opens'
-      ? _t('Next round', 'الجولة الجاية')
-      : _t('Deadline', 'آخر ميعاد');
+      ? AppLang.tr('web.web_side_rail.next_round', 'Next round', 'الجولة الجاية')
+      : AppLang.tr('web.web_side_rail.deadline', 'Deadline', 'آخر ميعاد');
 
   @override
   Widget build(BuildContext context) {
-    final prize = _hero == null ? null : AppLang.prizeText('${_hero![_ar ? 'prize_ar' : 'prize_en'] ?? ''}');
+    final prize = _hero == null ? null : AppLang.prizeText('${_hero![AppLang.tr('web.web_side_rail.prize_en', 'prize_en', 'prize_ar')] ?? ''}');
     final cd = _countdown;
     return SizedBox(
       width: WebSideRail.width,
@@ -79,23 +78,23 @@ class _WebSideRailState extends State<WebSideRail> {
           _card(
             onTap: widget.onOpenFantasy,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_t('FANTASY FOOTBALL', 'فانتازي كورة'),
+              Text(AppLang.tr('web.web_side_rail.fantasy_football', 'FANTASY FOOTBALL', 'فانتازي كورة'),
                   style: const TextStyle(color: Brand.green, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
               const SizedBox(height: 8),
-              Text(_t('Build your team before the deadline', 'كوّن فريقك قبل آخر ميعاد'),
+              Text(AppLang.tr('web.web_side_rail.build_your_team_before', 'Build your team before the deadline', 'كوّن فريقك قبل آخر ميعاد'),
                   style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800, height: 1.25)),
               const SizedBox(height: 14),
               Row(children: [
-                if (_players != null) _stat('$_players', _t('Players', 'لاعب')),
+                if (_players != null) _stat('$_players', AppLang.tr('web.web_side_rail.players', 'Players', 'لاعب')),
                 if (cd != null) _stat(cd, _countdownLabel),
-                if (prize != null && prize.isNotEmpty) _stat(prize, _t('1st Prize', 'جايزة الأول')),
+                if (prize != null && prize.isNotEmpty) _stat(prize, AppLang.tr('web.web_side_rail.1st_prize', '1st Prize', 'جايزة الأول')),
               ]),
               const SizedBox(height: 16),
               Container(
                 height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: const Color(0xFFFF1A1A), borderRadius: BorderRadius.circular(13)),
-                child: Text(_t('PLAY NOW', 'العب دلوقتي'),
+                child: Text(AppLang.tr('web.web_side_rail.play_now', 'PLAY NOW', 'العب دلوقتي'),
                     style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
               ),
             ]),
@@ -112,10 +111,10 @@ class _WebSideRailState extends State<WebSideRail> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_t('Competitions', 'المسابقات'),
+                  Text(AppLang.tr('web.web_side_rail.competitions', 'Competitions', 'المسابقات'),
                       style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 3),
-                  Text(_t('Pick your sports — coming soon', 'اختار رياضاتك — قريب'),
+                  Text(AppLang.tr('web.web_side_rail.pick_your_sports_coming', 'Pick your sports — coming soon', 'اختار رياضاتك — قريب'),
                       style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 12)),
                 ]),
               ),
@@ -124,9 +123,9 @@ class _WebSideRailState extends State<WebSideRail> {
           ),
           const SizedBox(height: 26),
           Wrap(spacing: 14, runSpacing: 6, children: [
-            _link(_t('Terms', 'الشروط'), '${Brand.legalUrl}#terms'),
-            _link(_t('Privacy', 'الخصوصية'), '${Brand.legalUrl}#privacy'),
-            _link(_t('Delete account', 'مسح الحساب'), '${Brand.legalUrl}#delete'),
+            _link(AppLang.tr('web.web_side_rail.terms', 'Terms', 'الشروط'), '${Brand.legalUrl}#terms'),
+            _link(AppLang.tr('web.web_side_rail.privacy', 'Privacy', 'الخصوصية'), '${Brand.legalUrl}#privacy'),
+            _link(AppLang.tr('web.web_side_rail.delete_account', 'Delete account', 'مسح الحساب'), '${Brand.legalUrl}#delete'),
           ]),
           const SizedBox(height: 8),
           Text('© ${DateTime.now().year} BDGR',

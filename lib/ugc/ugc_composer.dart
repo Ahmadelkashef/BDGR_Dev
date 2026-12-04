@@ -50,7 +50,6 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
   double? _progress;
 
   bool get _ar => AppLang.isArabic;
-  String _t(String en, String ar) => _ar ? ar : en;
   int get _maxFiles => _lim?.postMaxFiles ?? 10;
 
   @override
@@ -59,7 +58,7 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
     UgcApi.limits().then((l) {
       if (mounted) setState(() => _lim = l);
     }).catchError((_) {
-      if (mounted) setState(() => _limErr = _t("Couldn't load your space", 'مقدرناش نجيب مساحتك'));
+      if (mounted) setState(() => _limErr = AppLang.tr('ugc.ugc_composer_page.couldn_t_load_your', 'Couldn\'t load your space', 'مقدرناش نجيب مساحتك'));
     });
   }
 
@@ -111,11 +110,10 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
       }
       if (mounted) setState(() {});
       if (tooLong > 0) {
-        _snack(_t('Videos must be $maxS seconds or less — $tooLong skipped.',
-            'الفيديو لازم يكون $maxS ثانية أو أقل — اتشال $tooLong.'));
+        _snack(AppLang.tr('ugc.ugc_composer_page.videos_must_be_seconds', 'Videos must be {max_s} seconds or less — {too_long} skipped.', 'الفيديو لازم يكون {max_s} ثانية أو أقل — اتشال {too_long}.', {'max_s': maxS, 'too_long': tooLong}));
       }
     } catch (e) {
-      _snack(_t("Couldn't open your gallery", 'مقدرناش نفتح المعرض'));
+      _snack(AppLang.tr('ugc.ugc_composer_page.couldn_t_open_your', 'Couldn\'t open your gallery', 'مقدرناش نفتح المعرض'));
     }
   }
 
@@ -135,7 +133,7 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
     if (p.type == 'image') {
       return UgcUploadFile(file: p.file, type: 'image');
     }
-    setState(() { _step = _t('Compressing the video…', 'بنضغط الفيديو…'); _progress = 0; });
+    setState(() { _step = AppLang.tr('ugc.ugc_composer_page.compressing_the_video', 'Compressing the video…', 'بنضغط الفيديو…'); _progress = 0; });
     final sub = VideoCompress.compressProgress$.subscribe((v) {
       if (mounted) setState(() => _progress = (v / 100).clamp(0.0, 1.0).toDouble());
     });
@@ -174,7 +172,7 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
         bytes += await f.size();
       }
       if (lim != null && bytes > lim.freeBytes) throw UgcError('quota_full');
-      setState(() { _step = _t('Uploading…', 'بنرفع…'); _progress = 0; });
+      setState(() { _step = AppLang.tr('ugc.ugc_composer_page.uploading', 'Uploading…', 'بنرفع…'); _progress = 0; });
       final item = await UgcApi.publish(
         kind: 'post',
         files: ready,
@@ -201,7 +199,7 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
           backgroundColor: Brand.background,
           foregroundColor: Colors.white,
           elevation: 0,
-          title: Text(_t('New post', 'بوست جديد'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          title: Text(AppLang.tr('ugc.ugc_composer_page.new_post', 'New post', 'بوست جديد'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: _busy ? null : () => Navigator.pop(context)),
         ),
         body: SafeArea(
@@ -216,8 +214,7 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
             if (_files.isEmpty) _emptyPicker() else _pickedStrip(),
             const SizedBox(height: 8),
             Text(
-              _t('Photos and videos, any mix (up to $_maxFiles per post, videos up to ${lim?.postVideoMaxS ?? 60} s).',
-                  'صور وفيديوهات زي ما تحب (لحد $_maxFiles في البوست، والفيديو لحد ${lim?.postVideoMaxS ?? 60} ثانية).'),
+              AppLang.tr('ugc.ugc_composer_page.photos_and_videos_any', 'Photos and videos, any mix (up to {max_files} per post, videos up to {a2} s).', 'صور وفيديوهات زي ما تحب (لحد {max_files} في البوست، والفيديو لحد {a2} ثانية).', {'max_files': _maxFiles, 'a2': lim?.postVideoMaxS ?? 60}),
               style: const TextStyle(color: Colors.white38, fontSize: 11.5, height: 1.5),
             ),
             const SizedBox(height: 16),
@@ -229,7 +226,7 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
               maxLines: 5,
               style: const TextStyle(color: Colors.white, fontSize: 14),
               decoration: InputDecoration(
-                hintText: _t('Write something (optional)', 'اكتب حاجة (اختياري)'),
+                hintText: AppLang.tr('ugc.ugc_composer_page.write_something_optional', 'Write something (optional)', 'اكتب حاجة (اختياري)'),
                 hintStyle: const TextStyle(color: Colors.white38),
                 filled: true,
                 fillColor: const Color(0xFF16171C),
@@ -257,13 +254,12 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
                   disabledBackgroundColor: Colors.white10,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
-                child: Text(_t('Post', 'انشر'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                child: Text(AppLang.tr('ugc.ugc_composer_page.post', 'Post', 'انشر'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
               ),
             ),
             const SizedBox(height: 12),
             Text(
-              _t('Only post what you have the right to post. Reported posts can be hidden or removed.',
-                  'نزّل بس اللي من حقك تنزّله. البوستات اللي عليها بلاغات ممكن تستخبى أو تتمسح.'),
+              AppLang.tr('ugc.ugc_composer_page.only_post_what_you', 'Only post what you have the right to post. Reported posts can be hidden or removed.', 'نزّل بس اللي من حقك تنزّله. البوستات اللي عليها بلاغات ممكن تستخبى أو تتمسح.'),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white30, fontSize: 11, height: 1.5),
             ),
@@ -276,8 +272,7 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
   Widget _quota(UgcLimits l) {
     final used = l.usedBytes / (l.quotaBytes == 0 ? 1 : l.quotaBytes);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(_t('Your space: ${UgcApi.mb(l.usedBytes)} of ${UgcApi.mb(l.quotaBytes)} MB',
-              'مساحتك: ${UgcApi.mb(l.usedBytes)} من ${UgcApi.mb(l.quotaBytes)} ميجا'),
+      Text(AppLang.tr('ugc.ugc_composer_page.your_space_of_mb', 'Your space: {a1} of {a2} MB', 'مساحتك: {a1} من {a2} ميجا', {'a1': UgcApi.mb(l.usedBytes), 'a2': UgcApi.mb(l.quotaBytes)}),
           style: const TextStyle(color: Colors.white60, fontSize: 12)),
       const SizedBox(height: 6),
       ClipRRect(
@@ -310,10 +305,10 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
               child: const Icon(Icons.add_photo_alternate_outlined, color: Brand.navAccent, size: 28),
             ),
             const SizedBox(height: 12),
-            Text(_t('Add photos or videos', 'ضيف صور أو فيديوهات'),
+            Text(AppLang.tr('ugc.ugc_composer_page.add_photos_or_videos', 'Add photos or videos', 'ضيف صور أو فيديوهات'),
                 style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
-            Text(_t('From your gallery', 'من المعرض بتاعك'),
+            Text(AppLang.tr('ugc.ugc_composer_page.from_your_gallery', 'From your gallery', 'من المعرض بتاعك'),
                 style: const TextStyle(color: Colors.white38, fontSize: 12)),
           ]),
         ),
@@ -340,7 +335,7 @@ class _UgcComposerPageState extends State<UgcComposerPage> {
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Icon(Icons.add_rounded, color: Colors.white70, size: 30),
                   const SizedBox(height: 4),
-                  Text(_t('Add', 'ضيف'), style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                  Text(AppLang.tr('ugc.ugc_composer_page.add', 'Add', 'ضيف'), style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
                 ]),
               ),
             );

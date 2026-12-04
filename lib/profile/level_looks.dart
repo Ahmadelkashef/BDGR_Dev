@@ -379,7 +379,6 @@ class _LevelUpViewState extends State<_LevelUpView> with SingleTickerProviderSta
     final look = widget.look;
     final calm = calmMotion(context);
     final today = DateTime.now();
-    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     return Material(
       type: MaterialType.transparency,
       child: Stack(children: [
@@ -411,8 +410,8 @@ class _LevelUpViewState extends State<_LevelUpView> with SingleTickerProviderSta
                     ),
                     const SizedBox(height: 14),
                     Text(look.en.toUpperCase(), style: TextStyle(color: look.accent, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 3)),
-                    Text('${months[today.month - 1]} ${today.day}, ${today.year} · BDGR',
-                        style: const TextStyle(color: Colors.white54, fontSize: 11, letterSpacing: 1.5)),
+                    Text(AppLang.code == 'en' ? '${AppLang.month(today.month).toUpperCase()} ${today.day}, ${today.year} · BDGR' : '${today.day} ${AppLang.month(today.month)} ${today.year} · BDGR',
+                        style: TextStyle(color: Colors.white54, fontSize: 11, letterSpacing: AppLang.isArabic ? 0 : 1.5)),
                   ]),
                 )),
                 if (flash > 0) IgnorePointer(child: Container(width: w * 1.6, height: w * 1.6,

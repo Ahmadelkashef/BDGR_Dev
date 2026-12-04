@@ -18,6 +18,8 @@ class AppLangInfo {
   const AppLangInfo(this.code, this.name, this.rtl);
   /// اللي بيتكتب على الزرار: EN للإنجليزي، والباقي اسمه بلغته (عربي، Français…)
   String get label => code == 'en' ? 'EN' : name;
+  /// الحروف الصغيرة على زرار 🌐: EN / ع / FR …
+  String get short => code == 'en' ? 'EN' : code == 'ar' ? 'ع' : code.toUpperCase();
   Map<String, Object> toJson() => {'code': code, 'name': name, 'rtl': rtl};
   static AppLangInfo? fromJson(Object? j) {
     if (j is! Map) return null;
@@ -56,6 +58,10 @@ class AppLang {
   static bool homeButton = true;
   /// زرار اللغة جوه الفانتازي (شيت "فانتازي بتاعي" + شيت المساعدة) — سويتش fantasy_lang_button = show | hide
   static bool fantasyButton = true;
+  /// شكل زرار اللغة في كل التطبيق — سويتش lang_picker_style: menu (🌐 EN ▾ قايمة، الأساسي) | toggle (القديم EN | عربي)
+  static bool pickerMenu = true;
+  /// دايرة 🌐 تالتة في هيدر الفانتازي جنب 👤 و ؟ — سويتش fantasy_lang_icon = show | hide
+  static bool fantasyIcon = true;
   /// سويتش الطوارئ app_texts_source: db = نصوص الداشبورد، code = نصوص الكود بس
   static bool _useDb = true;
 
@@ -113,6 +119,78 @@ class AppLang {
   static String t(String en, String ar) => isArabic ? ar : en;
 
   /// نص من النظام المركزي. args بتملا {n} / {name} في النص.
+  // ── الأيام والشهور: مكان واحد لكل التطبيق (owner 4 Dec, المرحلة 4). بتتعدّل من الداشبورد زي أي نص ──
+  static List<String> get _days => [
+        AppLang.tr('common.day.mon', 'Mon', 'الاتنين'),
+        AppLang.tr('common.day.tue', 'Tue', 'التلات'),
+        AppLang.tr('common.day.wed', 'Wed', 'الأربع'),
+        AppLang.tr('common.day.thu', 'Thu', 'الخميس'),
+        AppLang.tr('common.day.fri', 'Fri', 'الجمعة'),
+        AppLang.tr('common.day.sat', 'Sat', 'السبت'),
+        AppLang.tr('common.day.sun', 'Sun', 'الحد'),
+  ];
+  static List<String> get _daysLong => [
+        AppLang.tr('common.day_long.mon', 'Monday', 'الاثنين'),
+        AppLang.tr('common.day_long.tue', 'Tuesday', 'الثلاثاء'),
+        AppLang.tr('common.day_long.wed', 'Wednesday', 'الأربعاء'),
+        AppLang.tr('common.day_long.thu', 'Thursday', 'الخميس'),
+        AppLang.tr('common.day_long.fri', 'Friday', 'الجمعة'),
+        AppLang.tr('common.day_long.sat', 'Saturday', 'السبت'),
+        AppLang.tr('common.day_long.sun', 'Sunday', 'الأحد'),
+  ];
+  static List<String> get _months => [
+        AppLang.tr('common.month.jan', 'Jan', 'يناير'),
+        AppLang.tr('common.month.feb', 'Feb', 'فبراير'),
+        AppLang.tr('common.month.mar', 'Mar', 'مارس'),
+        AppLang.tr('common.month.apr', 'Apr', 'أبريل'),
+        AppLang.tr('common.month.may', 'May', 'مايو'),
+        AppLang.tr('common.month.jun', 'Jun', 'يونيو'),
+        AppLang.tr('common.month.jul', 'Jul', 'يوليو'),
+        AppLang.tr('common.month.aug', 'Aug', 'أغسطس'),
+        AppLang.tr('common.month.sep', 'Sep', 'سبتمبر'),
+        AppLang.tr('common.month.oct', 'Oct', 'أكتوبر'),
+        AppLang.tr('common.month.nov', 'Nov', 'نوفمبر'),
+        AppLang.tr('common.month.dec', 'Dec', 'ديسمبر'),
+  ];
+  static List<String> get _monthsLong => [
+        AppLang.tr('common.month_long.jan', 'January', 'يناير'),
+        AppLang.tr('common.month_long.feb', 'February', 'فبراير'),
+        AppLang.tr('common.month_long.mar', 'March', 'مارس'),
+        AppLang.tr('common.month_long.apr', 'April', 'أبريل'),
+        AppLang.tr('common.month_long.may', 'May', 'مايو'),
+        AppLang.tr('common.month_long.jun', 'June', 'يونيو'),
+        AppLang.tr('common.month_long.jul', 'July', 'يوليو'),
+        AppLang.tr('common.month_long.aug', 'August', 'أغسطس'),
+        AppLang.tr('common.month_long.sep', 'September', 'سبتمبر'),
+        AppLang.tr('common.month_long.oct', 'October', 'أكتوبر'),
+        AppLang.tr('common.month_long.nov', 'November', 'نوفمبر'),
+        AppLang.tr('common.month_long.dec', 'December', 'ديسمبر'),
+  ];
+
+  static List<String> get _monthsTiny => [
+        AppLang.tr('common.month_tiny.jan', 'Jan', 'ينا'),
+        AppLang.tr('common.month_tiny.feb', 'Feb', 'فبر'),
+        AppLang.tr('common.month_tiny.mar', 'Mar', 'مارس'),
+        AppLang.tr('common.month_tiny.apr', 'Apr', 'أبر'),
+        AppLang.tr('common.month_tiny.may', 'May', 'مايو'),
+        AppLang.tr('common.month_tiny.jun', 'Jun', 'يون'),
+        AppLang.tr('common.month_tiny.jul', 'Jul', 'يول'),
+        AppLang.tr('common.month_tiny.aug', 'Aug', 'أغس'),
+        AppLang.tr('common.month_tiny.sep', 'Sep', 'سبت'),
+        AppLang.tr('common.month_tiny.oct', 'Oct', 'أكت'),
+        AppLang.tr('common.month_tiny.nov', 'Nov', 'نوف'),
+        AppLang.tr('common.month_tiny.dec', 'Dec', 'ديس'),
+  ];
+
+  /// اسم اليوم باللغة الحالية. [weekday] زي DateTime.weekday (1 = الاتنين … 7 = الحد).
+  /// short: Mon / الاتنين · long: Monday / الاثنين
+  static String weekday(int weekday, {bool long = false}) =>
+      (long ? _daysLong : _days)[((weekday - 1) % 7 + 7) % 7];
+
+  /// اسم الشهر باللغة الحالية. [month] من 1 لـ 12. short: Jan / يناير · long: January / يناير · tiny (رسومات): Jan / ينا
+  static String month(int month, {bool long = false, bool tiny = false}) =>
+      (tiny ? _monthsTiny : long ? _monthsLong : _months)[((month - 1) % 12 + 12) % 12];
+
   /// owner 4 Dec: مبلغ الجايزة بنفس الشكل في كل اللغات (1000 جنيه → 1,000 جنيه).
   /// بيلمس بس الرقم اللي جنبه عملة (جنيه / EGP / LE / ج.م) — السنين والتليفونات وأي رقم تاني زي ما هم.
   static final RegExp _moneyAfter = RegExp(r'(?<![\d.,])(\d{4,})(?=\s*(?:جنيه|ج\.م|EGP|LE\b|L\.E))', caseSensitive: false);
@@ -152,6 +230,8 @@ class AppLang {
         'source': _useDb ? 'db' : 'code',
         'home_button': homeButton ? 'show' : 'hide',
         'fantasy_button': fantasyButton ? 'show' : 'hide',
+        'picker_style': pickerMenu ? 'menu' : 'toggle',
+        'fantasy_icon': fantasyIcon ? 'show' : 'hide',
       }));
       if (want != code) return; // اليوزر غيّر اللغة في النص
       final got = '${r['lang'] ?? want}';
@@ -186,6 +266,8 @@ class AppLang {
     if (r['source'] != null) _useDb = '${r['source']}' != 'code';
     if (r['home_button'] != null) homeButton = '${r['home_button']}' != 'hide';
     if (r['fantasy_button'] != null) fantasyButton = '${r['fantasy_button']}' != 'hide';
+    if (r['picker_style'] != null) pickerMenu = '${r['picker_style']}' != 'toggle';
+    if (r['fantasy_icon'] != null) fantasyIcon = '${r['fantasy_icon']}' != 'hide';
   }
 
   static Future<void> _loadMeta() async {

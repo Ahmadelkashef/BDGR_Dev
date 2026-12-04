@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 
 import 'app_lang.dart';
 
-/// زرار اللغة الموحد (الدخول / فوق في الهوم / الإعدادات) — نفس شكل سويتش شاشة START.
-/// لغتين = بيل "EN | عربي" (الدوسة بتقلب). أكتر من لغتين = زرار باسم اللغة ▾ بيفتح قايمة.
+/// زرار اللغة الموحد في كل التطبيق (owner 4 Dec).
+/// - الشكل الأساسي (سويتش lang_picker_style = menu): 🌐 + اللغة الحالية صغيرة (EN / ع)،
+///   الدوسة بتفتح قايمة صغيرة تحت الزرار باللغات المتاحة (✓ جنب الحالية). اللغات من الداشبورد.
+///   [circle] = دايرة 36 زي 👤 و ؟ في هيدر الفانتازي.
+/// - الشكل القديم (lang_picker_style = toggle): بيل "EN | عربي" (لغتين) أو زرار باسم اللغة ▾ (أكتر).
 /// أي اختيار بيقلب التطبيق كله (AppLang.set).
 class LangSwitch extends StatelessWidget {
   final VoidCallback? onChanged;
-  /// على خلفية فاتحة (الإعدادات) الألوان بتتعكس شوية
+  /// أصغر شوية (هيدرات / صفوف الإعدادات)
   final bool dense;
-  const LangSwitch({super.key, this.onChanged, this.dense = false});
+  /// دايرة 36×36 (هيدر الفانتازي)
+  final bool circle;
+  const LangSwitch({super.key, this.onChanged, this.dense = false, this.circle = false});
 
   Future<void> _choose(String code) async {
     if (code == AppLang.code) return;
@@ -23,12 +28,105 @@ class LangSwitch extends StatelessWidget {
       valueListenable: AppLang.changes,
       builder: (context, _, __) {
         final langs = AppLang.languages;
+        if (AppLang.pickerMenu) return Builder(builder: (ctx) => circle ? _circle(ctx, langs) : _chip(ctx, langs));
         if (langs.length <= 2) return _pill(langs);
         return _menuButton(context, langs);
       },
     );
   }
 
+  AppLangInfo _current(List<AppLangInfo> langs) {
+    for (final l in langs) {
+      if (l.code == AppLang.code) return l;
+    }
+    return langs.isNotEmpty ? langs.first : const AppLangInfo('en', 'English', false);
+  }
+
+  // ── الشكل الجديد: 🌐 EN ────────────────────────────────────────────────
+  Widget _chip(BuildContext context, List<AppLangInfo> langs) {
+    final cur = _current(langs);
+    return Semantics(
+      button: true,
+      label: 'Language',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _openMenu(context, langs),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: dense ? 10 : 12, vertical: dense ? 5 : 6),
+          decoration: _box,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.language_rounded, color: Colors.white70, size: dense ? 14 : 15),
+            const SizedBox(width: 5),
+            Text(cur.short, style: TextStyle(color: Colors.white, fontSize: _fs, fontWeight: FontWeight.w800, height: 1.1)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _circle(BuildContext context, List<AppLangInfo> langs) {
+    final cur = _current(langs);
+    return Semantics(
+      button: true,
+      label: 'Language',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _openMenu(context, langs),
+        child: Container(
+          width: 36, height: 36,
+          decoration: BoxDecoration(
+            color: const Color(0xFF16161A), shape: BoxShape.circle,
+            border: Border.all(color: const Color(0x22FFFFFF)),
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Icons.language_rounded, color: Colors.white70, size: 14),
+            Text(cur.short, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900, height: 1.1)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// قايمة صغيرة هادية تحت الزرار نفسه
+  Future<void> _openMenu(BuildContext context, List<AppLangInfo> langs) async {
+    final box = context.findRenderObject() as RenderBox?;
+    final overlay = Navigator.of(context, rootNavigator: true).overlay?.context.findRenderObject() as RenderBox?;
+    if (box == null || overlay == null) return;
+    final topLeft = box.localToGlobal(Offset(0, box.size.height + 6), ancestor: overlay);
+    final bottomRight = box.localToGlobal(box.size.bottomRight(const Offset(0, 6)), ancestor: overlay);
+    final picked = await showMenu<String>(
+      context: context,
+      useRootNavigator: true,
+      position: RelativeRect.fromRect(Rect.fromPoints(topLeft, bottomRight), Offset.zero & overlay.size),
+      color: const Color(0xFF16161A),
+      elevation: 8,
+      constraints: const BoxConstraints(minWidth: 150, maxWidth: 220),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: Color(0x22FFFFFF)),
+      ),
+      items: [
+        for (final l in langs)
+          PopupMenuItem<String>(
+            value: l.code,
+            height: 42,
+            child: Row(children: [
+              Expanded(
+                child: Text(l.name,
+                    textDirection: l.rtl ? TextDirection.rtl : TextDirection.ltr,
+                    style: TextStyle(
+                        color: l.code == AppLang.code ? Colors.white : Colors.white70,
+                        fontSize: 14, fontWeight: l.code == AppLang.code ? FontWeight.w800 : FontWeight.w600)),
+              ),
+              if (l.code == AppLang.code) const Icon(Icons.check_rounded, color: Colors.white, size: 18),
+            ]),
+          ),
+      ],
+    );
+    if (picked != null) await _choose(picked);
+  }
+
+  // ── الشكل القديم (lang_picker_style = toggle) ─────────────────────────────
   BoxDecoration get _box => BoxDecoration(
         color: Colors.black.withOpacity(0.5),
         borderRadius: BorderRadius.circular(20),
@@ -75,10 +173,7 @@ class LangSwitch extends StatelessWidget {
   }
 
   Widget _menuButton(BuildContext context, List<AppLangInfo> langs) {
-    AppLangInfo cur = langs.first;
-    for (final l in langs) {
-      if (l.code == AppLang.code) cur = l;
-    }
+    final cur = _current(langs);
     return Semantics(
       button: true,
       label: 'Language',

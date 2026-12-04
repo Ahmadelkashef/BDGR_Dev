@@ -1475,12 +1475,10 @@ class _FancyPageState extends State<FancyPage> {
       return long ? AppLang.tr('fantasy.fancy_page.next_gameweek_soon_we', 'Next gameweek soon · we\'ll notify you 🔔', 'الجولة الجاية قريب · هنبعتلك أول ما تفتح 🔔')
                   : AppLang.tr('fantasy.fancy_page.next_gameweek_soon', 'Next gameweek soon', 'الجولة الجاية قريب');
     }
-    const dEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const dAr = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
     final h = o.hour % 12 == 0 ? 12 : o.hour % 12;
     final mm = o.minute.toString().padLeft(2, '0');
     final ap = o.hour < 12 ? AppLang.tr('fantasy.fancy_page.am', 'AM', 'ص') : AppLang.tr('fantasy.fancy_page.pm', 'PM', 'م');
-    return AppLang.tr('fantasy.fancy_page.next_gameweek_opens', 'Next gameweek opens {a1} {day}/{month} · {h}:{mm} {ap}', 'الجولة الجاية بتفتح {a7} {day}/{month} · {h}:{mm} {ap}', {'a1': dEn[o.weekday - 1], 'day': o.day, 'month': o.month, 'h': h, 'mm': mm, 'ap': ap, 'a7': dAr[o.weekday - 1]});
+    return AppLang.tr('fantasy.fancy_page.next_gameweek_opens', 'Next gameweek opens {a1} {day}/{month} · {h}:{mm} {ap}', 'الجولة الجاية بتفتح {a7} {day}/{month} · {h}:{mm} {ap}', {'a1': AppLang.weekday(o.weekday), 'day': o.day, 'month': o.month, 'h': h, 'mm': mm, 'ap': ap, 'a7': AppLang.weekday(o.weekday)});
   }
 
   /// معلومة مفيدة على الكارت: عدد الماتشات + فاضل قد إيه على الديدلاين
@@ -1780,15 +1778,11 @@ class _FancyPageState extends State<FancyPage> {
       );
 
   String _dayLabel(DateTime dt) {
-    final en = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-    final ar = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-    return isArabic ? ar[dt.weekday % 7] : en[dt.weekday % 7];
+    return AppLang.weekday(dt.weekday, long: true);   // المرحلة 4: الأيام من مكان واحد
   }
 
   String _fmtDeadline(DateTime dt) {
-    final en = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-    final ar = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
-    final day  = isArabic ? ar[dt.weekday % 7] : en[dt.weekday % 7];
+    final day  = AppLang.weekday(dt.weekday);
     final h    = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final m    = dt.minute.toString().padLeft(2,'0');
     final ampm = dt.hour >= 12 ? (AppLang.tr('fantasy.fancy_page.pm', 'PM', 'م')) : (AppLang.tr('fantasy.fancy_page.am', 'AM', 'ص'));
@@ -1796,10 +1790,8 @@ class _FancyPageState extends State<FancyPage> {
   }
 
   String _fmtDate(DateTime dt) {
-    const en = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const ar = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     final d = dt.toLocal();
-    return '${d.day} ${isArabic ? ar[d.month - 1] : en[d.month - 1]}';
+    return '${d.day} ${AppLang.month(d.month)}';
   }
 
   Widget _phasePill(String ph) {
@@ -2897,7 +2889,11 @@ class _FantasyShellState extends State<FantasyShell> {
             )),
             const SizedBox(width: 6),
             // compact: the language moved into My Fantasy; the arena switch circle sits here on the round page
-            if (!_FancyPageState._lobbyCompact) ...[
+            // owner 4 Dec: دايرة 🌐 تالتة جنب 👤 و ؟ (سويتش fantasy_lang_icon). القديمة ورا lang_picker_style = toggle
+            if (AppLang.pickerMenu && AppLang.fantasyIcon) ...[
+              const LangSwitch(circle: true),
+              const SizedBox(width: 6),
+            ] else if (!_FancyPageState._lobbyCompact) ...[
               FantasyLangToggle(isArabic: isArabic, onTap: _toggleLanguage),
               const SizedBox(width: 6),
             ],

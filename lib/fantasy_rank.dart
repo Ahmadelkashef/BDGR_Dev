@@ -113,13 +113,11 @@ class _FantasyRankTabState extends State<FantasyRankTab> {
   }
 
   // ─── labels ────────────────────────────────────────────────────────────
-  static const _monthsAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  static const _monthsEn = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   String _monthLabel(String key) {
     final p = key.split('-');
     if (p.length != 2) return key;
     final m = int.tryParse(p[1]) ?? 1;
-    return widget.isArabic ? _monthsAr[m - 1] : _monthsEn[m - 1];
+    return AppLang.month(m, long: true);
   }
 
   String get _periodTitle {
@@ -690,9 +688,7 @@ class _FantasyRankTabState extends State<FantasyRankTab> {
   );
 
   String _dayName(DateTime d) {
-    const ar = ['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'];
-    const en = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-    return widget.isArabic ? ar[d.weekday - 1] : en[d.weekday - 1];
+    return AppLang.weekday(d.weekday, long: true);
   }
   String _hour(DateTime d) {
     final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
