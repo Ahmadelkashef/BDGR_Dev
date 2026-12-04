@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '../media_cache.dart';
 import 'package:flutter/material.dart';
 
 import '../ads/ad_widgets.dart';
@@ -265,7 +266,7 @@ class _CompetitionsPageState extends State<CompetitionsPage> {
           border: Border.all(color: on ? brandRed : line, width: on ? 2 : 1),
         ),
         child: Stack(fit: StackFit.expand, children: [
-          Image.network(s.imageUrl, fit: BoxFit.cover,
+          Image(image: MediaCache.image(s.imageUrl), fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => Center(child: Icon(s.icon, color: Colors.white24, size: 34))),
           DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
             begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0.25, 1],

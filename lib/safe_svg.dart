@@ -1,7 +1,7 @@
 // Makes team crest SVGs safe for the Flutter engine (Impeller). See safeSvg().
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'app_assets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 // 24 Nov 2026: the Man United crest crashed the app (native SIGSEGV in Impeller Paint::ConvertStops):
@@ -68,7 +68,7 @@ class SafeSvgNet extends StatelessWidget {
   static final Map<String, Future<String?>> _cache = {};
   static Future<String?> load(String url) => _cache[url] ??= () async {
     try {
-      final f = await DefaultCacheManager().getSingleFile(url);
+      final f = await AppAssets.fetch(url);   // ملفاتنا: لو مكان وقع بيجيب من التاني
       return safeSvg(await f.readAsString());
     } catch (_) {
       _cache.remove(url);   // try again next time

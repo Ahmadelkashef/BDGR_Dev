@@ -125,5 +125,5 @@ jobs:
           name: ${{ env.APP_NAME }}-iOS-${{ github.run_number }}
           path: out/${{ env.APP_NAME }}-iOS-${{ github.run_number }}.ipa
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
           compression-level: 0

@@ -1,4 +1,6 @@
 import 'dart:io';
+import '../app_assets.dart';
+import '../media_cache.dart';
 
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
@@ -63,7 +65,7 @@ class _VideoPlaylistBackgroundState extends State<VideoPlaylistBackground> {
     final controller = file != null
         ? VideoPlayerController.file(file, videoPlayerOptions: options)
         : VideoPlayerController.networkUrl(
-            Uri.parse(url),
+            Uri.parse(AppAssets.best(url)),
             videoPlayerOptions: options,
           );
 
@@ -223,8 +225,8 @@ class _VideoPlaylistBackgroundState extends State<VideoPlaylistBackground> {
 
     // الصورة ما اتحمّلتش مسبقًا: نجيبها من النت
     if (_posterChecked) {
-      return Image.network(
-        widget.posterUrl,
+      return Image(
+        image: MediaCache.image(widget.posterUrl),
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) =>
             const ColoredBox(color: Colors.black),

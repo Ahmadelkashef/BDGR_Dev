@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../app_assets.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -61,7 +62,7 @@ class VideoPreloader {
       File? file;
 
       try {
-        file = await _cache.getSingleFile(url);
+        file = await AppAssets.fetch(url, cache: _cache, timeout: const Duration(seconds: 60));
       } catch (e) {
         debugPrint('Preload failed for $url: $e');
       }
@@ -89,7 +90,7 @@ class VideoPreloader {
   static Future<void> _downloadOne(String url, {required bool isVideo}) async {
     File? file;
     try {
-      file = await _cache.getSingleFile(url);
+      file = await AppAssets.fetch(url, cache: _cache, timeout: const Duration(seconds: 60));
     } catch (e) {
       debugPrint('Prefetch failed for $url: $e');
     }

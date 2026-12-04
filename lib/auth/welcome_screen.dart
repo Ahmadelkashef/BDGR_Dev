@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../app_assets.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -49,7 +50,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
           )
         : VideoPlayerController.networkUrl(
-            Uri.parse(url),
+            Uri.parse(AppAssets.best(url)),
             videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
           );
 

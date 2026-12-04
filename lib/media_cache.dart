@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cached_network_image_platform_interface/cached_network_image_platform_interface.dart' show ImageRenderMethodForWeb;
 import 'package:flutter/foundation.dart';
@@ -5,6 +8,8 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
+
+import 'app_assets.dart';
 
 /// كاش الفيديوهات والصور على الموبايل.
 /// كل ملف بينزل من Supabase مرة واحدة بس، وبعد كده بيشتغل من الموبايل
@@ -24,6 +29,11 @@ class MediaCache {
       {VideoPlayerOptions? options, Map<String, String> headers = const {}}) async {
     if (kIsWeb) return _webVideo(url, options);
     try {
+      // ملفاتنا: من الموبايل، أو من المكان الأساسي، ولو وقع من التاني (AppAssets).
+      if (headers.isEmpty && AppAssets.altOf(url) != null) {
+        final f = await AppAssets.fetch(url, cache: videos, timeout: const Duration(seconds: 30));
+        return VideoPlayerController.file(f, videoPlayerOptions: options);
+      }
       final hit = await videos.getFileFromCache(url);
       if (hit != null) {
         return VideoPlayerController.file(hit.file, videoPlayerOptions: options);
@@ -34,15 +44,18 @@ class MediaCache {
       return VideoPlayerController.file(f, videoPlayerOptions: options);
     } catch (e) {
       debugPrint('MediaCache video fallback ($url): $e');
-      return VideoPlayerController.networkUrl(Uri.parse(url),
+      return VideoPlayerController.networkUrl(Uri.parse(AppAssets.best(url)),
           httpHeaders: headers, videoPlayerOptions: options);
     }
   }
 
   /// صورة من النت بكاش على الموبايل (بديل NetworkImage).
   /// على الويب: المتصفح هو اللي بيكاش، والصور الخاصة بتتجاب بـ HTTP GET مع الهيدر.
+  /// ملفاتنا (Hugging Face / Supabase تحت /Assets/) بتيجي بالـ fallback التلقائي.
   static ImageProvider image(String url, {Map<String, String>? headers, String? cacheKey}) =>
-      CachedNetworkImageProvider(url,
+      (!kIsWeb && (headers == null || headers.isEmpty) && cacheKey == null && AppAssets.altOf(url) != null)
+          ? _FallbackImage(url) as ImageProvider
+          : CachedNetworkImageProvider(url,
           headers: headers,
           cacheKey: cacheKey,
           imageRenderMethodForWeb: (headers != null && headers.isNotEmpty)
@@ -82,4 +95,36 @@ class MediaCache {
     await videos.emptyCache();
     await DefaultCacheManager().emptyCache();   // كاش الصور
   }
+}
+
+/// صورة من ملفاتنا: من الموبايل لو متحمّلة، وإلا من المكان الأساسي، ولو وقع من التاني.
+/// لو الاتنين فشلوا: error عادي، والشاشة بتعرض البديل الهادي بتاعها (errorBuilder).
+class _FallbackImage extends ImageProvider<_FallbackImage> {
+  const _FallbackImage(this.url);
+  final String url;
+
+  @override
+  Future<_FallbackImage> obtainKey(ImageConfiguration configuration) => SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(_FallbackImage key, ImageDecoderCallback decode) =>
+      MultiFrameImageStreamCompleter(codec: _load(key, decode), scale: 1.0, debugLabel: url);
+
+  Future<ui.Codec> _load(_FallbackImage key, ImageDecoderCallback decode) async {
+    try {
+      final f = await AppAssets.fetch(url);
+      final bytes = await f.readAsBytes();
+      if (bytes.isEmpty) throw StateError('empty file: $url');
+      return await decode(await ui.ImmutableBuffer.fromUint8List(bytes));
+    } catch (e) {
+      // ما نحتفظش بالغلطة: المرة الجاية نجرّب تاني
+      scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(key));
+      rethrow;
+    }
+  }
+
+  @override
+  bool operator ==(Object other) => other is _FallbackImage && other.url == url;
+  @override
+  int get hashCode => url.hashCode;
 }
