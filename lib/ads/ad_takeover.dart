@@ -7,30 +7,56 @@ import '../app_lang.dart';
 import 'ad_widgets.dart';
 
 
-/// Home Takeover: أول ما الهوم تفتح، كارت كبير في النص (مرة في اليوم).
-/// شريط زي الستوري فوق، ✕ و"اعرف أكتر". لما يتقفل (أو الوقت يخلص) بينزل مكانه في الهوم كبانر.
-/// مفيش حملة على home_takeover = مفيش حاجة خالص.
-Future<void> showHomeTakeover(BuildContext context) async {
-  // لو فيه نافذة مفتوحة (الشروط، الإشعارات، الترحيب…) نستنى لحد ما تتقفل
-  await AdsRouteGuard.waitClear();
-  await Future<void>.delayed(const Duration(milliseconds: 500));
-  if (!context.mounted || !AdsRouteGuard.clear) return showHomeTakeover(context);
-  // لازم الهوم تكون هي اللي قدام اليوزر
-  if (!TickerMode.valuesOf(context).enabled || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
-  final ad = await Ads.takeoverToShow();
-  if (ad == null || !context.mounted) return;
-  await Navigator.of(context).push(PageRouteBuilder<void>(
-    opaque: false,
-    barrierColor: Colors.black.withOpacity(0.72),
-    transitionDuration: const Duration(milliseconds: 320),
-    reverseTransitionDuration: const Duration(milliseconds: 450),
-    // الأونر (21 نوفمبر): بعد ما يخلص بيتقفل وبس (مبينزلش بانر في الهوم)
-    pageBuilder: (_, __, ___) => _TakeoverPage(ad: ad, dock: false),
-    transitionsBuilder: (_, a, __, child) => FadeTransition(
-      opacity: a,
-      child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)), child: child),
-    ),
-  ));
+/// الإعلان الكبير في 5 أماكن (الأونر 4 ديسمبر): تاب 0 الهوم · 1 الفانتازي (بعد الأنيميشن) · 2 الفيد · 3 المسابقات · 4 البروفايل.
+/// إعلان واحد بس على الشاشة: لو فيه واحد مفتوح، التاني بيستنى لحد ما يتقفل (وبيظهر بس لو تابه لسه قدام اليوزر).
+/// مفيش حملة على المكان = مفيش حاجة خالص.
+class TabTakeovers {
+  static const places = ['home_takeover', 'fantasy_takeover', 'feed_takeover', 'competitions_takeover', 'profile_takeover'];
+  /// true وإعلان كبير على الشاشة (الفيد بيوقف فيديوهاته تحته)
+  static final ValueNotifier<bool> open = ValueNotifier<bool>(false);
+  static final Set<String> _pending = {};
+  static Future<void> _chain = Future.value();
+
+  /// [isCurrent]: التاب ده لسه هو اللي قدام اليوزر؟ · [waitReady]: يستنى حاجة الأول (أنيميشن الفانتازي)
+  static void onTab(BuildContext context, int tab, bool Function() isCurrent, {Future<void> Function()? waitReady}) {
+    if (tab < 0 || tab >= places.length) return;
+    final place = places[tab];
+    if (!_pending.add(place)) return;
+    _chain = _chain.then((_) async {
+      try {
+        if (waitReady != null) await waitReady();
+        // لو فيه نافذة مفتوحة (الشروط، الإشعارات، الترحيب…) نستنى لحد ما تتقفل
+        for (var i = 0; i < 20; i++) {
+          await AdsRouteGuard.waitClear();
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          if (AdsRouteGuard.clear) break;
+        }
+        if (!context.mounted || !isCurrent() || !AdsRouteGuard.clear) return;
+        final ad = await Ads.takeoverFor(place);
+        if (ad == null || !context.mounted || !isCurrent()) return;
+        open.value = true;
+        await _push(context, ad);
+      } catch (e) {
+        debugPrint('Takeover failed: $e');
+      } finally {
+        open.value = false;
+        _pending.remove(place);
+      }
+    });
+  }
+
+  static Future<void> _push(BuildContext context, AdItem ad) =>
+      Navigator.of(context, rootNavigator: true).push(PageRouteBuilder<void>(
+        opaque: false,
+        barrierColor: Colors.black.withOpacity(0.72),
+        transitionDuration: const Duration(milliseconds: 320),
+        reverseTransitionDuration: const Duration(milliseconds: 450),
+        pageBuilder: (_, __, ___) => _TakeoverPage(ad: ad, dock: false),
+        transitionsBuilder: (_, a, __, child) => FadeTransition(
+          opacity: a,
+          child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)), child: child),
+        ),
+      ));
 }
 
 String takeoverHeroTag(AdItem ad) => 'ad-dock-${ad.id}';

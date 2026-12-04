@@ -104,7 +104,10 @@ class Ads with WidgetsBindingObserver {
   static bool newUser = true;
   /// إعلان الـ Takeover بعد ما اتقفل: بينزل مكانه في الهوم كبانر (مكان home_banner)
   static final ValueNotifier<AdItem?> docked = ValueNotifier<AdItem?>(null);
+  /// الأماكن اللي الإعلان الكبير ظهر فيها في الفتحة دي للتطبيق
   static final Set<String> _takeoverShown = {};
+  /// سويتش الداشبورد ads_takeover_freq: session = مرة لكل مكان في كل فتحة للتطبيق · tab = كل ما يدخل التاب
+  static String takeoverFreq = 'session';
   static Map<String, AdPlacementCfg> _cfg = const {};
   static DateTime? _loadedAt;
   static Duration _ttl = const Duration(minutes: 10);
@@ -156,6 +159,7 @@ class Ads with WidgetsBindingObserver {
       _cfg = ((m['placements'] as Map?) ?? {}).map((k, v) =>
           MapEntry(k.toString(), AdPlacementCfg.fromJson(Map<String, dynamic>.from(v as Map))));
       newUser = m['new_user'] == true;
+      takeoverFreq = m['takeover_freq']?.toString() == 'tab' ? 'tab' : 'session';
       final ttl = (m['ttl_s'] as num?)?.toInt();
       if (ttl != null && ttl >= 60) _ttl = Duration(seconds: ttl);
       _loadedAt = DateTime.now();
@@ -276,20 +280,14 @@ class Ads with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) ensure();
   }
 
-  /// الـ Takeover: إعلان واحد مرة في اليوم (التجريبي: مرة في كل فتحة للتطبيق عشان التجربة)
-  static Future<AdItem?> takeoverToShow() async {
+  /// الإعلان الكبير لمكان (home_takeover / fantasy_takeover / feed_takeover / competitions_takeover / profile_takeover).
+  /// الأونر (4 ديسمبر): مرة لكل مكان في كل فتحة للتطبيق، أو كل ما يدخل التاب (سويتش الداشبورد). للكل، حتى الحساب الجديد.
+  static Future<AdItem?> takeoverFor(String place) async {
     await ensure();
-    // الأونر (21 نوفمبر): الـ Takeover بيظهر للكل، حتى الحساب الجديد
-    final ad = pick('home_takeover');
-    if (ad == null || _takeoverShown.contains(ad.id)) return null;
-    if (!ad.demo) {
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        if (prefs.getString('ad_to_day') == _today) return null;
-        await prefs.setString('ad_to_day', _today);
-      } catch (_) {}
-    }
-    _takeoverShown.add(ad.id);
+    final ad = pick(place);
+    if (ad == null) return null;
+    if (takeoverFreq != 'tab' && _takeoverShown.contains(place)) return null;
+    _takeoverShown.add(place);
     return ad;
   }
 

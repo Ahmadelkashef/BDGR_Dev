@@ -449,12 +449,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       _welcomeChecked = true;
       _maybeShowWelcome();
     }
-    // Home Takeover (لو فيه حملة): مرة في اليوم للكل (حتى اليوزر الجديد)، وبس لو الهوم هي اللي قدام اليوزر
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await Future<void>.delayed(const Duration(milliseconds: 700));
-      if (!mounted) return;
-      showHomeTakeover(context);
-    });
+    // الإعلان الكبير في الهوم بقى من MainShell (TabTakeovers) زي باقي التابات (4 ديسمبر)
   }
 
   Future<void> _maybeShowWelcome() async {

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'ads/ads.dart';
+import 'ads/ad_takeover.dart' show TabTakeovers;
 import 'app_config.dart';
 import 'app_usage.dart';
 import 'app_lang.dart';
@@ -89,10 +90,33 @@ class _MainShellState extends State<MainShell> {
   @override
   void setState(VoidCallback fn) {
     super.setState(fn);
-    _feedActive.value = _index == _feedTab;
+    // الفيد بيوقف فيديوهاته والإعلان الكبير فوقه
+    _feedActive.value = _index == _feedTab && !TabTakeovers.open.value;
+    if (_index != _adTab) _onTabAd(_index);
     HomeActions.active.value = _index == 0;
     FantasyMotion.tabActive.value = _index == 1;   // launch: the fantasy intro plays the first time
     ShellTab.current.value = _index;                // profile background moves only in the visible tab
+  }
+
+  // الإعلان الكبير (takeover) في كل تاب: مرة لكل تاب في كل فتحة للتطبيق، أو كل ما يدخله (سويتش الداشبورد)
+  int _adTab = -1;
+  void _onTabAd(int tab) {
+    _adTab = tab;
+    TabTakeovers.onTab(context, tab,
+        () => mounted && _index == tab && (ModalRoute.of(context)?.isCurrent ?? true),
+        waitReady: tab == 1 ? _fantasyReady : null);
+  }
+  void _onTakeoverOpen() => _feedActive.value = _index == _feedTab && !TabTakeovers.open.value;
+
+  /// الفانتازي: بعد ما الأنيميشن يخلص والأرينا تفتح
+  static Future<void> _fantasyReady() async {
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+    for (var i = 0; i < 60; i++) {
+      if (FantasyMotion.ready.value && !FantasyMotion.introRunning.value) break;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 600));   // دخول الأرينا يخلص
   }
 
   // كل تاب ليه Navigator: أي صفحة بتتفتح جوه التاب والشريط اللي تحت يفضل ظاهر
@@ -179,6 +203,8 @@ class _MainShellState extends State<MainShell> {
     PushService.opened.addListener(_onPushOpened);
     Ads.deepLink.addListener(_openAdLink);   // إعلان لينكه جوه التطبيق
     Ads.ensure();
+    TabTakeovers.open.addListener(_onTakeoverOpen);
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted && _adTab != _index) _onTabAd(_index); });
     WidgetsBinding.instance.addPostFrameCallback((_) { _openPendingMoment(); _joinPendingLeague(); _openPendingTeam(); _openPendingBLeague(); _goToPendingPost(); _showPriceAlerts(); _cancelPendingDeletion(); _checkLegalUpdate().then((_) => _pushOnOpen()); });
   }
 
@@ -353,6 +379,7 @@ class _MainShellState extends State<MainShell> {
     DeepLinks.pendingBLeagueCode.removeListener(_openPendingBLeague);
     DeepLinks.pendingPostId.removeListener(_goToPendingPost);
     DeepLinks.pendingUgcId.removeListener(_goToPendingPost);
+    TabTakeovers.open.removeListener(_onTakeoverOpen);
     _feedActive.dispose();
     AppLang.changes.removeListener(_onLang);
     super.dispose();

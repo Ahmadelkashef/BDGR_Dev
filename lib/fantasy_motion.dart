@@ -30,6 +30,8 @@ class FantasyMotion {
   static final ValueNotifier<bool> ready = ValueNotifier<bool>(false);
   /// the intro plays once per app run
   static bool introPlayed = false;
+  /// true while the stadium intro covers the screen (the big ad waits for it to end)
+  static final ValueNotifier<bool> introRunning = ValueNotifier<bool>(false);
   /// a "your points are out" push was tapped: the round page opens this round's recap (event id)
   static String? pendingRecapEvent;
 }
@@ -54,6 +56,7 @@ class _FantasyIntroState extends State<FantasyIntro> with SingleTickerProviderSt
   void initState() {
     super.initState();
     FantasyMotion.ready.value = false;
+    FantasyMotion.introRunning.value = true;
     _c.addListener(_onTick);
     _c.addStatusListener((s) { if (s == AnimationStatus.completed) _finish(); });
     _c.forward();
@@ -75,12 +78,14 @@ class _FantasyIntroState extends State<FantasyIntro> with SingleTickerProviderSt
     if (_done) return;
     _done = true;
     FantasyMotion.ready.value = true;
+    FantasyMotion.introRunning.value = false;
     widget.onDone();
   }
 
   @override
   void dispose() {
     if (!_done) FantasyMotion.ready.value = true;
+    FantasyMotion.introRunning.value = false;
     _c.dispose();
     super.dispose();
   }
