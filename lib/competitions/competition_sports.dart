@@ -1,27 +1,27 @@
 import 'package:flutter/material.dart';
+import '../app_assets.dart';
 
 import '../app_lang.dart';
 
 /// قايمة الرياضات في مكان واحد: الهوم (كروت More coming) + صفحة المسابقات.
 /// المفاتيح (id) لازم تطابق _competition_sports() في الداتابيز.
 
-const String _kMedia = 'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main';
 
 class CompSport {
   const CompSport(this.id, this.en, this.ar, this.image, this.icon, {this.video});
 
   final String id, en, ar;
 
-  /// اسم ملف الصورة جوه Images/Competitions (بنفس حالة الحروف)
+  /// اسم ملف الصورة جوه app/competitions (بنفس حالة الحروف)
   final String image;
   final IconData icon;
 
-  /// اسم الفيديو جوه Videos/Home (من غير .mp4). لو مش موجود أو ما اتحملش،
+  /// اسم الفيديو جوه app/competitions/videos (من غير .mp4). لو مش موجود أو ما اتحملش،
   /// الصورة هي اللي بتفضل ظاهرة.
   final String? video;
 
-  String get imageUrl => '$_kMedia/Images/Competitions/$image';
-  String? get videoUrl => video == null ? null : '$_kMedia/Videos/Home/$video.mp4';
+  String get imageUrl => AppAssets.url('app/competitions/$image');
+  String? get videoUrl => video == null ? null : AppAssets.url('app/competitions/videos/$video.mp4');
 
   /// المرحلة 4: اسم الرياضة باللغة الحالية (AppLang.tr، بيتعدّل من الداشبورد). [ar] فاضل علشان النداءات القديمة.
   String name([bool? ar]) => switch (id) {

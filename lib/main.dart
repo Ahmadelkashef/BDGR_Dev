@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'app_assets.dart';
 
 import 'ads/ads.dart';
 import 'dart:ui' show PointerDeviceKind;
@@ -81,6 +82,7 @@ class _BootstrapState extends State<Bootstrap> {
         _supabaseReady = true;
       }
 
+      await AppAssets.load();
       await AppLang.load();
       if (mounted) setState(() => _ready = true);
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../app_assets.dart';
 import '../media_cache.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -33,8 +34,6 @@ const Color _kDark = Color(0xFF0B0B0F);   // أسود بادجر (كان بنف�
 const Color _kGreen = Color(0xFF00FF87);
 const Color _kCard = Color(0xFF1A1A1A);   // نفس كروت الفانتازي
 
-const String _kMedia =
-    'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main';
 
 // ---- أيقونات SVG (نفس الأيقونات الموجودة في home.html) ----
 const String _icBell =
@@ -999,8 +998,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          const Positioned.fill(
-            child: _LoopVideo(url: '$_kMedia/Videos/Home/Fantasy_background.mp4'),
+          Positioned.fill(
+            child: _LoopVideo(url: AppAssets.url('app/home/Fantasy_background.mp4')),
           ),
           Positioned.fill(
             child: DecoratedBox(
@@ -1868,7 +1867,7 @@ class _ComingSoonOverlayState extends State<_ComingSoonOverlay> {
   }
 
   Future<void> _init() async {
-    final controller = await MediaCache.video('$_kMedia/Videos/Home/comingsoon.mp4');
+    final controller = await MediaCache.video(AppAssets.url('app/home/comingsoon.mp4'));
     if (!mounted) { controller.dispose(); return; }
     _controller = controller;
 

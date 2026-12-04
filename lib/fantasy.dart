@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'app_assets.dart';
 import 'package:mobile_app/motion_kit.dart';
 import 'media_cache.dart';
 import 'dart:math' as math;
@@ -1340,8 +1341,8 @@ class _FancyPageState extends State<FancyPage> {
   // ─────────────────────────────────────────────────────────────────────────
   // ARENA SCREEN
   // ─────────────────────────────────────────────────────────────────────────
-  static const String egyptArenaImage = 'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main/Images/Fantasy/Local.jpg';
-  static const String worldArenaImage = 'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main/Images/Fantasy/World.jpg';
+  static String get egyptArenaImage => AppAssets.url('app/fantasy/Local.jpg');
+  static String get worldArenaImage => AppAssets.url('app/fantasy/World.jpg');
   static const Color  egyptTint  = Color(0xFF4A0808);
   static const Color  worldTint  = Color(0xFF1E1E1E);
   static const Duration arenaAnim  = Duration(milliseconds: 320);

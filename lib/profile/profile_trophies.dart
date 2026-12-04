@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../app_assets.dart';
 import 'dart:convert';
 import 'dart:ui' as ui;
 
@@ -891,7 +892,6 @@ const _sportText = Color(0xFFFFD2D2);
 const _idFrame = [Color(0xFFFFFFFF), Color(0xFF8C8C8C), Color(0xFFE6E6E6)];
 const _idText = Color(0xFFF2F2F2);
 
-const _kFantasyImg = 'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main/Images/Fantasy';
 
 /// صورة اللعبة (Hugging Face، بتتحفظ على الموبايل، ومتصغّرة عشان الذاكرة).
 ImageProvider _bgImage(String url) => ResizeImage(MediaCache.image(url), width: 360, policy: ResizeImagePolicy.fit);
@@ -899,7 +899,7 @@ ImageProvider? _sportBg(String id) {
   final sp = _sportOf(id);
   return sp == null ? null : _bgImage(sp.imageUrl);
 }
-ImageProvider _arenaBg(dynamic arena) => _bgImage('$_kFantasyImg/${arena == 'WORLD' ? 'World' : 'Local'}.jpg');
+ImageProvider _arenaBg(dynamic arena) => _bgImage(AppAssets.url('app/fantasy/${arena == 'WORLD' ? 'World' : 'Local'}.jpg'));
 
 Widget _iconTitle(double w, IconData icon, String title) => Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, color: Colors.white, size: w * 0.12),

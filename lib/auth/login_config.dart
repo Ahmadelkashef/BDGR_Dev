@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../app_assets.dart';
 
 import '../app_config.dart';
 import '../brand.dart';
@@ -9,25 +10,20 @@ import '../brand.dart';
 class LoginConfig {
   LoginConfig._();
 
-  static const String _mediaBase =
-      'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main';
-
+  // الملفات في مكانين بنفس المسار (Supabase + Hugging Face)، والمصدر من AppAssets.
   static List<String> loginVideos = <String>[
-    '$_mediaBase/Videos/index/background.mp4',
-    '$_mediaBase/Videos/index/background_1.mp4',
-    '$_mediaBase/Videos/index/background_2.mp4',
+    AppAssets.url('app/login/background.mp4'),
+    AppAssets.url('app/login/background_1.mp4'),
+    AppAssets.url('app/login/background_2.mp4'),
   ];
 
-  static String loginPoster =
-      '$_mediaBase/Videos/index/background_poster.jpg';
+  static String loginPoster = AppAssets.url('app/login/background_poster.jpg');
 
   /// الشروط والسياسة: مصدر واحد على bdgr-link (مش من الداتابيز، علشان ما يرجعش للّينك القديم).
   static String termsUrl = Brand.legalUrl;
 
   /// فيديو الترحيب بعد التسجيل (رابط ثابت، مش من الداتابيز)
-  static const String welcomeVideo =
-      'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main'
-      '/BDGR/welcome/videos/welcome_intro.mp4';
+  static String get welcomeVideo => AppAssets.url('app/welcome/welcome_intro.mp4');
 
   /// طريقة الدخول من الداتابيز (app_settings.login_method): otp | social
   static String loginMethod = 'otp';
